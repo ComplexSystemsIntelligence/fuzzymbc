@@ -49,6 +49,12 @@ class EvolvingTS(TSModel):
         range of the data passed to :meth:`fit`; required by
         :meth:`partial_fit` on a fresh model).
     max_rules : int, optional
+    low_potential : bool, default=True
+        Also create a rule when the potential of the sample is *lower* than
+        that of every focal point and the sample is not described by any
+        rule (the eTS+ condition of Angelov 2010, which lets the model
+        follow a drift into a new operating region before data accumulate
+        there).
 
     Attributes
     ----------
@@ -58,12 +64,14 @@ class EvolvingTS(TSModel):
         Number of rules after every sample.
     """
 
-    def __init__(self, radius=0.3, omega=1000.0, input_range=None, max_rules=None, feature_names=None):
+    def __init__(self, radius=0.3, omega=1000.0, input_range=None, max_rules=None, low_potential=True,
+                 feature_names=None):
         super().__init__(order=1, estimation="local", feature_names=feature_names)
         self.radius = radius
         self.omega = omega
         self.input_range = input_range
         self.max_rules = max_rules
+        self.low_potential = low_potential
 
     def _init(self, n, lo, hi):
         self.n_features_in_ = n
@@ -127,8 +135,10 @@ class EvolvingTS(TSModel):
         s = lam.sum()
         lam = lam / s if s > 0 else np.full(len(lam), 1.0 / len(lam))
         # structure update
-        if np.all(Pz > self.potentials_):
-            mu = np.exp(-4.0 * np.sum((z[None, :-1] - self.focal_points_[:, :-1]) ** 2, axis=1) / self.radius**2)
+        mu = np.exp(-4.0 * np.sum((z[None, :-1] - self.focal_points_[:, :-1]) ** 2, axis=1) / self.radius**2)
+        high = np.all(Pz > self.potentials_)
+        low = self.low_potential and np.all(Pz < self.potentials_) and np.all(mu < np.exp(-1.0))
+        if high or low:
             close = np.flatnonzero(mu > np.exp(-1.0))
             if close.size:
                 i = close[np.argmax(mu[close])]
