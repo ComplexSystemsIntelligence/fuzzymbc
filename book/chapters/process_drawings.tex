@@ -1,0 +1,207 @@
+% Process schematics of the case studies (TikZ). Each macro draws one picture.
+% Lines run horizontally or vertically; signals of the control problem are
+% marked in the colors of the control-loop diagrams (u: vermilion, y: blue,
+% d: gray).
+\tikzset{
+  vessel/.style={draw=fcink, very thick, fill=fcsky!10},
+  liquid/.style={fill=fcsky!35, draw=none},
+  pipe/.style={draw=fcink, thick},
+  flowarrow/.style={-{Latex[length=2.2mm]}, thick, draw=fcink},
+  instr/.style={circle, draw=fcink, thick, fill=white, minimum size=7.5mm, inner sep=0pt, font=\scriptsize},
+  valve/.style={draw=fcink, thick, fill=white},
+  usig/.style={-{Latex[length=2mm]}, thick, draw=fcverm, dashed},
+  ysig/.style={-{Latex[length=2mm]}, thick, draw=fcblue, dashed},
+  plbl/.style={font=\footnotesize, text=fcink},
+}
+% control valve symbol at a point, horizontal pipe: \pvalve{x}{y}
+\newcommand{\pvalve}[2]{%
+  \filldraw[valve] (#1-0.22,#2-0.15) -- (#1-0.22,#2+0.15) -- (#1+0.22,#2-0.15) -- (#1+0.22,#2+0.15) -- cycle;
+  \draw[thick,draw=fcink] (#1,#2) -- (#1,#2+0.35);
+  \draw[thick,draw=fcink,fill=white] (#1-0.18,#2+0.35) rectangle (#1+0.18,#2+0.5);}
+
+% ---------------------------------------------------------------- heated tank
+\newcommand{\drawheatedtank}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[liquid] (0,0) rectangle (3,2.4);
+  \draw[vessel,fill=none] (0,3) -- (0,0) -- (3,0) -- (3,3);
+  % inlet
+  \draw[pipe] (-2.2,2.6) -- (0,2.6);
+  \draw[flowarrow] (-2.2,2.6) -- (-1.4,2.6);
+  \node[plbl,anchor=south] at (-1.4,2.7) {inflow $F$, $T_{\text{in}}$};
+  \node[plbl,text=fcgray,anchor=north] at (-1.3,2.5) {disturbances $d$};
+  % outlet
+  \draw[pipe] (3,0.3) -- (5.6,0.3);
+  \draw[flowarrow] (4.6,0.3) -- (5.6,0.3);
+  \node[plbl,anchor=north] at (5.0,0.2) {outflow $F$, $T$};
+  % heater coil
+  \draw[fcverm,very thick] (0.6,0.5) -- (0.6,1.6) -- (0.9,1.6) -- (0.9,0.5) -- (1.2,0.5) -- (1.2,1.6) -- (1.5,1.6) -- (1.5,0.5) -- (1.8,0.5) -- (1.8,1.6) -- (2.1,1.6) -- (2.1,0.5);
+  \draw[fcverm,very thick] (0.6,1.6) -- (0.6,3.5);
+  \node[plbl,text=fcverm,anchor=south] at (0.6,3.5) {heating power $Q$ ($u$)};
+  % temperature transmitter
+  \node[instr] (tt) at (4.4,1.5) {TT};
+  \draw[pipe] (4.4,0.3) -- (tt.south);
+  \draw[ysig] (tt.north) -- (4.4,2.6) node[above,plbl,text=fcblue]{measured $T$ ($y$)};
+\end{tikzpicture}}
+
+% ------------------------------------------------------- electrical water heater
+\newcommand{\drawwaterheater}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[fcsky!35] (0,0) rectangle (7,0.6);
+  \draw[vessel,fill=none] (0,0.6) -- (7,0.6);
+  \draw[vessel,fill=none] (0,0) -- (7,0);
+  \fill[fcverm!25] (0.6,0.18) rectangle (6.4,0.42);
+  \draw[fcverm!80!black,thick] (0.6,0.18) rectangle (6.4,0.42);
+  \node[plbl] at (3.5,0.3) {heating cartridge};
+  \draw[flowarrow] (-1.6,0.3) -- (0,0.3);
+  \node[plbl,anchor=south] at (-0.9,0.65) {cold water};
+  \node[plbl,text=fcgray,anchor=north] at (-0.9,-0.05) {flow $F$ ($d$)};
+  \draw[flowarrow] (7,0.3) -- (8.6,0.3);
+  \node[plbl,anchor=south] at (7.9,0.65) {hot water};
+  \draw[fcverm,very thick] (0.6,0.3) -- (0.3,0.3) -- (0.3,-1.0) -- (1.4,-1.0);
+  \node[ctrl,minimum width=14mm,minimum height=6mm,font=\scriptsize] (pw) at (2.4,-1.0) {power unit};
+  \draw[usig] (5.6,-1.0) -- (pw.east); \node[plbl,text=fcverm,anchor=south] at (4.85,-0.97) {heating signal $u\in[0,1]$};
+  \node[instr] (tt) at (7.6,-0.9) {TT};
+  \draw[pipe] (7.6,0.3) -- (tt.north);
+  \draw[ysig] (tt.south) -- (7.6,-1.8) node[below,plbl,text=fcblue]{outlet temperature $T$ ($y$)};
+\end{tikzpicture}}
+
+% ----------------------------------------------------------------- pH reactor
+\newcommand{\drawphreactor}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[liquid] (0,0) rectangle (3.2,2.4);
+  \draw[vessel,fill=none] (0,3.0) -- (0,0) -- (3.2,0) -- (3.2,3.0);
+  % stirrer
+  \draw[fcink,thick] (1.6,3.5) -- (1.6,0.6);
+  \draw[fcink,thick] (1.1,0.6) -- (2.1,0.6);
+  \draw[fcink,thick,fill=white] (1.4,3.5) rectangle (1.8,3.9);
+  \node[plbl,anchor=west] at (1.85,3.75) {stirrer};
+  % acid feed
+  \draw[pipe] (-2.8,2.7) -- (0.4,2.7) -- (0.4,2.2);
+  \draw[flowarrow] (-2.8,2.7) -- (-2.0,2.7);
+  \node[plbl,anchor=east,align=right] at (-2.9,2.7) {acid $F_{HAC}$\\\textcolor{fcgray}{(disturbance)}};
+  % base feed with control valve
+  \draw[pipe] (-2.8,1.6) -- (-0.2,1.6) -- (-0.2,1.6);
+  \draw[pipe] (-0.2,1.6) -- (0,1.6);
+  \draw[flowarrow] (-2.8,1.6) -- (-2.2,1.6);
+  \pvalve{-1.2}{1.6}
+  \node[plbl,anchor=east,align=right] at (-2.9,1.6) {base $F_{NaOH}$\\\textcolor{fcverm}{(input $u$)}};
+  \draw[usig] (-1.2,2.25) -- (-1.2,2.05);
+  % outlet
+  \draw[pipe] (3.2,0.3) -- (5.6,0.3);
+  \draw[flowarrow] (4.8,0.3) -- (5.6,0.3);
+  \node[plbl,anchor=north] at (5.0,0.2) {effluent};
+  % pH transmitter and controller
+  \node[instr] (at) at (4.2,1.6) {AT};
+  \draw[pipe] (4.2,0.3) -- (at.south);
+  \node[ctrl,minimum width=12mm,minimum height=7mm,font=\scriptsize] (ac) at (4.2,4.4) {pH\\controller};
+  \draw[ysig] (at.north) -- (ac.south) node[pos=0.5,right,plbl,text=fcblue]{pH ($y$)};
+  \draw[usig] (ac.west) -- (-1.2,4.4) -- (-1.2,2.25) node[pos=0.3,left,plbl,text=fcverm]{$u$};
+\end{tikzpicture}}
+
+% --------------------------------------------------------- single level tank
+\newcommand{\drawleveltank}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[liquid] (0,0) rectangle (2.4,1.9);
+  \draw[vessel,fill=none] (0,3.0) -- (0,0) -- (2.4,0) -- (2.4,3.0);
+  \draw[fcink,dashed] (-0.2,1.9) -- (2.6,1.9);
+  \draw[<->,fcink] (2.9,0) -- (2.9,1.9) node[midway,right,plbl]{$h$};
+  % inflow with valve
+  \draw[pipe] (-2.6,2.7) -- (1.0,2.7) -- (1.0,2.3);
+  \draw[flowarrow] (1.0,2.5) -- (1.0,2.1);
+  \pvalve{-1.3}{2.7}
+  \node[plbl,anchor=north] at (-1.3,2.5) {inflow $F$ ($u$)};
+  \draw[usig] (-1.3,3.6) -- (-1.3,3.25);
+  % outflow
+  \draw[pipe] (1.2,0) -- (1.2,-0.6) -- (3.6,-0.6);
+  \draw[flowarrow] (2.8,-0.6) -- (3.6,-0.6);
+  \node[plbl,anchor=north] at (2.6,-0.7) {outflow $c\sqrt{h}$};
+  % level transmitter
+  \node[instr] (lt) at (-1.0,0.9) {LT};
+  \draw[pipe] (lt.east) -- (0,0.9);
+  \draw[ysig] (lt.west) -- (-2.2,0.9) node[left,plbl,text=fcblue]{level $h$ ($y$)};
+\end{tikzpicture}}
+
+% ----------------------------------------------------------- two-tank system
+\newcommand{\drawtwotank}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % upper tank
+  \fill[liquid] (0,2.2) rectangle (2.0,3.6);
+  \draw[vessel,fill=none] (0,4.4) -- (0,2.2) -- (2.0,2.2) -- (2.0,4.4);
+  \draw[<->,fcink] (-0.3,2.2) -- (-0.3,3.6) node[midway,left,plbl]{$h_1$};
+  % lower tank
+  \fill[liquid] (1.6,0) rectangle (3.6,0.9);
+  \draw[vessel,fill=none] (1.6,1.6) -- (1.6,0) -- (3.6,0) -- (3.6,1.6);
+  % connection
+  \draw[pipe] (1.0,2.2) -- (1.0,1.9) -- (2.4,1.9) -- (2.4,1.3);
+  \draw[flowarrow] (2.4,1.6) -- (2.4,1.1);
+  \node[plbl,anchor=west] at (2.5,1.9) {$c_1\sqrt{h_1}$};
+  % inflow with pump
+  \draw[pipe] (-2.6,4.0) -- (0.8,4.0) -- (0.8,3.8);
+  \draw[flowarrow] (0.8,4.0) -- (0.8,3.7);
+  \draw[thick,draw=fcink,fill=white] (-1.3,4.0) circle (0.25);
+  \draw[thick,draw=fcink] (-1.45,4.15) -- (-1.05,4.0) -- (-1.45,3.85);
+  \node[plbl,anchor=south] at (-1.3,4.3) {pump: inflow $F$ ($u$)};
+  % outflow
+  \draw[pipe] (3.0,0) -- (3.0,-0.5) -- (5.0,-0.5);
+  \draw[flowarrow] (4.2,-0.5) -- (5.0,-0.5);
+  \node[plbl,anchor=north] at (4.1,-0.6) {$c_2\sqrt{h_2}$};
+  % level transmitter on lower tank
+  \node[instr] (lt) at (5.0,0.5) {LT};
+  \draw[pipe] (3.6,0.5) -- (lt.west);
+  \draw[ysig] (lt.north) -- (5.0,1.6) node[above,plbl,text=fcblue]{level $h_2$ ($y$)};
+\end{tikzpicture}}
+
+% ------------------------------------------------------- distillation column
+\newcommand{\drawcolumn}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[vessel] (0,0) rectangle (1.6,5.6);
+  \foreach \yy in {0.6,1.1,...,5.1} \draw[fcink!60] (0.15,\yy) -- (1.45,\yy);
+  \node[plbl,rotate=90,fill=fcsky!12,inner sep=1.5pt] at (0.8,2.85) {41 stages};
+  % feed
+  \draw[flowarrow] (-2.0,2.8) -- (0,2.8);
+  \node[plbl,anchor=south] at (-1.1,2.9) {feed $F$, $z_F$};
+  \node[plbl,text=fcgray,anchor=north] at (-1.1,2.7) {(disturbances)};
+  % condenser
+  \draw[pipe] (0.8,5.6) -- (0.8,6.4) -- (3.0,6.4) -- (3.0,6.1);
+  \draw[thick,draw=fcink,fill=fcsky!20] (3.0,5.8) circle (0.3);
+  \node[plbl,anchor=west] at (3.35,6.2) {condenser};
+  \draw[pipe] (3.0,5.5) -- (3.0,4.9);
+  \draw[vessel] (2.5,4.4) rectangle (3.5,4.9);
+  % reflux
+  \draw[pipe] (2.7,4.4) -- (2.7,4.0) -- (1.9,4.0) -- (1.9,5.1) -- (1.6,5.1);
+  \pvalve{2.3}{4.0}
+  \node[plbl,text=fcverm,anchor=north west] at (1.9,3.8) {reflux $L$ ($u_1$)};
+  % distillate
+  \draw[pipe] (3.5,4.6) -- (5.6,4.6);
+  \draw[flowarrow] (4.8,4.6) -- (5.6,4.6);
+  \node[plbl,anchor=south] at (5.0,4.7) {distillate $D$};
+  \node[instr] (at1) at (4.4,3.6) {AT};
+  \draw[pipe] (4.4,4.6) -- (at1.north);
+  \draw[ysig] (at1.east) -- (5.8,3.6) node[right,plbl,text=fcblue,align=left]{top impurity\\$y_1=1-x_D$};
+  % reboiler
+  \draw[pipe] (0.8,0) -- (0.8,-0.6) -- (2.6,-0.6);
+  \draw[vessel] (2.6,-0.9) rectangle (3.6,-0.3);
+  \draw[fcverm,very thick] (2.75,-0.75) -- (3.45,-0.75);
+  \node[plbl,anchor=north] at (3.1,-0.95) {reboiler};
+  \draw[pipe] (3.1,-0.3) -- (3.1,0.5) -- (1.6,0.5);
+  \node[plbl,text=fcverm,anchor=west] at (3.2,0.3) {boilup $V$ ($u_2$)};
+  % bottoms
+  \draw[pipe] (3.6,-0.6) -- (5.6,-0.6);
+  \draw[flowarrow] (4.8,-0.6) -- (5.6,-0.6);
+  \node[plbl,anchor=south] at (5.0,-0.5) {bottoms $B$};
+  \node[instr] (at2) at (4.4,-1.8) {AT};
+  \draw[pipe] (4.4,-0.6) -- (at2.north);
+  \draw[ysig] (at2.east) -- (5.8,-1.8) node[right,plbl,text=fcblue,align=left]{bottom impurity\\$y_2=x_B$};
+\end{tikzpicture}}
+
+% --------------------------------------------------- Hammerstein test system
+\newcommand{\drawhammersteinsys}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[fz,minimum width=30mm] (f) at (0,0) {$v=f(u)=3u^2-5u+6$};
+  \node[sys,minimum width=30mm] (g) at (4.4,0) {$y(k+1)=0.9\,y(k)+0.1\,v(k)$};
+  \draw[sig] (-2.6,0) node[left,lbl]{$u\in[1,2]$} -- (f);
+  \draw[sig] (f) -- node[above,lbl]{$v$} (g);
+  \draw[sig] (g) -- (7.4,0) node[right,lbl]{$y$};
+  \node[note] at (0,-0.9) {static nonlinearity};
+  \node[note] at (4.4,-0.9) {linear first-order dynamics};
+\end{tikzpicture}}

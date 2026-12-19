@@ -1,10 +1,14 @@
-\chapter{Antecedents and model structure}\label{ch:antecedents}
+\chapter{Antecedents: partitions, clusters and model structure}\label{ch:antecedents}
 \begin{roadmap}
-The consequents of Chapter~\ref{ch:prior} rest on a rule base that has to be designed first: which regressors enter the model (the model order), which of them describe the nonlinearity (the scheduling variables), how many rules there are and where their fuzzy sets lie. This chapter covers the tools for these decisions. Model orders are selected by the false-nearest-neighbor test before any model is built; regressors and rules are ranked by orthogonal least squares; rules are placed by fuzzy clustering in the product space of regressors and output, which finds the regions of approximately linear behavior; and constraints on tuned membership functions keep the linguistic meaning of the partition.
+Chapter~\ref{ch:prior} estimated the consequents of a fuzzy model whose rules were given. This chapter asks where the rules come from. It first states what the antecedents decide and why a regular grid of fuzzy sets is rarely the best answer for dynamic processes. It then treats fuzzy clustering in detail, because clustering is the most important tool for placing rules where the data are: fuzzy c-means, the Gustafson--Kessel algorithm with its adaptive distance norm, the Gath--Geva algorithm and its modified version for identification. It shows how a cluster in the product space of regressors and output becomes a fuzzy rule, how the projections of the clusters become fuzzy sets, and how the clusters describe operating regimes. The same models are then read as radial basis function and local model networks. The chapter closes with the choice of the structure: the number of rules, the model orders and the regressors, and the constraints that keep tuned fuzzy sets meaningful. The presentation follows the book on fuzzy clustering by Abonyi and Feil \cite{abonyi:2007:cluster}, where the algorithms are developed further; the overlap is intentional, so that this chapter can be read alone.
 \end{roadmap}
 
-\section{Problem and idea}
-A grid of fuzzy sets on every regressor is transparent but grows exponentially, and most of its rules see no data: the data of a dynamic process lie on a thin manifold of the regressor space, because past outputs follow from past inputs. Structure identification decides what the model depends on and where the rules should be. Two complementary ideas are used (\cref{fig:ant-ideas}): \emph{selection}, which keeps only the regressors and rules that explain the output, and \emph{clustering}, which lets the data show where the local linear behavior changes.
+\section{What the antecedents decide}\label{sec:ant-problem}
+The antecedents of a Takagi--Sugeno model define its \emph{operating regimes}: the regions of the scheduling space in which one local model is valid, and the smooth transitions between them. Three decisions have to be made: which variables span the scheduling space (Chapter~\ref{ch:dynamic}), how many regimes there are, and where they lie and how wide they are. Once they are fixed, the consequents follow by least squares; but if they are badly chosen, no consequent estimation can repair the model.
+
+\paragraph{Grid partitions.} The simplest antecedent structure is a grid: every scheduling variable is partitioned into a few fuzzy sets, preferably a Ruspini partition with linguistic labels (``low'', ``medium'', ``high''), and every combination of sets is a rule. Grid partitions are transparent, easy to build from expert knowledge, and the meaning of every set is clear. Their weakness is the number of rules: with $p$ sets on each of $n$ variables there are $p^n$ rules, and for a dynamic process most of them see no data. The regressor of a dynamic model, $[y(k-1),\dots,u(k-1),\dots]$, does not fill its space: the past outputs follow from the past inputs, so the data lie on a thin manifold, and a grid spends most of its rules where the process never goes (\cref{fig:ant-ideas}a). Grid partitions are therefore the right choice for one or two scheduling variables with known operating ranges, for example a level or a flow rate, and for models built from knowledge.
+
+\paragraph{Scattered partitions.} The alternative is to let every rule have its own region, placed where the data are and shaped by the local behavior of the process (\cref{fig:ant-ideas}b). The regions are found by fuzzy clustering. The rules are then fewer and each is supported by data, but their fuzzy sets are no longer shared by several rules, and linguistic labels must be found afterwards, if at all. Between the two extremes lie tree-structured partitions, which split the scheduling space recursively where the model error is largest (the LOLIMOT algorithm \cite{nelles:2020}), and the Delaunay partitions of Chapter~\ref{ch:mmf}.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
@@ -34,44 +38,62 @@ A grid of fuzzy sets on every regressor is transparent but grows exponentially, 
 \label{fig:ant-ideas}
 \end{figure}
 
-\section{Model order selection}
-The orders $n_a$, $n_b$ of a NARX model can be found before any model is built. The idea of the false-nearest-neighbor test is geometric (\cref{fig:ant-fnn}): if the regressor contains enough past values, the output is a function of it, and two samples whose regressors are close must have close outputs. If a regressor is missing, two samples can look close in the too-small regressor space and still have very different outputs; they are \emph{false} neighbors, which an additional regressor would separate. The test compares, for every sample, its nearest neighbor in the regressor space with the distance of the outputs.
+\section{Fuzzy clustering}\label{sec:fuzzy-clustering}
+Clustering partitions a set of data into groups whose members are similar to each other and different from the members of other groups. In \emph{fuzzy} clustering a sample may belong to several clusters with degrees between zero and one \cite{bezdek:1981}. This is exactly what a fuzzy model needs: a sample in the transition between two operating regimes belongs partly to both.
 
-\begin{figure}[htbp]\centering
-\begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \begin{scope}
-    \node[lbl] at (2,2.9) {(a) regressor too short: $\bphi=[y(k-1)]$};
-    \draw[->,fcgray] (0,0) -- (4.2,0) node[below left,lbl]{$y(k-1)$};
-    \draw[->,fcgray] (0,0) -- (0,2.5) node[left,lbl]{$y(k)$};
-    \fill[fcblue] (2.0,0.6) circle (2pt) node[below right,lbl]{A};
-    \fill[fcverm] (2.15,2.0) circle (2pt) node[above right,lbl]{B};
-    \draw[<->,fcgray] (2.0,-0.25) -- node[below,lbl]{close} (2.15,-0.25);
-    \draw[<->,fcgray] (2.6,0.6) -- node[right,lbl]{far} (2.6,2.0);
-  \end{scope}
-  \begin{scope}[xshift=6.6cm]
-    \node[lbl] at (2,2.9) {(b) one more regressor: $u(k-1)$ separates them};
-    \draw[->,fcgray] (0,0) -- (4.2,0) node[below left,lbl]{$y(k-1)$};
-    \draw[->,fcgray] (0,0) -- (0,2.5) node[left,lbl]{$u(k-1)$};
-    \fill[fcblue] (2.0,0.5) circle (2pt) node[below right,lbl]{A};
-    \fill[fcverm] (2.15,2.1) circle (2pt) node[above right,lbl]{B};
-    \node[note,text width=38mm] at (2.1,-0.7) {A and B were false neighbors};
-  \end{scope}
-\end{tikzpicture}
-\end{adjustbox}
-\caption[The idea of the false-nearest-neighbor test.]{The false-nearest-neighbor test. Two samples that are neighbors in a too-short regressor space but have very different outputs reveal a missing regressor; the order is increased until (almost) no false neighbors remain.}
-\label{fig:ant-fnn}
-\end{figure} The threshold of the test is a bound on the local gain of the unknown function; Feil, Abonyi and Szeifert \cite{feil:2004} estimate this gain locally from a Gath--Geva clustering of the regression data, which removes the tuning parameter of the classical test. The percentage of false neighbors is tabulated for all orders, and the smallest orders with (nearly) no false neighbors are selected. \pkg{} delegates the computation to \texttt{fuzzyclust} (\code{select\_model\_order}).
-
-\section{Regressor and rule selection by orthogonal least squares}
-Given candidate regressors, orthogonal least squares \cite{chen:1989} selects them one by one. The difficulty of selection is that candidates are correlated: $y(k-1)$ and $y(k-2)$ carry largely the same information, and the contribution of a candidate depends on what is already in the model. OLS removes this dependence by orthogonalization: at each step every remaining candidate is orthogonalized against the selected ones (Gram--Schmidt), so only its \emph{new} information remains, and the candidate with the largest \emph{error reduction ratio}
+\subsection*{The data and the partition}
+Let the data be $N$ vectors $\bz_k\in\mathbb R^n$, $k=1,\dots,N$; for identification they will be the product-space vectors $\bz_k=[\bphi(k)\T\ y(k)]\T$. A fuzzy partition into $c$ clusters is a matrix $\mathbf U=[\mu_{i,k}]$ of membership degrees with
 \begin{equation}
-\mathrm{ERR}_j=\frac{(\mathbf w_j\T\mathbf y)^2}{(\mathbf w_j\T\mathbf w_j)(\mathbf y\T\mathbf y)}
+\mu_{i,k}\in[0,1],\qquad\sum_{i=1}^c\mu_{i,k}=1\ \text{for every }k,\qquad0<\sum_{k=1}^N\mu_{i,k}<N\ \text{for every }i:\label{eq:fuzzy-partition}
 \end{equation}
-is taken, where $\mathbf w_j$ is the orthogonalized candidate; $\mathrm{ERR}_j$ is the fraction of the output variance that the candidate explains in addition to the selected ones. Selection stops when the remaining candidates explain little. Applied to the weighted regressors $\beta_i(\bz)\bphi_e$ of a TS model, the summed ERR of each rule measures its contribution, and rules with negligible ERR can be removed \cite{abonyi:2003:semimech}.
+every sample distributes a total membership of one among the clusters, and no cluster is empty or contains everything. The first condition is the same as the Ruspini condition of the normalized degrees of fulfillment of a TS model.
 
-\section{Antecedents from product-space fuzzy clustering}\label{sec:clustering}
-A first-order TS model approximates the nonlinear surface $y=f(\bphi)$ by local hyperplanes. Clustering the data in the \emph{product space} $[\bphi\T\ y]\T$ with clusters that can take the shape of flat ellipsoids finds exactly such regions: each cluster is a piece of the surface that is approximately flat, its center tells where the rule is, its orientation tells the local hyperplane (\cref{fig:ant-product}).
+\subsection*{Fuzzy c-means}
+The fuzzy c-means (FCM) algorithm \cite{bezdek:1981} represents every cluster by a prototype, its center $\bv_i$, and minimizes the weighted sum of squared distances of the samples from the centers,
+\begin{equation}
+J(\mathbf U,\mathbf V)=\sum_{i=1}^c\sum_{k=1}^N\mu_{i,k}^m\,D_{i,k}^2,\qquad D_{i,k}^2=\norm{\bz_k-\bv_i}^2_{\mathbf A}=(\bz_k-\bv_i)\T\mathbf A(\bz_k-\bv_i),\label{eq:fcm-objective}
+\end{equation}
+subject to \eqref{eq:fuzzy-partition}. The \emph{fuzziness exponent} $m>1$ controls how strongly the memberships overlap: $m\to1$ gives a crisp partition, large $m$ gives equal memberships everywhere; $m=2$ is the common choice. The norm-inducing matrix $\mathbf A$ is the identity for the Euclidean distance. The minimum cannot be found in closed form, but each of the two sets of unknowns has an explicit optimum when the other is fixed. With the memberships fixed, the centers are the weighted means of the data; with the centers fixed, the memberships follow from the Lagrange conditions of the constrained problem:
+\begin{equation}
+\bv_i=\frac{\sum_{k=1}^N\mu_{i,k}^m\,\bz_k}{\sum_{k=1}^N\mu_{i,k}^m},\qquad
+\mu_{i,k}=\frac{1}{\sum_{j=1}^c\bigl(D_{i,k}/D_{j,k}\bigr)^{2/(m-1)}}.\label{eq:fcm-update}
+\end{equation}
+FCM alternates the two updates until the partition stops changing (\cref{alg:fcm}). Every step decreases the objective, so the iteration converges, although to a local minimum that may depend on the initial partition; running it from several random starts and keeping the best result is common practice. The membership update has a simple meaning: a sample belongs to a cluster in inverse proportion to its distance, relative to its distances from the other clusters.
+
+\begin{algobox}{Fuzzy c-means}{fcm}
+\KwIn{data $\bz_1,\dots,\bz_N$; number of clusters $c$; exponent $m>1$; tolerance $\epsilon$}
+initialize a random fuzzy partition $\mathbf U$ satisfying \eqref{eq:fuzzy-partition}\;
+\Repeat{$\max_{i,k}|\mu_{i,k}-\mu_{i,k}^{\text{old}}|<\epsilon$}{
+compute the cluster centers $\bv_i$ by \eqref{eq:fcm-update}\;
+compute the distances $D_{i,k}=\norm{\bz_k-\bv_i}_{\mathbf A}$\;
+update the memberships $\mu_{i,k}$ by \eqref{eq:fcm-update}\;
+}
+\KwOut{partition $\mathbf U$, centers $\bv_1,\dots,\bv_c$}
+\end{algobox}
+\index{fuzzy c-means}
+
+FCM with the Euclidean distance finds round clusters of similar size. The data of a nonlinear function, however, are not round clouds: they are pieces of a curve or a surface. FCM can still cover them with prototypes along the curve, but its clusters say nothing about the shape of the data around their centers.
+
+\subsection*{Gustafson--Kessel: clusters that adapt their shape}
+The Gustafson--Kessel (GK) algorithm \cite{gustafson:1979} gives every cluster its own norm-inducing matrix $\mathbf A_i$, so that every cluster can take the shape of an ellipsoid of any orientation. The matrices are optimized together with the centers and the memberships. To prevent the trivial solution $\mathbf A_i=\mathbf 0$, the volume of each cluster is fixed, $\det\mathbf A_i=\rho_i$. The optimal matrix is then built from the \emph{fuzzy covariance matrix} of the cluster,
+\begin{equation}
+\mathbf F_i=\frac{\sum_{k=1}^N\mu_{i,k}^m(\bz_k-\bv_i)(\bz_k-\bv_i)\T}{\sum_{k=1}^N\mu_{i,k}^m},\qquad
+\mathbf A_i=\bigl(\rho_i\det\mathbf F_i\bigr)^{1/n}\mathbf F_i^{-1}.\label{eq:gk}
+\end{equation}
+The distance $D_{i,k}^2=(\bz_k-\bv_i)\T\mathbf A_i(\bz_k-\bv_i)$ is a Mahalanobis-type distance: it is short along the directions in which the cluster is long, and long across them. The algorithm is FCM with one more step in every iteration, the computation of $\mathbf F_i$ and $\mathbf A_i$ before the distances.
+
+The eigenvectors and eigenvalues of $\mathbf F_i$ describe the cluster. The eigenvectors are the axes of the ellipsoid, the square roots of the eigenvalues its extensions along them. If the data of a cluster lie close to a hyperplane, the smallest eigenvalue is much smaller than the others, and its eigenvector is the \emph{normal vector} of that hyperplane. This is the property that makes GK clustering an identification method: a flat cluster in the product space of regressors and output \emph{is} a local linear model.
+
+\subsection*{Gath--Geva: clusters of different size and density}
+GK clusters all have the same volume. The Gath--Geva (GG) algorithm \cite{gath:1989} removes this restriction by treating the data as samples of a mixture of Gaussian distributions. The distance is inversely proportional to the probability that the sample was generated by the cluster,
+\begin{equation}
+D_{i,k}^2=\frac{\sqrt{\det\mathbf F_i}}{\alpha_i}\exp\Bigl(\tfrac12(\bz_k-\bv_i)\T\mathbf F_i^{-1}(\bz_k-\bv_i)\Bigr),\qquad\alpha_i=\frac1N\sum_{k=1}^N\mu_{i,k},\label{eq:gg}
+\end{equation}
+where $\alpha_i$ is the prior probability of the cluster (in the Gath--Geva algorithm the covariance is computed with $m=1$ weights). Because the distance grows exponentially, GG clusters are sharper than GK clusters and can have very different sizes and densities, which suits processes that spend most of their time in a few operating points and pass quickly through others. The price is a stronger dependence on the initialization; GG is usually started from an FCM or GK partition.
+
+\section{From clusters to rules}\label{sec:clustering}
+\subsection*{Clustering in the product space}
+A first-order TS model approximates the nonlinear surface $y=f(\bphi)$ by local hyperplanes. Clustering the data in the \emph{product space} $\bz=[\bphi\T\ y]\T$ with GK or GG clusters finds the regions in which the surface is approximately flat: the center of a cluster tells where the rule is, the orientation of the cluster tells the local hyperplane, and the memberships tell how far the rule is valid (\cref{fig:ant-product}).
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
@@ -83,79 +105,211 @@ A first-order TS model approximates the nonlinear surface $y=f(\bphi)$ by local 
     \fill[\c!14,rotate around={\r:(\x,\y)}] (\x,\y) ellipse [x radius=\l, y radius=0.2];
     \draw[\c,thick,rotate around={\r:(\x,\y)}] (\x,\y) ellipse [x radius=\l, y radius=0.2];
   }
-  % projected membership functions below the axis
-  \begin{scope}[yshift=-1.3cm,y=1cm]
+  \begin{scope}[yshift=-1.6cm,y=1cm]
     \draw[fcgray] (0,0) -- (8,0);
     \draw[fcblue,thick,domain=0:8,samples=80,smooth] plot (\x,{exp(-0.5*((\x-1.2)/0.8)^2)});
     \draw[fcverm,thick,domain=0:8,samples=80,smooth] plot (\x,{exp(-0.5*((\x-3.3)/0.45)^2)});
     \draw[fcgreen,thick,domain=0:8,samples=80,smooth] plot (\x,{exp(-0.5*((\x-6.2)/1.1)^2)});
-    \node[lbl,anchor=west] at (8.1,0.5) {antecedent sets = projections};
+    \node[lbl,anchor=west] at (8.3,0.5) {antecedent sets = projections};
   \end{scope}
-  \node[lbl,anchor=west] at (7.7,3.0) {clusters = local hyperplanes};
+  \node[lbl,anchor=west] at (8.3,3.0) {clusters = local hyperplanes};
 \end{tikzpicture}
 \end{adjustbox}
 \caption[Product-space clustering.]{Product-space clustering. Flat, elongated clusters in the space of scheduling variable and output follow the locally linear pieces of the data; their projections onto the scheduling variable give the antecedent sets, narrow where the function bends fast.}
 \label{fig:ant-product}
 \end{figure}
 
- The Gustafson--Kessel (GK) algorithm finds ellipsoidal clusters of equal volume; the Gath--Geva (GG) algorithm adds cluster priors and volumes from a Gaussian mixture view. Projecting the clusters onto the scheduling variables gives the antecedent sets; the projection of an oblique ellipsoid introduces a decomposition error. The \emph{modified} Gath--Geva algorithm \cite{abonyi:2002:mgg} avoids this error: its clusters are axis-parallel Gaussians in the antecedent space combined with a linear regression model of the output, so the antecedent sets \emph{are} the clusters and the rule weights come from the clustering. \texttt{fuzzyclust} \cite{fuzzyclust} implements all three engines; \code{TSModel(antecedent="mgg")} (or \code{"gg"}, \code{"gk"}) uses them, and the consequents can then be re-estimated with constraints as in Chapter~\ref{ch:prior}.
+\paragraph{The consequents from the clusters.} Partition the center and the covariance of cluster $i$ according to $\bz=[\bphi\T\ y]\T$ and let $\mathbf e_i=[\mathbf e_{i,\phi}\T\ e_{i,y}]\T$ be the eigenvector of the smallest eigenvalue of $\mathbf F_i$. The hyperplane through the center with this normal, $\mathbf e_i\T(\bz-\bv_i)=0$, solved for $y$ gives the local model
+\begin{equation}
+y=\ba_i\T\bphi+b_i,\qquad\ba_i=-\frac{\mathbf e_{i,\phi}}{e_{i,y}},\qquad b_i=-\frac{\mathbf e_i\T\bv_i}{e_{i,y}}.\label{eq:cluster-hyperplane}
+\end{equation}
+This estimate is a total least-squares fit of the cluster's data, which treats errors in all coordinates alike. In practice the consequents are usually re-estimated by the local weighted least squares of Chapter~\ref{ch:prior}, with the cluster memberships as weights, which gives almost the same local models for flat clusters and allows prior knowledge as constraints.
+
+\paragraph{The antecedents from the clusters.} The clusters are ellipsoids in the product space, but a rule needs fuzzy sets on the scheduling variables. They are obtained by \emph{projection}: the memberships $\mu_{i,k}$ are projected onto each scheduling variable $z_j$, and a parametric membership function, usually a Gaussian, is fitted to the projected values,
+\begin{equation}
+A_{i,j}(z_j)=\exp\Bigl(-\frac{(z_j-v_{i,j})^2}{2\sigma_{i,j}^2}\Bigr),\qquad\sigma_{i,j}^2=\frac{\sum_k\mu_{i,k}^m(z_{j,k}-v_{i,j})^2}{\sum_k\mu_{i,k}^m}.\label{eq:projection-mf}
+\end{equation}
+The rule is then the conjunction of the projected sets. The projection loses information: an oblique ellipsoid is replaced by the axis-parallel box of its shadows, so the rule fires also where the cluster has no data, and the model differs from the clustering result. This is the \emph{decomposition error}.
+
+\paragraph{The modified Gath--Geva algorithm.} Abonyi, Babu\v{s}ka and Szeifert \cite{abonyi:2002:mgg} avoid the decomposition error by building the identification goal into the clustering. Each cluster is described by an axis-parallel Gaussian in the space of the scheduling variables, which is a product of one-dimensional Gaussian fuzzy sets, together with a local linear model of the output and the variance of its error. The distance of a sample from a cluster combines the distance in the scheduling space with the prediction error of the local model, and the clustering is a constrained Gaussian mixture of regression models. The antecedent sets are the clusters themselves, the rule weights are the cluster priors, and the consequents come out of the clustering. \texttt{fuzzyclust} \cite{fuzzyclust} implements all engines, and \code{TSModel} uses them with the option \code{antecedent} set to \code{"mgg"}, \code{"gg"} or \code{"gk"} (\cref{alg:clusterid}).
 
 \begin{algobox}{TS model identification by product-space clustering}{clusterid}
 \KwIn{regressors $\bphi(k)$, outputs $y(k)$, number of rules $c$, scheduling variables}
-cluster $[\bphi\T\ y]\T$ with GK, GG or modified GG\;
-derive Gaussian antecedent sets on the scheduling variables (projection, or the clusters themselves for modified GG) and the rule weights\;
-estimate the consequents by local (or constrained) least squares\;
+cluster $\bz_k=[\bphi(k)\T\ y(k)]\T$ with GK, GG or modified GG\;
+derive Gaussian antecedent sets on the scheduling variables, by projection \eqref{eq:projection-mf} or, for modified GG, as the clusters themselves, and the rule weights\;
+estimate the consequents by \eqref{eq:cluster-hyperplane}, or by local (or constrained) least squares\;
+validate the model; change $c$ if necessary\;
 \KwOut{TS model with $c$ rules}
 \end{algobox}
 \index{fuzzy clustering}\index{Gath--Geva clustering}\index{Gustafson--Kessel clustering}\index{modified Gath--Geva clustering}
 
-\section{Interpretability of the partition}
-A partition is interpretable if its sets can be given distinct linguistic labels in a natural order: ``low'' must lie left of ``medium'', and two sets that are practically identical do not deserve two labels. When the cores of the fuzzy sets are tuned by nonlinear optimization, the sets may change order, merge or leave the domain, and the linguistic labels lose their meaning. Ordering, a minimal distance between neighboring cores and the domain bounds are linear constraints on the cores, $c_{j+1}-c_j\ge\delta$, so they can be kept by constrained optimization. Ruspini partitions remain partitions of unity whatever their cores, so only the order and the distances need to be controlled.
+\begin{examplebox}[label=ex:clusters-rules]{From fuzzy clusters to fuzzy rules}
+The function $y=2\tanh x+0.3x$ of \cref{ex:gl-ls} is sampled with noise and clustered in the product space $[x,\ y]$ into four clusters. First, fuzzy c-means is written out from \eqref{eq:fcm-update}:
+\pysnippet{examples/04_antecedents_structure/plot_05_clusters_to_rules.py}{fcm}
+It converges in $\res{cl_fcm_iter}$ iterations, with centers along the curve and round clusters that do not reflect its slope (\cref{fig:ant-clusters}a). The Gustafson--Kessel algorithm of \texttt{fuzzyclust} finds flat clusters; from each, the local line \eqref{eq:cluster-hyperplane} and the projected Gaussian set \eqref{eq:projection-mf} are computed:
+\pysnippet{examples/04_antecedents_structure/plot_05_clusters_to_rules.py}{gk}
+The four rules read, for example, ``IF $x$ is about $\res{cl_center_1}$ THEN $y=\res{cl_slope_1}\,x+\dots$''; the slopes of the rules, $\res{cl_slope_0}$, $\res{cl_slope_1}$, $\res{cl_slope_2}$ and $\res{cl_slope_3}$, are close to the tangents of the function at the cluster centers, $\res{cl_tangent_0}$, $\res{cl_tangent_1}$, $\res{cl_tangent_2}$ and $\res{cl_tangent_3}$ (\cref{fig:ant-clusters}b): the clusters are local linearizations. With the normalized degrees of fulfillment the rules form a TS model,
+\pysnippet{examples/04_antecedents_structure/plot_05_clusters_to_rules.py}{ts}
+whose error is $\res{cl_rmse_rules}$; the model that \code{TSModel} builds from the same clustering with locally re-estimated consequents has the error $\res{cl_rmse_pkg}$. Four rules found by clustering do the work of a grid of four sets with consequents estimated by least squares, and they are interpretable at once.
+\exfigbox{04_antecedents_structure/plot_05_clusters_to_rules_1}{From clusters to rules. (a) Fuzzy c-means places round clusters along the data (colors: the cluster of largest membership; crosses: centers). (b) Gustafson--Kessel clusters (ellipses) are flat; the eigenvector of their smallest eigenvalue gives the local lines (dashed). (c) The projections of the clusters are the antecedent fuzzy sets.}{ant-clusters}
+\end{examplebox}
+
+\section{Operating regimes and network interpretations}\label{sec:rbf}
+\paragraph{Operating regimes.} A cluster in the scheduling space is an \emph{operating regime}: a region of operating conditions in which the process behaves approximately like one linear system. The multiple-model view of control engineering \cite{murraysmith:1997,johansen:2000} describes a nonlinear process as a set of such regimes with a local model in each and smooth validity functions between them; a TS model is exactly such a description, with the normalized degrees of fulfillment as validity functions. Clustering thus finds operating regimes from data, without the engineer having to define them. Applied to historical process data along the time axis, the same idea segments a record into periods of homogeneous behavior; the modified Gath--Geva algorithm has been used this way for the segmentation of multivariate time series \cite{abonyi:2005:segmentation}.
+
+\paragraph{Radial basis function networks.} Consider a zero-order TS model with Gaussian membership functions and the product as conjunction. The degree of fulfillment of rule $i$ is
+\begin{equation}
+w_i(\bz)=\prod_{j=1}^{n}\exp\Bigl(-\frac{(z_j-v_{i,j})^2}{2\sigma_{i,j}^2}\Bigr)=\exp\Bigl(-\tfrac12(\bz-\bv_i)\T\boldsymbol\Sigma_i^{-1}(\bz-\bv_i)\Bigr),
+\end{equation}
+with $\boldsymbol\Sigma_i=\diag(\sigma_{i,1}^2,\dots,\sigma_{i,n}^2)$: a Gaussian radial basis function with center $\bv_i$, and the output is
+\begin{equation}
+\hat y(\bz)=\frac{\sum_{i=1}^cw_i(\bz)\,b_i}{\sum_{i=1}^cw_i(\bz)}.\label{eq:nrbf}
+\end{equation}
+This is a \emph{normalized radial basis function network} \cite{moody:1989}: a hidden layer of Gaussian units, normalized, and a linear output layer whose weights are the consequent constants (\cref{fig:ant-rbf}). Jang and Sun \cite{jang:1993:rbf} showed this functional equivalence; Hunt, Haas and Murray-Smith \cite{hunt:1996} extended it to first-order models, in which the output weights are replaced by local linear models,
+\begin{equation}
+\hat y(\bz,\bphi)=\sum_{i=1}^c\beta_i(\bz)\bigl(\ba_i\T\bphi+b_i\bigr),\qquad\beta_i(\bz)=\frac{w_i(\bz)}{\sum_jw_j(\bz)}:\label{eq:lmn}
+\end{equation}
+a \emph{local model network}, the structure on which the LOLIMOT algorithm is built \cite{nelles:2020}.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\small}]
+  \foreach \j/\y in {1/1.8,2/0.6,3/-0.6} \node[circle,draw=fcgray,fill=fcblue!10,minimum size=7mm,inner sep=0] (z\j) at (0,\y) {$z_{\j}$};
+  \node[lbl] at (0,-1.5) {scheduling variables};
+  \foreach \i/\y in {1/2.4,2/1.2,3/0,4/-1.2} {
+    \node[circle,draw=fcbrand,fill=fcbrand!10,minimum size=9mm,inner sep=0] (h\i) at (3,\y) {};
+    \draw[fcbrand,thick,domain=-0.32:0.32,samples=30,smooth] plot ({3+\x},{\y-0.2+0.4*exp(-0.5*(\x/0.11)^2)});
+  }
+  \node[lbl,align=center] at (3,-2.1) {Gaussian units $w_i(\bz)$\\= degrees of fulfillment};
+  \foreach \j in {1,2,3} \foreach \i in {1,2,3,4} \draw[fcgray!70] (z\j.east) -- (h\i.west);
+  \node[block,text width=17mm,align=center] (n) at (6,0.6) {normalize\\$\beta_i=w_i/\sum_jw_j$};
+  \foreach \i in {1,2,3,4} \draw[arrow] (h\i.east) -- (n.west);
+  \node[block,text width=24mm,align=center] (s) at (9.4,0.6) {$\sum_i\beta_i\,(\ba_i\T\bphi+b_i)$};
+  \draw[arrow] (n) -- node[above,lbl]{$\beta_i$} (s);
+  \node[data,text width=20mm,align=center] (phi) at (9.4,2.4) {regressor $\bphi$};
+  \draw[arrow] (phi) -- (s);
+  \draw[arrow] (s.east) -- ++(0.8,0) node[right]{$\hat y$};
+  \node[note,text width=48mm,align=center] at (9.4,-1.0) {zero order: weights $b_i$ (normalized RBF network); first order: local linear models (local model network)};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[A TS model as a radial basis function network.]{A Takagi--Sugeno model with Gaussian sets and product conjunction drawn as a network. The degrees of fulfillment are Gaussian basis functions; after normalization they weight constants (normalized RBF network) or local linear models (local model network).}
+\label{fig:ant-rbf}
+\end{figure}
+
+The equivalence is useful in both directions. Training methods of neural networks, such as placing the centers by clustering and the output weights by least squares \cite{moody:1989}, or refining all parameters by gradient descent, apply to fuzzy models (Chapter~\ref{ch:online}). Conversely, a network whose units have been placed by clustering can be read as rules, provided the units are few and well separated, and the output layer was estimated locally (Section~\ref{sec:ls}). A network trained only for accuracy is a set of basis functions, not a rule base: interpretability is a property of how the model is built, not of the formula.
+
+\section{The structure of the model}\label{sec:model-structure}
+\subsection*{The number of rules}
+The number of clusters is the number of rules, and it has to be chosen. Two kinds of evidence are available. \emph{Cluster validity indices} judge the partition itself. The partition coefficient
+\begin{equation}
+\mathrm{PC}=\frac1N\sum_{k=1}^N\sum_{i=1}^c\mu_{i,k}^2
+\end{equation}
+is one for a crisp partition and $1/c$ for completely overlapping clusters; the Xie--Beni index \cite{xie:1991}
+\begin{equation}
+\mathrm{XB}=\frac{\sum_{i}\sum_k\mu_{i,k}^m\norm{\bz_k-\bv_i}^2}{N\min_{i\neq j}\norm{\bv_i-\bv_j}^2}
+\end{equation}
+is small for compact clusters far from each other. Validity indices measure how well the data are \emph{grouped}. For identification, however, the question is how well the rules \emph{explain the output}, which the model error on validation data answers directly. The two need not agree: a smooth nonlinearity has no natural clusters, and the right number of rules is the smallest one with which the model error reaches the noise level. Many further indices and the stability-based choice of the number of clusters are implemented in \texttt{fuzzyclust} and discussed in \cite{abonyi:2007:cluster}.
+
+\begin{examplebox}[label=ex:number-rules]{How many rules?}
+For the data of \cref{ex:clusters-rules}, GK clustering and TS models are computed for $c=2,\dots,8$ clusters; the validity indices of the partition and the error of the model on validation data are tabulated:
+\pysnippet{examples/04_antecedents_structure/plot_06_number_of_rules.py}{validity}
+The partition coefficient is largest at $c=3$ ($\res{nr_pc_3}$), the Xie--Beni index smallest at $c=2$ ($\res{nr_xb_2}$): as clusters, two or three groups describe the data best. The model error tells a different story (\cref{fig:ant-nrules}): it falls from $\res{nr_rmse_2}$ with two rules to $\res{nr_rmse_5}$ with five, and stays close to the noise level, $0.05$, beyond. Five rules are therefore enough for the model, although the data would be ``best'' grouped into fewer clusters.
+\exfigbox{04_antecedents_structure/plot_06_number_of_rules_1}{The number of rules. Cluster validity indices (a, b) judge the grouping of the data; the error of the model on validation data (c) judges how well the rules explain the output, and levels off at the noise level.}{ant-nrules}
+\end{examplebox}
+
+\begin{examplebox}[label=ex:ph-cluster]{Clustering antecedents for the pH process}
+The pH neutralization reactor (\cref{fig:ant-ph}, Appendix~\ref{sec:ph}) has a titration curve that is flat at both ends and very steep around neutrality. A NARX model with $n_a=n_b=1$ is identified with six rules from three clustering engines and compared with the 24-rule zero-order grid of \cref{ex:ph-zero}, all in free-run simulation on validation data:
+\par\smallskip{\centering\begin{adjustbox}{max width=0.7\linewidth}\drawphreactor\end{adjustbox}\par}
+\captionof{figure}{The pH neutralization reactor: base flow $F_{NaOH}$ in, pH of the effluent out.}\label{fig:ant-ph}
+\pysnippet{examples/04_antecedents_structure/plot_01_clustering_antecedents.py}{cluster}
+The modified Gath--Geva model (RMSE $\res{ex_cl_rmse_3}$) and the Gath--Geva model ($\res{ex_cl_rmse_2}$) are much better than the grid ($\res{ex_cl_rmse_0}$) with a quarter of its rules (\cref{fig:excl}); Gustafson--Kessel clusters of equal volume fit the very uneven pH data worse ($\res{ex_cl_rmse_1}$), which is the reason Gath--Geva clusters of different sizes were introduced. \Cref{fig:excl2} shows the antecedent sets of the modified Gath--Geva model: they are the clusters themselves, narrow and dense where the titration curve is steep, wide where it is flat.
+\exfigbox{04_antecedents_structure/plot_01_clustering_antecedents_1}{Six rules from Gath--Geva-type clustering predict the pH process in free run far better than a 24-rule grid; Gustafson--Kessel clusters of equal volume are less suited to the uneven data.}{excl}
+\exfigbox{04_antecedents_structure/plot_01_clustering_antecedents_2}{The antecedent sets of the modified Gath--Geva model are the clusters themselves; they are narrow where the pH process changes fast.}{excl2}
+\end{examplebox}
+
+\subsection*{The model orders}
+The orders $n_a$, $n_b$ of a NARX model define the regressor and can be found before any model is built. The false-nearest-neighbor test is geometric (\cref{fig:ant-fnn}): if the regressor contains enough past values, the output is a function of it, and two samples whose regressors are close must have close outputs. If a regressor is missing, two samples can look close in the too-small regressor space and still have very different outputs; they are \emph{false} neighbors, which an additional regressor would separate. The test finds, for every sample, its nearest neighbor in the regressor space and compares the distance of the outputs with the distance of the regressors; the percentage of false neighbors is tabulated for all orders, and the smallest orders with (nearly) no false neighbors are selected. The threshold of the test is a bound on the local gain of the unknown function. Feil, Abonyi and Szeifert \cite{feil:2004} estimate this gain locally from a Gath--Geva clustering of the regression data, which removes the tuning parameter of the classical test; \pkg{} delegates the computation to \texttt{fuzzyclust} (\code{select\_model\_order}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \begin{scope}
+    \node[lbl] at (2,2.9) {(a) regressor too short: $\bphi=[y(k-1)]$};
+    \draw[->,fcgray] (0,0) -- (4.2,0) node[below left,lbl]{$y(k-1)$};
+    \draw[->,fcgray] (0,0) -- (0,2.5) node[left,lbl]{$y(k)$};
+    \fill[fcblue] (2.0,0.6) circle (2pt) node[below left,lbl]{A};
+    \fill[fcverm] (2.15,2.0) circle (2pt) node[above right,lbl]{B};
+    \draw[<->,fcgray] (2.0,-0.3) -- (2.15,-0.3);
+    \node[lbl,anchor=north] at (2.07,-0.35) {close};
+    \draw[<->,fcgray] (2.7,0.6) -- node[right,lbl]{far} (2.7,2.0);
+  \end{scope}
+  \begin{scope}[xshift=6.6cm]
+    \node[lbl] at (2,2.9) {(b) one more regressor: $u(k-1)$ separates them};
+    \draw[->,fcgray] (0,0) -- (4.2,0) node[below left,lbl]{$y(k-1)$};
+    \draw[->,fcgray] (0,0) -- (0,2.5) node[left,lbl]{$u(k-1)$};
+    \fill[fcblue] (2.0,0.5) circle (2pt) node[below right,lbl]{A};
+    \fill[fcverm] (2.15,2.1) circle (2pt) node[above right,lbl]{B};
+    \node[note,text width=38mm] at (2.1,-0.8) {A and B were false neighbors};
+  \end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The idea of the false-nearest-neighbor test.]{The false-nearest-neighbor test. Two samples that are neighbors in a too-short regressor space but have very different outputs reveal a missing regressor; the order is increased until (almost) no false neighbors remain.}
+\label{fig:ant-fnn}
+\end{figure}
+
+\begin{examplebox}[label=ex:model-order]{The model order of the two-tank process}
+The false-nearest-neighbor table of the two-tank process is computed from data with a rich excitation:
+\pysnippet{examples/04_antecedents_structure/plot_02_model_order.py}{order}
+It selects $n_a=\res{ex_order_0}$, $n_b=\res{ex_order_1}$, the true structure (\cref{fig:exorder}). With an input held for many samples, input lags are nearly collinear and short FIR structures pass the test as well: order selection, too, needs a well designed experiment.
+\exfigbox[0.55\linewidth]{04_antecedents_structure/plot_02_model_order_1}{Percentage of false nearest neighbors for the orders $n_a$ (rows) and $n_b$ (columns): it drops to zero at the true structure $n_a=2$, $n_b=1$.}{exorder}
+\end{examplebox}
+
+\subsection*{Regressors and rules: orthogonal least squares}
+Given candidate regressors, orthogonal least squares (OLS) \cite{chen:1989} selects them one by one. The difficulty of selection is that candidates are correlated: $y(k-1)$ and $y(k-2)$ carry largely the same information, and the contribution of a candidate depends on what is already in the model. OLS removes this dependence by orthogonalization: at each step every remaining candidate is orthogonalized against the selected ones (Gram--Schmidt), so only its \emph{new} information remains, and the candidate with the largest \emph{error reduction ratio}
+\begin{equation}
+\mathrm{ERR}_j=\frac{(\mathbf w_j\T\by)^2}{(\mathbf w_j\T\mathbf w_j)(\by\T\by)}
+\end{equation}
+is taken, where $\mathbf w_j$ is the orthogonalized candidate; $\mathrm{ERR}_j$ is the fraction of the output variance that the candidate explains in addition to the selected ones. Selection stops when the remaining candidates explain little. Applied to the weighted regressors $\beta_i(\bz)\bphi_e$ of a TS model, the columns of the matrix $\boldsymbol\Phi_g$ of \cref{fig:id-matrix}, the summed ERR of each rule measures its contribution, and rules with negligible ERR can be removed \cite{abonyi:2003:semimech}. Combined with genetic programming, OLS also selects nonlinear model terms \cite{madar:2005}.
+
+\begin{examplebox}[label=ex:ols]{Regressor and rule selection for the gas furnace}
+OLS ranks the lagged inputs and outputs of the measured Box--Jenkins gas furnace data:
+\pysnippet{examples/04_antecedents_structure/plot_03_ols_structure.py}{ols}
+It picks $\res{ex_ols_first_0}$ first, then $\res{ex_ols_first_1}$ and $\res{ex_ols_first_2}$: the dead time of the furnace appears without being told (\cref{fig:exols}). The rule ranking of a $3\times3$ grid model shows that a few rules carry most of the explained variance.
+\exfigbox{04_antecedents_structure/plot_03_ols_structure_1}{Error reduction ratios of the selected regressors (a) and of the rules of a grid model (b) for the measured Box--Jenkins data.}{exols}
+\end{examplebox}
+
+\subsection*{Keeping the partition interpretable}
+A partition is interpretable if its sets can be given distinct linguistic labels in a natural order: ``low'' must lie left of ``medium'', and two sets that are practically identical do not deserve two labels. When the cores of the fuzzy sets are tuned by nonlinear optimization, the sets may change order, merge or leave the domain, and the linguistic labels lose their meaning. Ordering, a minimal distance between neighboring cores and the domain bounds are linear constraints on the cores, $c_{j+1}-c_j\ge\delta$, so they can be kept by constrained optimization. Ruspini partitions remain partitions of unity whatever their cores, so only the order and the distances need to be controlled. Clustering-based models need the analogous step after identification: clusters whose projections are nearly identical are merged, and sets that cover almost the whole domain are removed, which reduces the rule base and improves its readability \cite{abonyi:2007:cluster}.
+
+\begin{examplebox}[label=ex:linguistic]{Keeping the linguistic meaning (first edition, Example 4.7)}
+The five cores of a Ruspini partition are tuned to data twice, without constraints and with ordering, a minimal distance $\delta=1$ and the domain bounds:
+\pysnippet{examples/04_antecedents_structure/plot_04_linguistic_interpretability.py}{order}
+Without constraints two sets become practically identical (their cores are $\res{ex47_min_gap}$ apart) and the last core leaves the data range; with the constraints the partition keeps five distinguishable sets at almost the same error (MSE $\res{ex47_mse_ordered}$ instead of $\res{ex47_mse_free}$, \cref{fig:ex47}).
+\exfigbox{04_antecedents_structure/plot_04_linguistic_interpretability_1}{Unconstrained tuning merges two sets and moves a core out of the domain (a); linear constraints on the cores keep five meaningful sets at the same accuracy (b).}{ex47}
+\end{examplebox}
+
+\begin{sloppypar}\paragraph{In \pkg{}.} The structure tools are collected in \code{fuzzymbc.identify}; the clustering engines come from \texttt{fuzzyclust}:\end{sloppypar}
+\begin{apibox}{fuzzymbc.identify, fuzzyclust}
+\code{TSModel(antecedent="mgg"|"gg"|"gk", n\_rules=c)}; \code{fuzzyclust.FCM}, \code{GK}, \code{GG} with \code{cluster\_centers\_}, \code{covariances\_}, \code{membership\_}; \code{fuzzyclust.validity.scan\_n\_clusters}; \code{select\_model\_order(u, y, max\_na, max\_nb)}; \code{ols\_selection(Phi, y, n\_select, names)}; \code{rule\_reduction\_ols(model, X, y)}.
+\end{apibox}
 
 \begin{summarybox}{Antecedents and structure}
 \begin{itemize}
-\item False nearest neighbors with a clustering-based threshold select the model orders without a model.
-\item OLS ranks candidate regressors and rules by their error reduction ratio.
-\item Product-space clustering puts the rules where local linear behavior changes; modified Gath--Geva clusters are the antecedent sets themselves.
-\item Constraints on the cores keep tuned partitions interpretable.
+\item The antecedents define the operating regimes. Grid partitions are transparent but grow exponentially and waste rules where dynamic data never go; clustering places rules where the data are.
+\item Fuzzy c-means alternates weighted means and inverse-distance memberships; Gustafson--Kessel adapts a norm matrix to every cluster; Gath--Geva adds sizes and densities.
+\item A flat cluster in the product space is a local linear model: the eigenvector of its smallest covariance eigenvalue is the normal of the hyperplane. Projections of the clusters are the antecedent sets; the modified Gath--Geva algorithm avoids the projection error.
+\item A zero-order TS model with Gaussian sets is a normalized RBF network, a first-order one a local model network.
+\item The number of rules is chosen by the model error on validation data, aided by validity indices; the orders by false nearest neighbors; regressors and rules by OLS; constraints keep tuned partitions interpretable.
 \end{itemize}
 \end{summarybox}
-
-\section{Using it in \pkg{}}
-\begin{apibox}{fuzzymbc.identify}
-\code{select\_model\_order(u, y, max\_na, max\_nb)} (via \texttt{fuzzyclust}); \code{ols\_selection(Phi, y, n\_select, names)}; \code{rule\_reduction\_ols(model, X, y)}; \code{TSModel(antecedent="mgg"|"gg"|"gk", n\_rules=c)}.
-\end{apibox}
-\pysnippet{examples/04_antecedents_structure/plot_01_clustering_antecedents.py}{cluster}
-
-\section{Examples}
-\subsection{Clustering antecedents for the pH process}
-Six rules found by clustering are compared with the 24-rule zero-order grid of Example~3.1 in free-run simulation on validation data (\cref{fig:excl}). The modified Gath--Geva model (RMSE $\res{ex_cl_rmse_3}$) and the Gath--Geva model ($\res{ex_cl_rmse_2}$) are much better than the grid ($\res{ex_cl_rmse_0}$); Gustafson--Kessel clusters of equal volume fit the very uneven pH data worse ($\res{ex_cl_rmse_1}$). \Cref{fig:excl2} shows the antecedent sets of the modified Gath--Geva model: the rules concentrate where the titration curve is steep.
-\exfig{04_antecedents_structure/plot_01_clustering_antecedents_1}[Clustering versus grid antecedents for the pH process.]{Six rules from Gath--Geva-type clustering predict the pH process in free run far better than a 24-rule grid; Gustafson--Kessel clusters of equal volume are less suited to the uneven data.}{excl}
-\exfig{04_antecedents_structure/plot_01_clustering_antecedents_2}[Antecedent sets from modified Gath--Geva clustering.]{The antecedent sets of the modified Gath--Geva model are the clusters themselves; they are narrow where the pH process changes fast.}{excl2}
-
-\subsection{Model order of the two-tank process}
-With a rich excitation the false-nearest-neighbor table of the two-tank process (\cref{fig:exorder}) selects $n_a=\res{ex_order_0}$, $n_b=\res{ex_order_1}$, the true structure. With an input held for many samples, input lags are nearly collinear and short FIR structures pass the test as well --- order selection, too, needs a well designed experiment.
-\pysnippet{examples/04_antecedents_structure/plot_02_model_order.py}{order}
-\exfig[0.55\textwidth]{04_antecedents_structure/plot_02_model_order_1}[False nearest neighbors of the two-tank process.]{Percentage of false nearest neighbors for the orders $n_a$ (rows) and $n_b$ (columns): it drops to zero at the true structure $n_a=2$, $n_b=1$.}{exorder}
-
-\subsection{Regressor and rule selection for the gas furnace}
-OLS on lagged inputs and outputs of the Box--Jenkins data picks $\res{ex_ols_first_0}$ first, then $\res{ex_ols_first_1}$ and $\res{ex_ols_first_2}$: the dead time of the furnace appears without being told (\cref{fig:exols}). The rule ranking of a $3\times3$ grid model shows that a few rules carry most of the explained variance.
-\pysnippet{examples/04_antecedents_structure/plot_03_ols_structure.py}{ols}
-\exfig{04_antecedents_structure/plot_03_ols_structure_1}[OLS regressor and rule selection.]{Error reduction ratios of the selected regressors (a) and of the rules of a grid model (b) for the measured Box--Jenkins data.}{exols}
-
-\subsection{Keeping the linguistic meaning (Example 4.7)}
-Tuning the five cores of a Ruspini partition without constraints makes two sets practically identical (their cores are $\res{ex47_min_gap}$ apart) and moves the last core out of the data range; with ordering, a minimal distance of one unit and the domain bounds, the partition keeps five distinguishable sets at almost the same error (MSE $\res{ex47_mse_ordered}$ instead of $\res{ex47_mse_free}$, \cref{fig:ex47}).
-\pysnippet{examples/04_antecedents_structure/plot_04_linguistic_interpretability.py}{order}
-\exfig{04_antecedents_structure/plot_04_linguistic_interpretability_1}[Interpretability constraints on tuned membership functions.]{Unconstrained tuning merges two sets and moves a core out of the domain (a); linear constraints on the cores keep five meaningful sets at the same accuracy (b) (Example 4.7).}{ex47}
-
-\section{Further reading}
-Fuzzy clustering for system identification is treated in depth in \cite{abonyi:2007:cluster}, the modified Gath--Geva algorithm in \cite{abonyi:2002:mgg}, clustering-based order selection in \cite{feil:2004}, genetic programming with OLS for structure identification in \cite{madar:2005}, and the reduction of fuzzy rule bases in \cite{abonyi:2003:semimech}. Time-series segmentation by modified Gath--Geva clustering, which finds operating regimes in historical data, is described in \cite{abonyi:2005:segmentation}.
 
 \section*{Questions}
 \begin{enumerate}
 \item Why do the data of a dynamic process fill only a small part of the regressor space?
-\item What does the false-nearest-neighbor test conclude when an input is held constant for long periods? How would you change the experiment?
-\item Why must candidates be orthogonalized before their error reduction ratios are compared?
+\item Derive the membership update of \eqref{eq:fcm-update} from the Lagrangian of \eqref{eq:fcm-objective} with the constraint $\sum_i\mu_{i,k}=1$.
+\item Why does the Gustafson--Kessel algorithm need the volume constraint $\det\mathbf A_i=\rho_i$?
+\item Show that the hyperplane \eqref{eq:cluster-hyperplane} passes through the cluster center. When is $e_{i,y}=0$, and what does it mean?
 \item Why are the antecedent sets obtained by projecting Gustafson--Kessel clusters only an approximation of the clusters, and how does the modified Gath--Geva algorithm avoid this?
+\item In \cref{ex:number-rules}, why do the validity indices and the model error suggest different numbers of rules?
+\item What does the false-nearest-neighbor test conclude when an input is held constant for long periods? How would you change the experiment?
 \end{enumerate}
-

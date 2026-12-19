@@ -1,43 +1,76 @@
 \chapter{Control with block-oriented fuzzy models}\label{ch:blockcontrol}
 \begin{roadmap}
-The structure of block-oriented models simplifies their use in control. The hybrid fuzzy convolution model gives a closed-form predictor--corrector controller and a gain-scheduled GPC; the fuzzy Hammerstein model turns nonlinear MPC into a linear one by inverting its static part, provided the input constraints are mapped correctly. This chapter derives the three controllers and applies them to the simulated water heater.
+The structure of block-oriented models simplifies their use in control: when the nonlinearity is static and invertible, it can be cancelled, and what remains is linear. This chapter first explains the idea of cancellation and its conditions. It then derives three controllers: the predictor--corrector controller, an explicit control law from the hybrid fuzzy convolution model that needs no optimization; a generalized predictive controller with the same model, whose step response is scheduled by the measured flow; and the fuzzy Hammerstein model based predictive controller, which turns nonlinear MPC into a linear one by inverting the static part, provided the input constraints are mapped correctly. All three control the simulated water heater of Chapter~\ref{ch:block}.
 \end{roadmap}
 
-\section{Problem and idea}
-If the nonlinearity of a model is static and invertible, it can be cancelled: the controller computes what the static block should deliver and inverts it to obtain the input. For the HFCM the static part is the steady-state map; for the FH model the static part acts on the input. The dynamics left are linear, and linear predictive control applies (\cref{fig:block-cancel}). Compared with the general fuzzy MPC of Chapter~\ref{ch:mpc}, nothing has to be linearized: the cancellation is exact wherever the static map is invertible.
+\section{Cancelling a static nonlinearity}\label{sec:block-cancel}
+If the nonlinearity of a model is static and invertible, the controller can cancel it: it computes what the static block should deliver and inverts the static map to obtain the input. For the fuzzy Hammerstein model the static map acts on the input, $v=f(u)$, and the linear dynamics follow; a controller that computes the desired intermediate signal $v$ and applies $u=f^{-1}(v)$ sees a linear process, because $f\bigl(f^{-1}(v)\bigr)=v$ (\cref{fig:block-cancel}). Linear predictive control then applies, with a quadratic program and no linearization. For the HFCM the static map acts on the filtered input, so the inverse appears in the predictor instead.
+
+Three conditions make the cancellation work. The static map must be \emph{monotone}, so that its inverse exists and is unique; the identification with monotonicity constraints of Chapter~\ref{ch:block} guarantees this. It must be \emph{accurate}, because an error of the static map becomes a gain error of the linear loop, which the feedback has to correct. And the process must really be block-oriented: if its dynamics change with the operating point, as those of the heater do with the flow, the linear part must be scheduled, as the HFCM does. Compared with the general fuzzy MPC of Chapter~\ref{ch:mpc}, nothing has to be linearized: the cancellation is exact wherever the static map is invertible.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[node distance=5mm and 8mm]
-  \node[ctrl] (mpc) {linear MPC\\on $v$};
-  \node[fz, right=of mpc] (inv) {$f^{-1}$\\static inverse};
-  \node[fz, right=of inv] (f) {$f$\\static};
-  \node[sys, right=of f] (g) {linear\\dynamics};
-  \draw[sig] ([xshift=-9mm]mpc.west) node[left,lbl]{$w$} -- (mpc);
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[ctrl,text width=18mm] (mpc) at (1.8,0) {linear MPC\\on $v$};
+  \node[fz,text width=18mm] (inv) at (5.0,0) {$f^{-1}$\\static inverse};
+  \node[fz,text width=16mm] (f) at (8.0,0) {$f$\\static};
+  \node[sys,text width=16mm] (g) at (10.8,0) {linear\\dynamics};
+  \draw[sig] (-0.4,0) node[left]{$w$} -- (mpc);
   \draw[sig] (mpc) -- node[above,lbl]{$v$} (inv);
   \draw[sig] (inv) -- node[above,lbl]{$u$} (f);
   \draw[sig] (f) -- node[above,lbl]{$v$} (g);
-  \draw[sig] (g.east) -- ++(8mm,0) node[right,lbl]{$y$};
-  \draw[decorate,decoration={brace,amplitude=5pt},fcgray] ([yshift=4mm]f.north west) -- node[above=5pt,lbl]{Hammerstein process / model} ([yshift=4mm]g.north east);
-  \draw[decorate,decoration={brace,amplitude=5pt,mirror},fcgray] ([yshift=-4mm]inv.south west) -- node[below=5pt,lbl]{$f\circ f^{-1}=$ identity: linear loop seen by the MPC} ([yshift=-4mm]f.south east);
+  \draw[sig] (g.east) -- (13.0,0) node[right]{$y$};
+  \draw[sig] (12.5,0) -- (12.5,-2.0) -- (1.8,-2.0) -- (mpc.south);
+  \fill (12.5,0) circle (1.2pt);
+  \node[lbl,anchor=north] at (7.2,-2.0) {measured output};
+  \draw[decorate,decoration={brace,amplitude=5pt},fcgray] (7.1,0.75) -- node[above=5pt,lbl]{Hammerstein process} (11.7,0.75);
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},fcgray] (4.0,-0.75) -- node[below=5pt,lbl]{$f\circ f^{-1}=$ identity} (8.9,-0.75);
 \end{tikzpicture}
 \end{adjustbox}
 \caption[Cancelling the static nonlinearity of a Hammerstein model.]{Cancelling the static nonlinearity of a (fuzzy) Hammerstein model. The predictive controller works on the intermediate variable $v$, for which the model is linear; the inverse of the static map converts $v$ into the input $u$.}
 \label{fig:block-cancel}
 \end{figure}
 
-\section{The predictor--corrector controller}
-The predictor--corrector controller (PCC) \cite{abonyi:1999:pcc} is the special case of predictive control with $H_c=1$ and $H_{p1}=H_p=H_p$: the input is held constant and chosen so that the predicted output reaches the set point $H_p$ samples ahead. With the hybrid HFCM prediction \eqref{eq:hfcmhybrid}, referenced at $u_s=f_s^{-1}(y(k))$, the control law is explicit:
-\begin{equation}\label{eq:pcc}
-u(k)=\frac{\big(w(k+H_p)-y(k)\big)/K_s(u_s)+u_s-\sum_{i=H_p+1}^{N}h_iu(k-i+H_p)}{\sum_{i=1}^{H_p}h_i}.
+\section{Control with the hybrid fuzzy convolution model}\label{sec:pcc}
+\paragraph{The control law.} The predictor--corrector controller (PCC) \cite{abonyi:1999:pcc} is a predictive controller reduced to its simplest form: one future move ($H_c=1$), one predicted sample ($H_{p1}=H_p$). The input is held constant from now on and chosen so that the predicted output reaches the reference trajectory $H_p$ samples ahead. The prediction is the hybrid HFCM prediction \eqref{eq:hfcmhybrid}, extended to $H_p$ steps: starting from the measured output $y(k)$ and the steady input $u_s=f_s^{-1}(y(k))$ that would keep it, the output changes by the local gain $K_s(u_s)$ times the difference between the filtered future input and $u_s$,
+\begin{equation}
+\hat y(k+H_p)=y(k)+K_s(u_s)\Bigl(u(k)\sum_{i=1}^{H_p}h_i+\sum_{i=H_p+1}^{N}h_i\,u(k-i+H_p)-u_s\Bigr).
 \end{equation}
-Every sample restarts the prediction from the measured output (the correction), so no optimization is needed and no offset remains.
+The first sum is the part of the impulse response that the new, held input affects within the horizon, the second the contribution of the past inputs. Setting $\hat y(k+H_p)=w(k+H_p)$ and solving for $u(k)$ gives the explicit law
+\begin{equation}\label{eq:pcc}
+u(k)=\frac{\bigl(w(k+H_p)-y(k)\bigr)/K_s(u_s)+u_s-\sum_{i=H_p+1}^{N}h_iu(k-i+H_p)}{\sum_{i=1}^{H_p}h_i}.
+\end{equation}
+\paragraph{Prediction and correction.} The name describes the two halves of every sample: the HFCM \emph{predicts} the effect of the input, and the measured output \emph{corrects} the prediction, because every prediction restarts from $y(k)$ and from $u_s=f_s^{-1}(y(k))$. No optimization is needed, and no offset remains: in steady state the law requires $w=y$. The prediction horizon $H_p$ is the only tuning parameter: a short horizon gives a fast, aggressive controller, a long one a cautious controller that waits for the slow part of the response. The measured flow rate enters through $h_i(F)$ and $f_s(\cdot,F)$, so the controller adapts to it at once (\cref{fig:block-pcc}).
 
-\section{GPC with the HFCM}
-For the GPC the step response at the current operating point is $S_j=K_s(u_s)\sum_{l\le j}h_l$ and the free response is the hybrid HFCM prediction with the input held (\code{FuzzyMPC} with an \code{HFCM} model). The flow rate, a measured disturbance, schedules both the impulse response and the static map, so the controller adapts to it at once \cite{abonyi:2000:hfcmpc}.
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[block,text width=17mm] (w) at (1.2,0) {reference\\trajectory};
+  \node[ctrl,text width=30mm] (pcc) at (5.0,0) {PCC law \eqref{eq:pcc}\\or GPC with the HFCM};
+  \node[sys,text width=18mm] (p) at (9.4,0) {water heater};
+  \node[fz,text width=30mm,minimum height=14mm] (inv) at (5.0,-2.3) {$u_s=f_s^{-1}(T,F)$, $K_s(u_s)$, $h_i(F)$};
+  \draw[sig] (-0.6,0) node[left]{$r$} -- (w);
+  \draw[sig] (w) -- node[above,lbl]{$w$} (pcc);
+  \draw[sig] (pcc) -- node[above,lbl]{$u$} (p);
+  \draw[sig] (p.east) -- (11.8,0) node[right]{$T$};
+  \draw[sig] (11.2,0) -- (11.2,-2.05) -- ($(inv.east)+(0,0.25)$);
+  \fill (11.2,0) circle (1.2pt);
+  \draw[sig] (inv) -- (pcc);
+  \draw[sig] (9.4,1.9) node[above,lbl]{flow rate $F$ (measured)} -- (p.north);
+  \draw[sig] (9.4,1.3) -- (12.8,1.3) -- (12.8,-2.55) -- ($(inv.east)+(0,-0.25)$);
+  \fill (9.4,1.3) circle (1.2pt);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Control with the hybrid fuzzy convolution model.]{Control with the hybrid fuzzy convolution model. The measured temperature and flow give the steady input $u_s$ that would keep the present temperature, the local gain and the impulse response; the PCC law (or the GPC) computes the input that brings the prediction to the reference trajectory.}
+\label{fig:block-pcc}
+\end{figure}
 
-\section{Fuzzy Hammerstein model based predictive control}
-With the FH model the GPC runs on the intermediate variable $v=f(u)$: its prediction is linear, so the optimization is a QP, and the input is $u=f^{-1}(v)$, exact for a monotone static map \cite{abonyi:2000:fh}. Input bounds map to bounds on $v$. Rate constraints on $u$ do not map to fixed bounds on $\Delta v$, because the gain of $f$ changes; they are refined iteratively: the bounds on $v(k+l)$ are recomputed from the images of $u(k+l-1)\pm\Delta u_{\max}$ of the previous solution until the input trajectory satisfies the constraints (\cref{alg:fhmpc}). The move suppression can be scaled by the squared local gain, $\lambda=\lambda_0K(u)^2$, so that it acts on input moves.
+\paragraph{GPC with the HFCM.}\label{sec:gpc-hfcm} The PCC plans one move and looks at one future sample. The GPC of Chapter~\ref{ch:mpc} with the HFCM as prediction model plans several moves, penalizes them and respects rate limits. The step response at the current operating point is $S_j=K_s(u_s)\sum_{l\le j}h_l$, the local gain of the static map times the cumulative normalized impulse response, and the free response is the hybrid HFCM prediction with the input held (\code{FuzzyMPC} with an \code{HFCM} model). The flow rate schedules both the impulse response and the static map, so the controller adapts to it at once \cite{abonyi:2000:hfcmpc}. The loop is that of \cref{fig:block-pcc}, with the QP in place of the explicit law.
+
+\section{Fuzzy Hammerstein model based predictive control}\label{sec:fhmpc}
+\paragraph{Control on the intermediate variable.} With the FH model the GPC runs on the intermediate variable $v=f(u)$ (\cref{fig:block-cancel}): the model from $v$ to $y$ is the linear part of the FH model, so the prediction is linear, its dynamic matrix is constant, and the optimization is a QP. The input is then $u=f^{-1}(v)$, exact for a monotone static map \cite{abonyi:2000:fh}.
+
+\paragraph{Mapping the constraints.} The constraints are given on $u$ but the QP works on $v$. Input bounds map directly, $f(u_{\min})\le v\le f(u_{\max})$, because $f$ is monotone. Rate constraints on $u$ do not map to fixed bounds on $\Delta v$, because the gain of $f$ changes along the horizon: a move of $0.1$ in $u$ is a large move of $v$ where $f$ is steep and a small one where it is flat. They are refined iteratively: the bounds on $v(k+l)$ are recomputed from the images of $u(k+l-1)\pm\Delta u_{\max}$ of the previous solution until the input trajectory satisfies the constraints (\cref{alg:fhmpc}). For the same reason the move suppression can be scaled by the squared local gain, $\lambda=\lambda_0K(u)^2$, so that it acts on input moves rather than on moves of $v$.
 
 \begin{algobox}{Fuzzy Hammerstein MPC with constraint refinement}{fhmpc}
 \KwIn{FH model, history, reference, bounds $u_{\min},u_{\max},\Delta u_{\max}$}
@@ -50,28 +83,32 @@ tighten the bounds on $\Delta v(k+l)$ to the image of $u(k+l-1)\pm\Delta u_{\max
 \end{algobox}
 \index{predictor--corrector controller}\index{fuzzy Hammerstein MPC}
 
+\begin{sloppypar}\paragraph{In \pkg{}.} \code{PredictorCorrector(hfcm, hp)} implements \eqref{eq:pcc}; \code{FuzzyMPC} accepts an \code{HFCM} as prediction model; \code{FuzzyHammersteinMPC(fh, ...)} implements \cref{alg:fhmpc}.\end{sloppypar}
+
+\begin{examplebox}[label=ex:pcc]{PCC and GPC with the HFCM on the water heater (first edition, Examples 5.6--5.7)}
+The outlet temperature of the heater (\cref{fig:block-heater}) follows a sequence of set points while the flow rate drops from 70 to 55~l/h. The HFCM of \cref{ex:hfcm-heater} is used in both controllers:
+\pysnippet{examples/12_block_oriented_control/plot_01_water_heater_pcc_gpc.py}{pcc_gpc}
+The PCC (integral squared error $\res{ex56_ise_0}$) and the GPC-HFCM ($\res{ex56_ise_1}$) both clearly outperform a PI controller whose parameters were optimized for this experiment ($\res{ex56_ise_2}$, \cref{fig:ex56}). The first edition ran the PCC on the laboratory heater in real time; here the heater is simulated.
+\exfigbox{12_block_oriented_control/plot_01_water_heater_pcc_gpc_1}{The predictor--corrector controller and the GPC with the HFCM follow the set points of the water heater, also after the flow rate drops at 600~s; an optimized PI controller is slower.}{ex56}
+\end{examplebox}
+
+\begin{examplebox}[label=ex:fhmpc]{Fuzzy Hammerstein MPC of the water heater (first edition, Example 5.8)}
+The FH model of \cref{ex:fh-heater} controls the heater in the GPC with input bounds and a rate limit $|\Delta u|\le0.1$; a GPC with a linear ARX model of the same data, tuned for a smooth response, is the benchmark:
+\pysnippet{examples/12_block_oriented_control/plot_02_water_heater_fh_mpc.py}{fhmpc}
+The FH-MPC reaches an integral squared error of $\res{ex58_ise_0}$, the linear GPC $\res{ex58_ise_1}$ (\cref{fig:ex58}). Both controllers predict with one-step-ahead models; the filtered model error is therefore handled as a constant equation error and propagated through the linear dynamics (\code{disturbance="equation"}, the CARIMA assumption of \cref{ex:gpc}), since a constant output offset would leave a steady-state error; the error is low-pass filtered because the propagation amplifies its sample-to-sample fluctuations. In most samples the unconstrained solution is feasible; the constraint refinement is needed during large set-point changes.
+\exfigbox{12_block_oriented_control/plot_02_water_heater_fh_mpc_1}{The FH-MPC cancels the static nonlinearity of the heating power and respects the rate limit; the linear GPC with one gain responds less evenly across the operating range.}{ex58}
+\end{examplebox}
+
+The PCC with the Wiener-type fuzzy convolution model is described in \cite{abonyi:1999:pcc}, GPC with the HFCM in \cite{abonyi:2000:hfcmpc}, and FH-model based MPC with constraint handling in \cite{abonyi:2000:fh}.
+
 \begin{summarybox}{Control with block-oriented models}
 \begin{itemize}
-\item PCC: explicit $H_p$-step inverse of the hybrid HFCM prediction; no optimization.
-\item GPC-HFCM: gain-scheduled step response, scheduled by measured disturbances.
+\item A monotone, accurate static map can be cancelled by its inverse; the controller then sees linear dynamics.
+\item PCC: explicit $H_p$-step inverse of the hybrid HFCM prediction; prediction from the model, correction from the measurement; no optimization.
+\item GPC-HFCM: step response scheduled by the measured flow through the impulse response and the static gain.
 \item FH-MPC: linear GPC on the intermediate variable, exact inversion, iterative mapping of rate constraints.
-\item In \pkg{}: \code{PredictorCorrector(hfcm, hp)}, \code{FuzzyMPC(hfcm, ...)}, \code{FuzzyHammersteinMPC(fh, ...)}.
 \end{itemize}
 \end{summarybox}
-
-\section{Examples}
-\subsection{PCC and GPC with the HFCM (Examples 5.6--5.7)}
-The outlet temperature of the heater follows a sequence of set points while the flow rate drops from 70 to 55~l/h. The PCC (integral squared error $\res{ex56_ise_0}$) and the GPC-HFCM ($\res{ex56_ise_1}$) both clearly outperform a PI controller whose parameters were optimized for this experiment ($\res{ex56_ise_2}$, \cref{fig:ex56}). The first edition ran the PCC on the laboratory heater in real time; here the heater is simulated.
-\pysnippet{examples/12_block_oriented_control/plot_01_water_heater_pcc_gpc.py}{pcc_gpc}
-\exfig{12_block_oriented_control/plot_01_water_heater_pcc_gpc_1}[PCC and GPC with the HFCM on the water heater.]{The predictor--corrector controller and the GPC with the HFCM follow the set points of the water heater, also after the flow rate drops at 600~s; an optimized PI controller is slower (Examples 5.6--5.7).}{ex56}
-
-\subsection{Fuzzy Hammerstein MPC (Example 5.8)}
-The FH model of Example~4.13 in the GPC with input bounds and a rate limit $|\Delta u|\le0.1$ reaches an integral squared error of $\res{ex58_ise_0}$; a GPC with a linear ARX model of the same data, tuned for a smooth response, reaches $\res{ex58_ise_1}$ (\cref{fig:ex58}). Both controllers predict with one-step-ahead models; the filtered model error is therefore handled as a constant equation error and propagated through the linear dynamics (\code{disturbance="equation"}), since a constant output offset would leave a steady-state error; the error is low-pass filtered because the propagation amplifies its sample-to-sample fluctuations. In most samples the unconstrained solution is feasible; the constraint refinement is needed during large set-point changes.
-\pysnippet{examples/12_block_oriented_control/plot_02_water_heater_fh_mpc.py}{fhmpc}
-\exfig{12_block_oriented_control/plot_02_water_heater_fh_mpc_1}[Fuzzy Hammerstein MPC of the water heater.]{The FH-MPC cancels the static nonlinearity of the heating power and respects the rate limit; the linear GPC with one gain responds less evenly across the operating range (Example 5.8).}{ex58}
-
-\section{Further reading}
-The PCC with the Wiener fuzzy convolution model is described in \cite{abonyi:1999:pcc}, GPC with the HFCM in \cite{abonyi:2000:hfcmpc}, and FH-model based MPC with constraint handling in \cite{abonyi:2000:fh}.
 
 \section*{Questions}
 \begin{enumerate}

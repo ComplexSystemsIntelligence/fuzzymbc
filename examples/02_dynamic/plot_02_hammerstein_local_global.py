@@ -42,12 +42,20 @@ for est in ("local", "global"):
     ts = TSModel(antecedent=ant, antecedent_features=[1], estimation=est)
     models[est] = FuzzyNARX(ts, na=1, nb=1).fit(u, y)
     print(est, "estimation:\n", models[est].model_.describe())
-# local estimation with a finer partition: the local models approach the tangents
-fine = TSModel(antecedent=RuleAntecedent([Partition.uniform(1.0, 2.0, 6, name="u(k-1)")]), antecedent_features=[1])
+# local estimation with a finer partition:
+# the local models approach the tangents
+fine = TSModel(
+    antecedent=RuleAntecedent(
+        [Partition.uniform(1.0, 2.0, 6, name="u(k-1)")]
+    ),
+    antecedent_features=[1],
+)
 models["local, 6 rules"] = FuzzyNARX(fine, na=1, nb=1).fit(u, y)
 # [/snippet:identify]
 
-us = np.linspace(1.0, 2.0, 41)[1:-1]          # interior points (one-sided derivatives at the cores)
+us = np.linspace(1.0, 2.0, 41)[
+    1:-1
+]  # interior points (one-sided derivatives at the cores)
 tables = {est: operating_point_analysis(m, us) for est, m in models.items()}
 
 fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
@@ -55,10 +63,28 @@ axes[0].plot(us, plant.static(us), color="black", lw=1.2, label="system")
 axes[1].plot(us, 6 * us - 5, color="black", lw=1.2, label="system")
 for j, est in enumerate(("local", "global", "local, 6 rules")):
     tab = tables[est]
-    axes[0].plot(us, tab["y_s"], color=PALETTE[j], ls="--", label=f"{est} identification")
-    axes[1].plot(us, tab["gain_lpv"], color=PALETTE[j], ls="--", label=f"{est}, LPV gain")
+    axes[0].plot(
+        us,
+        tab["y_s"],
+        color=PALETTE[j],
+        ls="--",
+        label=f"{est} identification",
+    )
+    axes[1].plot(
+        us,
+        tab["gain_lpv"],
+        color=PALETTE[j],
+        ls="--",
+        label=f"{est}, LPV gain",
+    )
     if est == "global":
-        axes[1].plot(us, tab["gain_taylor"], color=PALETTE[j], ls=":", label=f"{est}, Taylor gain")
+        axes[1].plot(
+            us,
+            tab["gain_taylor"],
+            color=PALETTE[j],
+            ls=":",
+            label=f"{est}, Taylor gain",
+        )
 axes[0].set_xlabel("$u_s$")
 axes[0].set_ylabel("$y_s$")
 axes[0].set_title("(a) steady-state characteristic")
@@ -69,12 +95,24 @@ for ax in axes:
     ax.legend(fontsize=7, frameon=False)
 fig.tight_layout()
 
-err = {est: float(np.max(np.abs(tab["y_s"] - plant.static(us)))) for est, tab in tables.items()}
-gerr = {(est, meth): float(np.max(np.abs(tables[est][f"gain_{meth}"] - (6 * us - 5))))
-        for est in tables for meth in ("lpv", "taylor")}
+err = {
+    est: float(np.max(np.abs(tab["y_s"] - plant.static(us))))
+    for est, tab in tables.items()
+}
+gerr = {
+    (est, meth): float(
+        np.max(np.abs(tables[est][f"gain_{meth}"] - (6 * us - 5)))
+    )
+    for est in tables
+    for meth in ("lpv", "taylor")
+}
 print("max steady-state error:", err)
 print("max gain error:", gerr)
-RESULTS = {"ex32_ss_err_local": err["local"], "ex32_ss_err_global": err["global"],
-           "ex32_gain_err_local_lpv": gerr[("local", "lpv")], "ex32_gain_err_global_lpv": gerr[("global", "lpv")],
-           "ex32_gain_err_global_taylor": gerr[("global", "taylor")],
-           "ex32_gain_err_local6_lpv": gerr[("local, 6 rules", "lpv")]}
+RESULTS = {
+    "ex32_ss_err_local": err["local"],
+    "ex32_ss_err_global": err["global"],
+    "ex32_gain_err_local_lpv": gerr[("local", "lpv")],
+    "ex32_gain_err_global_lpv": gerr[("global", "lpv")],
+    "ex32_gain_err_global_taylor": gerr[("global", "taylor")],
+    "ex32_gain_err_local6_lpv": gerr[("local, 6 rules", "lpv")],
+}

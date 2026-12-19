@@ -1,10 +1,18 @@
 \chapter{Identification of block-oriented fuzzy models}\label{ch:block}
 \begin{roadmap}
-Block-oriented models separate a static nonlinearity from linear dynamics, which matches the physics of many process units and lets steady-state and dynamic knowledge enter separately. This chapter identifies the two block-oriented fuzzy models of Section~\ref{sec:fuzzy-block}: the hybrid fuzzy convolution model from steady states and step tests, and the fuzzy Hammerstein model from input--output data with monotonicity constraints, by two algorithms. Both are applied to the electrical water heater, whose controllers follow in Chapter~\ref{ch:blockcontrol}.
+Block-oriented models separate a static nonlinearity from linear dynamics (Section~\ref{sec:block-oriented}), which matches the physics of many process units and lets steady-state and dynamic knowledge enter the model separately. This chapter shows how the two block-oriented fuzzy models of the book are identified. It first explains, on the electrical water heater, why the separation pays off in identification. It then builds the hybrid fuzzy convolution model from steady states and step tests, without any further dynamic data, and the fuzzy Hammerstein model from input--output data, whose parameters enter bilinearly; two algorithms solve this problem, an alternating quadratic program with monotonicity constraints and recursive least squares with a projection. The controllers based on both models follow in Chapter~\ref{ch:blockcontrol}.
 \end{roadmap}
 
-\section{Problem and idea}
-The outlet temperature of an electrical water heater depends on the heating signal through the static characteristic of the heating power and on the flow rate, which changes both the gain and the residence time. A black-box model would have to learn all of this from dynamic data. A block-oriented model needs much less: the static part from steady states (measured or computed), the dynamic part from a few step tests or from residence-time knowledge.
+\section{Why separate statics and dynamics}\label{sec:block-why}
+\paragraph{The water heater.} In the electrical water heater of the book (\cref{fig:block-heater}, Appendix~\ref{sec:heater}), cold water flows through a tube heated by a cartridge, and the outlet temperature is controlled by the heating signal. The steady-state outlet temperature depends nonlinearly on the heating signal, through the characteristic of the power unit, and on the flow rate, which divides the heat among more or less water. The flow rate also changes the dynamics: at high flow the water stays a shorter time in the tube, so the outlet temperature responds faster. A black-box model, a fuzzy NARX model for example, would have to learn all of this from dynamic data that cover every combination of heating signal and flow rate.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=0.85\linewidth}\drawwaterheater\end{adjustbox}
+\caption[The electrical water heater.]{The electrical water heater: the heating signal $u$ is the manipulated input, the outlet temperature $T$ the controlled output, the flow rate $F$ a measured disturbance that changes both the gain and the speed of the process.}
+\label{fig:block-heater}
+\end{figure}
+
+\paragraph{Different information for different blocks.} A block-oriented model needs much less, because its two blocks can be identified from different kinds of information (\cref{fig:block-hfcm-id}). The static block is the steady-state characteristic of the process. It can be measured point by point, after the process has settled, or computed from energy and mass balances, and knowledge about it is easy to state: the temperature rises with the heating signal, it lies between the inlet temperature and the boiling point. The dynamic block, normalized to unit gain, describes only \emph{how fast} the process responds, and that is governed by residence times, which follow from volumes and flows. The identification problem therefore splits into two simpler problems, each with its own data and its own prior knowledge.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
@@ -13,8 +21,9 @@ The outlet temperature of an electrical water heater depends on the heating sign
   \node[data, below=of ss] (st) {step tests at several operating points};
   \node[fz, right=of ss] (f) {static fuzzy model $f_s(u,\mathbf d)$ (grid, Ruspini)};
   \node[sys, right=of st] (h) {normalized impulse response $h_j(\mathbf d)$};
-  \node[mdl, right=of f, yshift=-7mm] (m) {HFCM\\$\hat y=f_s\bigl(\sum_jh_ju(k-j),\mathbf d\bigr)$};
-  \draw[arrow] (ss) -- (f); \draw[arrow] (st) -- (h); \draw[arrow] (f) -- (m); \draw[arrow] (h) -- (m);
+  \node[mdl, right=12mm of f] (m) {HFCM\\$\hat y=f_s\bigl(\sum_jh_ju(k-j),\mathbf d\bigr)$};
+  \draw[arrow] (ss) -- (f); \draw[arrow] (st) -- (h); \draw[arrow] (f) -- (m);
+  \draw[arrow] (h.east) -| (m.south);
   \node[note, below=2mm of h, text width=50mm] {differences of step responses divided by the gain; residence-time density fitted};
 \end{tikzpicture}
 \end{adjustbox}
@@ -22,21 +31,33 @@ The outlet temperature of an electrical water heater depends on the heating sign
 \label{fig:block-hfcm-id}
 \end{figure}
 
-\section{Identification of the HFCM}
-The HFCM \eqref{eq:hfcmv} has two parts identified separately \cite{abonyi:2000:hfcm}:
-\begin{enumerate}
-\item \textbf{Static part.} Steady states $(u_s,\mathbf d,y_s)$ on a grid give a zero-order TS model on a Ruspini grid --- the multilinear interpolation of the steady-state table.
-\item \textbf{Dynamic part.} Small step tests at several operating points give step responses; their differences divided by the gain are normalized impulse responses. If the normalized responses coincide for different inputs but differ for different scheduling variables (flow rate), the IRM depends on the scheduling variables only. A parametric residence-time density is fitted per operating point, and its parameter is related to the scheduling variable, e.g. $p=p_a(F/F_0)^{p_b}$.
-\end{enumerate}
+\section{Identification of the hybrid fuzzy convolution model}\label{sec:hfcm-id}
+The HFCM \eqref{eq:hfcmv} has two parts that are identified separately \cite{abonyi:2000:hfcm}.
 
-\section{Identification of the fuzzy Hammerstein model}
-The FH model \eqref{eq:fh} is bilinear in its parameters: the products $b_jd_l$ appear. Two algorithms are used \cite{abonyi:2000:fh}.
+\paragraph{The static part.} Steady states $(u_s,\mathbf d,y_s)$ recorded on a grid of heating signals and flow rates form a table. A zero-order TS model on a Ruspini grid whose peaks are the grid points, with the table entries as consequents, reproduces the table exactly at the grid points and interpolates multilinearly between them. No estimation is needed: the steady-state table \emph{is} the rule base, and each entry reads ``IF the heating signal is $u_i$ AND the flow is $F_j$ THEN the outlet temperature is $T_{ij}$''.
 
-The bilinearity has a simple meaning: the model output does not change if the linear part is multiplied by a number $s$ and the static part divided by it. The scaling is fixed by normalizing the linear part to unit static gain, which also makes the static values the steady states of the process.
+\paragraph{The dynamic part.} A small step of the input at an operating point gives a step response $S(k)$. Its differences are the impulse response, and dividing them by the gain $K=S(\infty)$ gives the \emph{normalized} impulse response
+\begin{equation}
+h_j=\frac{S(j)-S(j-1)}{K},\qquad\sum_jh_j=1,\label{eq:nirm}
+\end{equation}
+which describes only the shape of the response. If the normalized responses coincide for steps at different heating signals but differ for different flow rates, the dynamics depend on the flow only, and the flow is the scheduling variable of the dynamic part. Rather than storing a table of impulse responses for every flow, a parametric residence-time density is fitted at each operating point. For two mixed volumes in series it is the gamma-type density
+\begin{equation}
+h_j\propto p^2\,t_j\,e^{-p\,t_j},\qquad t_j=jT_s,\label{eq:gamma-irm}
+\end{equation}
+whose single parameter $p$ is the inverse of the time constant of each volume. The parameter is then related to the scheduling variable by a simple law, for a flow-driven process a power law $p=p_a(F/F_0)^{p_b}$; a plug flow would give $p_b=1$.
 
-\paragraph{Alternating optimization.} For fixed static values $d_l$ the linear part is a linear regression in $(a_i,b_j)$ on the intermediate signal $v$; for fixed dynamics the static values are a linear regression on the filtered memberships $\sum_jb_j\mu_l(u(k-n_k-j))$, with linear constraints for monotonicity ($d_l\le d_{l+1}$) and bounds. The two steps alternate until the error stops decreasing; convergence is slow along the scaling direction $b_j\to sb_j$, $d_l\to d_l/s$, which the final normalization to unit static gain removes.
+\section{Identification of the fuzzy Hammerstein model}\label{sec:fh-id}
+\paragraph{A bilinear problem.} The fuzzy Hammerstein model \eqref{eq:fh} writes the output as
+\begin{equation}
+y(k)=\sum_{i=1}^{n_a}a_iy(k-i)+\sum_{j=1}^{n_b}\sum_{l=1}^Lb_j\,d_l\,\mu_l\bigl(u(k-n_d-j+1)\bigr).\label{eq:fh-bilinear}
+\end{equation}
+It is linear in the autoregressive parameters $a_i$, but the static values $d_l$ and the input parameters $b_j$ appear as products: the model is \emph{bilinear} in its parameters, and least squares does not apply directly. Two algorithms are used \cite{abonyi:2000:fh}.
 
-\paragraph{RLS with projection.} Writing $c_{jl}=b_jd_l$ makes the model linear in $(a_i,c_{jl})$, which recursive least squares estimates. The estimate does not have the product structure, i.e. the matrix $[c_{jl}]$ is not of rank one; it is projected onto the bilinear manifold $c_{jl}c_{0r}=c_{0l}c_{jr}$ in the metric of the RLS covariance (Gauss--Newton iterations on the linearized constraints, \eqref{eq:projection}). The covariance also takes care of the directions that the data leave undetermined --- with Ruspini memberships, adding a constant to all $c_{1l}$ and subtracting it from all $c_{2l}$ does not change the output.
+The bilinearity has a simple meaning: the model output does not change if the linear part is multiplied by a number $s$ and the static part divided by it, $b_j\to sb_j$, $d_l\to d_l/s$. The scaling is fixed by normalizing the linear part to unit static gain, $\sum_jb_j=1-\sum_ia_i$, which also makes the static values the steady-state outputs of the process at the cores of the input sets, the quantities about which knowledge is easiest to state.
+
+\paragraph{Alternating optimization.} For fixed static values $d_l$ the intermediate signal $v(k)=\sum_l\mu_l(u(k))d_l$ is known, and the linear part is an ordinary ARX regression in $(a_i,b_j)$ on $y$ and $v$. For fixed dynamics the model is linear in the static values: the regressors are the filtered memberships $\sum_jb_j\mu_l(u(k-n_d-j+1))$, and the $d_l$ follow from a quadratic program with linear constraints for monotonicity, $d_l\le d_{l+1}$, and for physical bounds. The two steps alternate until the error stops decreasing (\cref{alg:fhalt}); each step cannot increase the error, so the iteration converges. Convergence is slow along the scaling direction, which the final normalization to unit static gain removes.
+
+\paragraph{Recursive least squares with projection.} Writing $c_{jl}=b_jd_l$ makes the model linear in $(a_i,c_{jl})$, an over-parameterized model with $n_a+n_bL$ parameters that recursive least squares estimates. The estimate does not have the product structure: the matrix $[c_{jl}]$ is not of rank one. It is projected onto the bilinear manifold $c_{jl}c_{0r}=c_{0l}c_{jr}$ in the metric of the RLS covariance, by Gauss--Newton iterations on the linearized constraints, the nonlinear counterpart of the projection \eqref{eq:projection}. The covariance also takes care of the directions that the data leave undetermined: with Ruspini memberships, adding a constant to all $c_{1l}$ and subtracting it from all $c_{2l}$ does not change the output, and the projection moves the estimate along such directions first.
 
 \begin{algobox}{Fuzzy Hammerstein identification by alternating optimization}{fhalt}
 \KwIn{data $(u,y)$, cores of the input partition, orders, constraints on $d$}
@@ -49,29 +70,33 @@ normalize the linear part to unit static gain\;
 \end{algobox}
 \index{fuzzy Hammerstein model}\index{FuzzyHammerstein@\code{FuzzyHammerstein}}\index{HFCM}\index{hybrid fuzzy convolution model}
 
+\begin{sloppypar}\paragraph{In \pkg{}.} \code{HFCM(static, irm, n\_irm, dt)} combines a static TS model with an impulse-response model (\code{GammaIRM}, \code{FirstOrderIRM}, \code{TabulatedIRM}); \code{fit\_gamma\_irm} fits \eqref{eq:gamma-irm} to a measured normalized response; the class \code{FuzzyHammerstein} identifies the FH model with the option \code{method} set to \code{"alternating"} or \code{"projection"}.\end{sloppypar}
+
+\begin{examplebox}[label=ex:hfcm-heater]{The HFCM of the water heater (first edition, Example 4.11)}
+Step tests on the simulated heater at five heating signals and constant flow give identical normalized impulse responses; at five flow rates they differ (\cref{fig:ex411a}). The gamma density \eqref{eq:gamma-irm} is fitted at each flow and its parameter is related to the flow; the static part is the $7\times5$ table of steady states of the first edition:
+\pysnippet{examples/06_block_oriented/plot_01_water_heater_hfcm.py}{irm}
+The fitted law is $p(F)=\res{ex411_pa}\,(F/70)^{\res{ex411_pb}}$: the response becomes faster with the flow, but much less than in proportion to it, because the heat capacities of the heating cartridge and of the tube wall, which the simulator models, slow the response independently of the flow. Without any further dynamic data, the HFCM follows the process in free run under simultaneous changes of the heating signal and of the flow rate with an RMSE of $\res{ex411_rmse}$\,°C (\cref{fig:ex411b}).
+\exfigbox{06_block_oriented/plot_01_water_heater_hfcm_1}{At constant flow the normalized impulse responses coincide for every heating signal (a); they depend on the flow rate (b), which the fitted residence-time density reproduces (dotted).}{ex411a}
+\exfigbox{06_block_oriented/plot_01_water_heater_hfcm_2}{The HFCM, built from steady states and step tests, predicts the outlet temperature in free run under changing heating signal and flow rate.}{ex411b}
+\end{examplebox}
+
+\begin{examplebox}[label=ex:fh-heater]{The fuzzy Hammerstein model of the water heater (first edition, Examples 4.12--4.13)}
+Six triangular sets on the heating signal and a second-order linear part with a dead time of three samples are identified from the data of the first edition, by both algorithms:
+\pysnippet{examples/06_block_oriented/plot_02_water_heater_fh.py}{fh}
+The monotonicity constraints are the differences of neighboring static values, $d_l-d_{l+1}\le0$, the rows of the printed matrix. Both algorithms give practically the same model. Its static characteristic matches the steady states of the process with an RMS error of $\res{ex413_ss_err_0}$\,°C, and the free-run RMSE on the identification data is $\res{ex413_free_0}$\,°C (\cref{fig:ex413}): ten parameters ($L=6$ static values, $n_a=n_b=2$) describe the heater over its whole range of heating signals.
+\exfigbox{06_block_oriented/plot_02_water_heater_fh_1}{The static part of the fuzzy Hammerstein model is the steady-state characteristic of the heater (a); the model follows the data in free run (b).}{ex413}
+\end{examplebox}
+
+Block-oriented models within the general landscape of nonlinear system identification are surveyed in \cite{schoukens:2019}.
+
 \begin{summarybox}{Block-oriented identification}
 \begin{itemize}
-\item HFCM: static map from steady states, normalized IRM from step tests or residence-time knowledge, scheduled by measured disturbances.
-\item FH: bilinear in the parameters; alternating QP with monotonicity, or RLS with projection onto the product structure.
+\item Statics and dynamics come from different information: steady states (measured or from balances) and step tests or residence times.
+\item HFCM: the steady-state table is the rule base; the normalized impulse response is a residence-time density scheduled by the measured disturbance.
+\item FH: bilinear in the parameters; alternating least squares and QP with monotonicity, or RLS on the over-parameterized model with projection onto the product structure.
 \item Unit static gain of the linear part makes the static block the steady-state characteristic, where knowledge is easiest to state.
-\item In \pkg{}: \code{HFCM}, \code{GammaIRM}, \code{FirstOrderIRM}, \code{fit\_gamma\_irm}, \code{FuzzyHammerstein(method="alternating"|"projection")}.
 \end{itemize}
 \end{summarybox}
-
-\section{Examples}
-\subsection{HFCM of the water heater (Example 4.11)}
-Step tests at five heating signals and constant flow give identical normalized impulse responses; at five flow rates they differ (\cref{fig:ex411a}), so the IRM is scheduled by the flow: $p(F)=\res{ex411_pa}\,(F/70)^{\res{ex411_pb}}$. The static part is the $7\times5$ table of steady states of the first edition. Without any further dynamic data, the HFCM follows the process in free run under simultaneous changes of the heating signal and of the flow rate with an RMSE of $\res{ex411_rmse}$\,°C (\cref{fig:ex411b}).
-\pysnippet{examples/06_block_oriented/plot_01_water_heater_hfcm.py}{irm}
-\exfig{06_block_oriented/plot_01_water_heater_hfcm_1}[Step and normalized impulse responses of the water heater.]{At constant flow the normalized impulse responses coincide for every heating signal (a); they depend on the flow rate (b), which the fitted residence-time density reproduces (dotted) (Example 4.11).}{ex411a}
-\exfig{06_block_oriented/plot_01_water_heater_hfcm_2}[Free-run validation of the water-heater HFCM.]{The HFCM, built from steady states and step tests, predicts the outlet temperature in free run under changing heating signal and flow rate (Example 4.11).}{ex411b}
-
-\subsection{Fuzzy Hammerstein model of the water heater (Examples 4.12--4.13)}
-Six triangular sets on the heating signal and a second-order linear part are identified from the data of the first edition. The monotonicity constraints are the differences of neighboring static values (the constraint matrix of Example~4.12 is printed by the script). Both algorithms give the same model; its static characteristic matches the steady states of the process with an RMS error of $\res{ex413_ss_err_0}$\,°C, and the free-run RMSE on the identification data is $\res{ex413_free_0}$\,°C (\cref{fig:ex413}).
-\pysnippet{examples/06_block_oriented/plot_02_water_heater_fh.py}{fh}
-\exfig{06_block_oriented/plot_02_water_heater_fh_1}[Fuzzy Hammerstein model of the water heater.]{The static part of the fuzzy Hammerstein model is the steady-state characteristic of the heater (a); the model follows the data in free run (b) (Examples 4.12--4.13).}{ex413}
-
-\section{Further reading}
-The HFCM and its identification are described in \cite{abonyi:2000:hfcm}, the fuzzy Hammerstein model and both identification algorithms in \cite{abonyi:2000:fh}. Block-oriented models within the general landscape of nonlinear identification are discussed in \cite{schoukens:2019}.
 
 \section*{Questions}
 \begin{enumerate}

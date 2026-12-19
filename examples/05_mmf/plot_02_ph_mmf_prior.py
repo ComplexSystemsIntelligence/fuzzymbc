@@ -32,17 +32,22 @@ from fuzzymbc.processes import PHProcess
 
 data = load_ph_identification()
 tit = load_ph_titration()
-X = np.column_stack([data.f_naoh, data.ph])           # [F(k), pH(k)]
+X = np.column_stack([data.f_naoh, data.ph])  # [F(k), pH(k)]
 y = data.ph_next
 Fs = np.linspace(tit.f_naoh.min(), tit.f_naoh.max(), 1001)
 pHs = np.interp(Fs, tit.f_naoh, tit.ph)
 
 # [snippet:prior]
-base = MMFModel(n_nodes=25).fit(X, y)                  # node positions from the data-only construction
+# node positions from the data-only construction
+base = MMFModel(n_nodes=25).fit(X, y)
 models = {"data only": base}
-for name, gain in [("monotone + stable", False), ("+ steady-state gains", True)]:
-    m = MMFModel(n_nodes=25, nodes=base.nodes_,
-                 constraints=lambda mod, g=gain: stability_gain_constraints(mod, Fs, pHs, gain_constraints=g))
+cases = [("monotone + stable", False), ("+ steady-state gains", True)]
+for name, gain in cases:
+
+    def cons(mod, g=gain):
+        return stability_gain_constraints(mod, Fs, pHs, gain_constraints=g)
+
+    m = MMFModel(n_nodes=25, nodes=base.nodes_, constraints=cons)
     models[name] = m.fit(X, y)
 # [/snippet:prior]
 
@@ -60,12 +65,33 @@ for name, m in models.items():
         def predict(self, P):
             return self.mm.predict(np.asarray(P)[:, ::-1])
 
-    narx = FuzzyNARX.from_model(_Swap(m), na=1, nb=1, y_range=(np.array([y.min()]), np.array([y.max()])))
+    narx = FuzzyNARX.from_model(
+        _Swap(m),
+        na=1,
+        nb=1,
+        y_range=(np.array([y.min()]), np.array([y.max()])),
+    )
     sims[name] = narx.simulate(u_val, y_val[:1], clip=True)
 rmse = {k: float(np.sqrt(np.mean((v - y_val) ** 2))) for k, v in sims.items()}
-ss_err = {k: float(np.sqrt(np.mean([(FuzzyNARX.from_model(_Swap(m), 1, 1).steady_state(f, 8.0) - pv) ** 2
-                                     for f, pv in zip(Fs[::50], pHs[::50])])))
-          for k, m in models.items()}
+ss_err = {
+    k: float(
+        np.sqrt(
+            np.mean(
+                [
+                    (
+                        FuzzyNARX.from_model(_Swap(m), 1, 1).steady_state(
+                            f, 8.0
+                        )
+                        - pv
+                    )
+                    ** 2
+                    for f, pv in zip(Fs[::50], pHs[::50])
+                ]
+            )
+        )
+    )
+    for k, m in models.items()
+}
 print("free-run RMSE:", rmse)
 print("RMS steady-state error:", ss_err)
 
@@ -75,7 +101,13 @@ for ax, (name, m) in zip(axes, models.items()):
     S = m.find_simplex(np.column_stack([Fs, pHs]))
     stable = np.zeros(len(m.simplices_), bool)
     stable[np.unique(S)] = lp[np.unique(S), 1] < 1
-    plot_mmf_partition(m, ax=ax, steady_state=(Fs, pHs), highlight=stable, xlabel="$F_{NaOH}(k)$")
+    plot_mmf_partition(
+        m,
+        ax=ax,
+        steady_state=(Fs, pHs),
+        highlight=stable,
+        xlabel="$F_{NaOH}(k)$",
+    )
     ax.set_title(name, fontsize=9)
 axes[0].set_ylabel("pH(k)")
 fig.tight_layout()
@@ -84,10 +116,20 @@ t = np.arange(len(u_val)) * 0.2
 fig2, ax = plt.subplots(figsize=(8, 2.8))
 ax.plot(t, y_val, color="black", lw=1.0, label="process")
 for j, (name, ys) in enumerate(sims.items()):
-    ax.plot(t, ys, color=PALETTE[j], lw=0.9, ls=["--", "-.", "-"][j], label=f"{name} ({rmse[name]:.3f})")
+    ax.plot(
+        t,
+        ys,
+        color=PALETTE[j],
+        lw=0.9,
+        ls=["--", "-.", "-"][j],
+        label=f"{name} ({rmse[name]:.3f})",
+    )
 ax.set_xlabel("time [min]")
 ax.set_ylabel("pH")
 ax.legend(fontsize=7, frameon=False, loc="lower right")
 tag_data_source(ax, measured=False)
 fig2.tight_layout()
-RESULTS = {"ex410_rmse": list(rmse.values()), "ex410_ss_err": list(ss_err.values())}
+RESULTS = {
+    "ex410_rmse": list(rmse.values()),
+    "ex410_ss_err": list(ss_err.values()),
+}

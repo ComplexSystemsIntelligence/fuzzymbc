@@ -153,6 +153,7 @@
 \newcommand{\bu}{\mathbf{u}}
 \newcommand{\bw}{\mathbf{w}}
 \newcommand{\ba}{\mathbf{a}}
+\newcommand{\bv}{\mathbf{v}}
 \newcommand{\bphi}{\boldsymbol{\varphi}}
 \newcommand{\btheta}{\boldsymbol{\theta}}
 \newcommand{\bTheta}{\boldsymbol{\Theta}}
@@ -232,6 +233,11 @@
     \includegraphics[width=#1]{figures/#2.pdf}
     \IfNoValueTF{#3}{\caption{#4}}{\caption[{#3}]{#4}}\label{fig:#5}
   \end{figure}}
+% a figure inside an example box (not floating): \exfigbox[width]{path}{caption}{label}
+\NewDocumentCommand{\exfigbox}{O{0.95\linewidth} m m m}{%
+  \par\smallskip{\centering
+    \includegraphics[width=#1]{figures/#2.pdf}\par}
+  \captionof{figure}{#3}\label{fig:#4}\smallskip}
 \renewcommand{\topfraction}{0.85}
 \renewcommand{\bottomfraction}{0.6}
 \renewcommand{\textfraction}{0.12}
@@ -254,13 +260,27 @@
 % continues instead of leaving the foot of the page empty)
 % numbered per chapter, so that \cref{alg:...} prints "algorithm 3.2"
 \newtcolorbox[auto counter, number within=chapter, crefname={algorithm}{algorithms},
-  Crefname={Algorithm}{Algorithms}]{algobox}[2]{fcbase=fcbrand, unbreakable, float=tbp,
+  Crefname={Algorithm}{Algorithms}]{algoboxframe}[2]{fcbase=fcbrand, unbreakable, float=tbp,
   title={Algorithm \thetcbcounter\enspace\textcolor{fcink}{#1}}, label={alg:#2}}
+% the body is set by algorithm2e inside a non-floating algorithm environment
+\DontPrintSemicolon
+\NewDocumentEnvironment{algobox}{m m +b}{%
+  \begin{algoboxframe}{#1}{#2}\begin{algorithm}[H]#3\end{algorithm}\end{algoboxframe}}{}
 % summary box at the end of a theory section
 % (a float like the algorithm boxes, in whose order it stays: the text flows on
 % instead of leaving the foot of a page empty)
 \newtcolorbox{summarybox}[1]{fcbase=fcgreen, unbreakable, float=tbp,
   title={In a nutshell\enspace\textcolor{fcink}{#1}}}
+% tables inside example boxes are set in place (a float cannot live in a box)
+\makeatletter
+\newcommand{\fcnonfloattables}{\renewenvironment{table}[1][]{\par\smallskip\centering\def\@captype{table}}{\par\smallskip}}
+\makeatother
+% worked example: \begin{examplebox}[label=ex:...]{Title} ... \end{examplebox}
+% numbered per chapter (Example 2.3); may contain code listings and \exfigbox figures
+\newtcolorbox[auto counter, number within=chapter, crefname={example}{examples},
+  Crefname={Example}{Examples}]{examplebox}[2][]{fcbase=fcpurple,
+  before upper={\tcbtitle\par\vspace{3pt}\renewcommand{\Needspace}[1]{}\lstset{basicstyle=\ttfamily\fontsize{8}{9.6}\selectfont, xleftmargin=3pt}\fcnonfloattables},
+  title={Example \thetcbcounter\enspace\textcolor{fcink}{#2}}, #1}
 % practical hints
 \newtcolorbox{hintbox}[1]{fcbase=fcorange, unbreakable,
   title={#1}}
@@ -297,3 +317,6 @@
 \graphicspath{{figures/}}
 \captionsetup{font=small}
 \setlist{nosep}
+
+% process schematics of the case studies
+\input{chapters/process_drawings}

@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.2.0 (2026-12-20)
+
+- Book reorganized and extended (second revision): 15 chapters in three parts.
+  Introduction starts from control tasks, signals, loops and PID control and
+  explains first-principles, data-driven and fuzzy models; fuzzy systems and
+  their Python representation merged; dynamic models and dynamic fuzzy models
+  merged (impulse and step responses, gain, state space, MIMO matrices).
+- Identification chapter rebuilt in the order of system identification:
+  problem statement, least squares, the nonlinear problem, global and local
+  least squares for fuzzy models, recursive least squares, then constraints.
+- New antecedent chapter: fuzzy c-means, Gustafson–Kessel, Gath–Geva and
+  modified Gath–Geva clustering, clusters as rules, operating regimes, RBF
+  and local model network interpretation, cluster validity.
+- Control part: rule-based fuzzy PI controller in the loop, control-loop
+  diagrams for every controller, MPC framework separated from DMC and GPC
+  (CARIMA model, Diophantine predictor), stability example.
+- Numbered worked examples with code in every chapter; process drawings;
+  orthogonal block diagrams; further-reading sections folded into the text.
+- New `FuzzyPIController`; new example scripts (global/local LS, RLS,
+  clusters to rules, number of rules, barycentric coordinates, fuzzy PI
+  control, GPC Diophantine predictor, stable rules/unstable model).
+
 ## 1.1.0 (2026-12-19)
 
 - New unified fuzzy core `fuzzymbc.fuzzy`: membership function classes with

@@ -1,21 +1,30 @@
 \chapter{Identification of MIMO fuzzy models}\label{ch:mimo}
 \begin{roadmap}
-Multivariable processes add interaction and directionality to nonlinearity. This chapter identifies a MIMO TS model of a high-purity distillation column, the most demanding case study of the book: the rule base is designed from knowledge about the nonlinearity and the purpose of the model, the data come from a closed-loop experiment designed for the purpose, and the local MIMO ARX models are estimated by local least squares. The model is used by the multivariable predictive controller of Chapter~\ref{ch:mimompc}.
+Multivariable processes add interaction and directionality to nonlinearity. This chapter identifies a MIMO Takagi--Sugeno model of a high-purity distillation column, the most demanding case study of the book. It first explains what directionality means for identification and why data from ordinary experiments are not informative enough. It then shows how the experiment is designed for the purpose, how the rule base is chosen from knowledge about the nonlinearity, and how the local MIMO ARX models are estimated by local least squares and checked for stability. The example validates the model and analyzes its local gain matrices. The model is used by the multivariable predictive controller of Chapter~\ref{ch:mimompc}.
 \end{roadmap}
 
-\section{Problem and idea}
-The gain of a high-purity distillation column changes by orders of magnitude with the product purities, and the column is ill-conditioned: moves of reflux and boilup in the same direction (the low-gain direction) change the purities far less than moves in opposite directions (the high-gain direction). Open-loop experiments excite the high-gain direction almost exclusively (\cref{fig:mimo-directions}), so a model identified from them cannot predict the low-gain behavior that a controller needs \cite{skogestad:1997}. Two pieces of knowledge solve the problem: the gain depends on the impurities, so they are the scheduling variables; and a closed-loop experiment with randomly changing set points excites both directions.
+\section{Interaction and directionality}\label{sec:mimo-directions}
+\paragraph{The column.} A binary distillation column (\cref{fig:mimo-column}, Appendix~\ref{sec:column}) separates a feed into a light top product, the distillate, and a heavy bottom product. In the LV configuration two flows are manipulated: the reflux $L$, liquid returned from the condenser to the top, and the boilup $V$, vapor generated in the reboiler. The controlled outputs are the impurities of the two products, $y_1=1-x_D$ at the top and $y_2=x_B$ at the bottom. Every input moves both outputs: more reflux makes the top purer but also pushes light component down to the bottom. The process is a $2\times2$ multivariable system with strong interaction, and it is strongly nonlinear, because its gains change by orders of magnitude with the purity of the products.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=0.8\linewidth}\drawcolumn\end{adjustbox}
+\caption[The distillation column in LV configuration.]{The distillation column in LV configuration: reflux $L$ and boilup $V$ are the inputs, the top and bottom impurities the outputs; feed flow and composition are disturbances.}
+\label{fig:mimo-column}
+\end{figure}
+
+\paragraph{Directionality.} The steady-state gain matrix $\mathbf K$ of a multivariable process maps input changes to output changes, $\Delta\by_s=\mathbf K\Delta\bu$. Its singular value decomposition, $\mathbf K=\sum_i\sigma_i\mathbf w_i\mathbf v_i\T$, finds the input directions $\mathbf v_i$ that the process amplifies most and least; the singular values $\sigma_1\ge\sigma_2$ are the gains in these directions, and their ratio, the condition number, measures how differently the process responds to differently directed moves. For the column, moving reflux and boilup in the same direction changes the internal flows but hardly the separation, so the purities change little: this is the low-gain direction. Moving them in opposite directions changes the split between the products and the purities a lot: the high-gain direction (\cref{fig:mimo-directions}). \Cref{ex:mimo-arx} found a condition number above one hundred for the linear model of the column.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
 \begin{tikzpicture}[x=1cm,y=1cm]
   \draw[->,fcgray] (0,0) -- (5.2,0) node[below left,lbl]{$\Delta L$};
   \draw[->,fcgray] (0,0) -- (0,4.2) node[left,lbl]{$\Delta V$};
-  \draw[->,fcgray] (0,0) -- (-0.2,0);
   \begin{scope}[shift={(2.6,2.1)}]
-    \draw[fcverm,very thick,->] (0,0) -- (1.2,1.2) node[above right,lbl]{same direction: low gain};
-    \draw[fcblue,very thick,->] (0,0) -- (1.2,-1.2) node[below right,lbl]{opposite: high gain};
     \draw[fcgray,dashed,rotate=-45] (0,0) ellipse (2.0 and 0.35);
+    \draw[fcverm,very thick,->] (0,0) -- (1.2,1.2);
+    \node[lbl,fcverm,anchor=south west] at (1.2,1.2) {same direction: low gain};
+    \draw[fcblue,very thick,->] (0,0) -- (1.2,-1.2);
+    \node[lbl,fcblue,anchor=north west] at (1.25,-1.2) {opposite: high gain};
     \node[note,text width=40mm,anchor=west] at (2.4,0.1) {open-loop data: mostly along the high-gain direction};
   \end{scope}
 \end{tikzpicture}
@@ -24,35 +33,58 @@ The gain of a high-purity distillation column changes by orders of magnitude wit
 \label{fig:mimo-directions}
 \end{figure}
 
-\section{MIMO TS model with shared rules}
-The rules are defined on the top and bottom impurities, $y_1=1-x_D$ and $y_2=x_B$, with four triangular sets on each (cores $0.0025$, $0.005$, $0.01$, $0.0125$), which gives 16 rules
-\begin{multline}
-R_{i_1i_2}:\ \text{if } y_1(k-1) \text{ is } A_{1,i_1} \text{ and } y_2(k-1) \text{ is } A_{2,i_2}\\ \text{ then } \by(k)=\sum_{j=1}^{n_a}\mathbf A_{i_1i_2,j}\,\by(k-j)+\sum_{j=1}^{n_b}\mathbf B_{i_1i_2,j}\,\bu(k-j)+\mathbf c_{i_1i_2}
-\end{multline}
-with inputs $\mathbf u=[L,\ V]\T$. The consequents are estimated by local weighted least squares, which decouples per rule and per output. The local MIMO models are then directly usable by the LPV-type predictive controller.
+\paragraph{Why directionality is an identification problem.} In an open-loop experiment both inputs are moved independently, and the outputs respond mostly to the high-gain component of the moves; the low-gain component disappears in the noise. The data then determine the high-gain behavior well and the low-gain behavior poorly, and a model identified from them may even get the sign of the small singular value wrong. A controller, however, needs exactly the low-gain behavior: to make both products purer at the same time it must move the inputs in the low-gain direction, and an error there turns into large, wrong input moves \cite{skogestad:1997}. In the language of Chapter~\ref{ch:prior}, the matrix $\boldsymbol\Phi\T\boldsymbol\Phi$ is nearly singular in the low-gain direction, and the estimate is uncertain exactly where precision matters.
 
-\paragraph{Reproducing the first edition.} The closed-loop identification data of the first edition (10\,000 samples, 2~min) are distributed with \pkg{}. Their file stores $\mathbf y(k+1)$ and $\mathbf u(k)$ in the same row; with this alignment the local estimates of \pkg{} reproduce the coefficients of the MATLAB model of the first edition to five digits, which the test-suite checks.
+\section{Designing the experiment}\label{sec:mimo-experiment}
+The remedy is to excite the low-gain direction deliberately. A closed-loop experiment does this naturally: two simple controllers keep both impurities near their set points, and the set points change randomly and independently. To change both impurities in the same direction, the controllers must move the inputs in the low-gain direction, with large moves because the gain is small, so this direction is excited as strongly as the other. Feedback correlates the inputs with past noise, which biases some estimators, but with the high signal-to-noise ratio of composition measurements and the large set-point changes the effect is small \cite{ljung:1999}. The identification data of the first edition, 10\,000 samples at a sampling time of 2~min from Skogestad's column A, were produced this way; they are distributed with \pkg{}.
+
+\section{A MIMO TS model with shared rules}\label{sec:mimo-model}
+\paragraph{The rule base.} The rules are defined on the variables that change the gains, the top and bottom impurities themselves, with four triangular sets on each (cores $0.0025$, $0.005$, $0.01$, $0.0125$). The 16 rules are
+\begin{multline}
+R_{i_1i_2}:\ \text{IF } y_1(k-1) \text{ is } A_{1,i_1} \text{ AND } y_2(k-1) \text{ is } A_{2,i_2}\\ \text{ THEN } \by(k)=\sum_{j=1}^{n_a}\mathbf A_{i_1i_2,j}\,\by(k-j)+\sum_{j=1}^{n_b}\mathbf B_{i_1i_2,j}\,\bu(k-j)+\mathbf c_{i_1i_2},\label{eq:mimo-rules}
+\end{multline}
+with inputs $\bu=[L,\ V]\T$. Each rule carries a complete local MIMO ARX model \eqref{eq:mimo-arx}, with its own gains, interactions and directionality. Both outputs share the antecedents: the operating regime is a property of the column, not of one product.
+
+\paragraph{Local estimation.} The consequents are estimated by local weighted least squares \eqref{eq:local-solution}. With the regressor $\bphi(k)=[\by(k-1)\T,\dots,\bu(k-1)\T,\dots,1]\T$ the problem decouples per rule and per output: row $o$ of the local model of rule $i$ is
+\begin{equation}
+\hat\btheta_{i,o}=\bigl(\boldsymbol\Phi\T\mathbf W_i\boldsymbol\Phi\bigr)^{-1}\boldsymbol\Phi\T\mathbf W_i\by_o,
+\end{equation}
+so the 16 rules and two outputs give 32 small regressions with the same weighted regression matrix per rule. Local estimation keeps the rules interpretable as local linearizations, which the LPV-type predictive controller of Chapter~\ref{ch:mimompc} needs: it uses the local models, blended at the current operating point, as the linear model of the plant.
+
+\paragraph{Local stability.} A local MIMO ARX model is stable if all eigenvalues of its companion matrix,
+\begin{equation}
+\mathbf F_i=\begin{bmatrix}\mathbf A_{i,1}&\mathbf A_{i,2}&\cdots&\mathbf A_{i,n_a}\\ \mathbf I&\mathbf 0&\cdots&\mathbf 0\\ &\ddots&&\vdots\\ \mathbf 0&\cdots&\mathbf I&\mathbf 0\end{bmatrix},
+\end{equation}
+lie inside the unit circle (\code{rule\_poles}). Rules whose regions the data hardly visit may come out unstable; they do no harm where the process operates, but they must be watched, or stabilized by the constraints of Chapter~\ref{ch:prior}. The local static gain matrix $\mathbf K_i=(\mathbf I-\sum_j\mathbf A_{i,j})^{-1}\sum_j\mathbf B_{i,j}$ of every stable rule shows how the gains and the directionality change over the operating range.
+
+\paragraph{Reproducing the first edition.} The file of the first edition stores $\by(k+1)$ and $\bu(k)$ in the same row; with this alignment the local estimates of \pkg{} reproduce the coefficients of the MATLAB model of the first edition to five digits, which the test suite checks.
+
+\begin{examplebox}[label=ex:mimo-column]{A MIMO model of the distillation column (first edition, Example 4.3)}
+Local models of first and second order are identified from the closed-loop data and validated in free run on new data that excite both gain directions:
+\pysnippet{examples/07_mimo/plot_01_distillation_identification.py}{mimo}
+The second-order local models ($n_a=n_b=2$) of the first edition predict best (free-run RMSE $\res{ex43_rmse2_0}$ and $\res{ex43_rmse2_1}$ for the two impurities; first-order local models: $\res{ex43_rmse1_0}$ and $\res{ex43_rmse1_1}$, \cref{fig:ex43a}). The local stability analysis finds $\res{ex43_unstable2}$ unstable local models among the 16 second-order ones: rules at the corners of the grid that the closed-loop experiment hardly visits (\cref{fig:ex43b}).
+\exfigbox{07_mimo/plot_01_distillation_identification_1}{The MIMO TS model predicts both impurities in free run under input moves in both gain directions.}{ex43a}
+\exfigbox[0.6\linewidth]{07_mimo/plot_01_distillation_identification_2}{The closed-loop experiment covers the region of the inner rules; the corners of the grid see few data.}{ex43b}
+The local gain matrices of the stable rules show the directionality across the operating range:
+\pysnippet{examples/07_mimo/plot_01_distillation_identification.py}{gains}
+The condition numbers range from $\res{ex43_cond_min}$ to $\res{ex43_cond_max}$, and the small singular value, the gain in the low-gain direction, from $\res{ex43_sv1_min}$ to $\res{ex43_sv1_max}$. The column is ill-conditioned everywhere, and how much differs from regime to regime; a single linear model cannot capture this, the fuzzy model can.
+\end{examplebox}
+
+Skogestad's tutorial \cite{skogestad:1997} explains the dynamics and directionality of distillation columns; the column model of Appendix~\ref{sec:column} is his column A. MIMO TS models identified by fuzzy clustering are treated in \cite{abonyi:2007:cluster}.
 
 \begin{summarybox}{MIMO identification}
 \begin{itemize}
-\item Schedule the rules on the variables that change the gains; share them among the outputs.
-\item Design the experiment for the purpose: closed-loop excitation of all gain directions.
-\item Local least squares gives local MIMO ARX models usable by LPV controllers; check their stability (\code{rule\_poles}).
+\item Interaction and directionality: the singular values of the gain matrix are the gains in the most and least amplified input directions; their ratio is the condition number.
+\item Open-loop data determine the low-gain direction poorly; a closed-loop experiment with random set points excites it.
+\item Schedule the rules on the variables that change the gains, share them among the outputs, and estimate the local MIMO ARX models by local least squares.
+\item Check the local poles and gain matrices; rules without data may be unstable.
 \end{itemize}
 \end{summarybox}
-
-\section{Example: distillation column (Example 4.3)}
-The book's second-order local models ($n_a=n_b=2$) predict the column best on new validation data that excite both gain directions (free-run RMSE $\res{ex43_rmse2_0}$ and $\res{ex43_rmse2_1}$; first-order local models: $\res{ex43_rmse1_0}$ and $\res{ex43_rmse1_1}$, \cref{fig:ex43a}). The local stability analysis finds $\res{ex43_unstable2}$ unstable local models among the 16 second-order ones: rules at the corners of the grid that the closed-loop experiment hardly visits (\cref{fig:ex43b}). They do no harm where the column operates, but they are a warning that the model must not be used there --- or that prior knowledge (Chapter~\ref{ch:prior}) should be added.
-\pysnippet{examples/07_mimo/plot_01_distillation_identification.py}{mimo}
-\exfig{07_mimo/plot_01_distillation_identification_1}[Free-run validation of the MIMO distillation model.]{The MIMO TS model predicts both impurities in free run under input moves in both gain directions (Example 4.3).}{ex43a}
-\exfig[0.6\textwidth]{07_mimo/plot_01_distillation_identification_2}[Operating region of the closed-loop identification experiment.]{The closed-loop experiment covers the region of the inner rules; the corners of the grid see few data (Example 4.3).}{ex43b}
-
-\section{Further reading}
-Skogestad's tutorial \cite{skogestad:1997} explains the dynamics and directionality of distillation columns; the column model of Appendix~\ref{sec:column} is his column A. MIMO TS models identified by fuzzy clustering are treated in \cite{abonyi:2007:cluster}.
 
 \section*{Questions}
 \begin{enumerate}
 \item Why do the impurities, and not the reflux and the boilup, schedule the rules of the column model?
 \item Why does a closed-loop experiment with changing set points excite the low-gain direction?
+\item Show that local least squares for a MIMO model decouples per output. Does global least squares decouple too?
 \item What would you do with the unstable local models at the corners of the grid if the controller had to operate there?
 \end{enumerate}

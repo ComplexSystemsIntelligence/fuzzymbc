@@ -31,7 +31,9 @@ J1_lpv = first.jacobian(x, method="lpv")[:, 0, 0]
 h = 1e-6
 fd = (first.predict(x + h) - first.predict(x - h)) / (2 * h)
 cores = first.antecedent_.partitions[0].cores
-smooth = np.min(np.abs(x - cores[None, :]), axis=1) > 2 * h      # the derivative jumps at the cores
+smooth = (
+    np.min(np.abs(x - cores[None, :]), axis=1) > 2 * h
+)  # the derivative jumps at the cores
 err = float(np.max(np.abs(J1 - fd)[smooth]))
 print("max |Taylor - finite difference| away from the cores =", err)
 # [/snippet:jac]
@@ -39,7 +41,13 @@ print("max |Taylor - finite difference| away from the cores =", err)
 fig, axes = plt.subplots(2, 1, figsize=(8, 4.6), sharex=True)
 axes[0].plot(x, y, color="black", lw=1.0, label=r"$\sin z$")
 axes[0].plot(x, zero.predict(x), color=PALETTE[0], label="zero-order model")
-axes[0].plot(x, first.predict(x), color=PALETTE[1], ls="--", label="first-order model (local LS)")
+axes[0].plot(
+    x,
+    first.predict(x),
+    color=PALETTE[1],
+    ls="--",
+    label="first-order model (local LS)",
+)
 axes[0].legend(fontsize=8, frameon=False)
 axes[0].set_ylabel("y")
 axes[1].plot(x, np.cos(x[:, 0]), color="black", lw=1.0, label=r"$\cos z$")

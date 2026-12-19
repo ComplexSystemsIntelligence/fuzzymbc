@@ -1,6 +1,6 @@
 \chapter{Model predictive control with fuzzy models}\label{ch:mpc}
 \begin{roadmap}
-Model predictive control (MPC) is the most widely used advanced control method in the process industries. Its idea is simple: at every sample, use a model to predict the output over a future horizon, choose the future input moves that keep the prediction close to the reference without moving the inputs too much and without violating the limits of the process, apply the first move, and repeat at the next sample with the new measurement. This chapter develops MPC step by step: the receding-horizon principle, the prediction equations of a linear model (free and forced response, the dynamic matrix), the cost function and the meaning of its tuning parameters (prediction horizon, control horizon, move suppression), constraints and the resulting quadratic program, and offset-free control. It then extends MPC to fuzzy models, first by instantaneous linearization at every sample, then as full nonlinear MPC, and shows how the controllers are organized in \pkg{}.
+Model predictive control (MPC) is the most widely used advanced control method in the process industries. Its idea is simple: at every sample, use a model to predict the output over a future horizon, choose the future input moves that keep the prediction close to the reference without moving the inputs too much and without violating the limits of the process, apply the first move, and repeat at the next sample with the new measurement. MPC is a framework rather than one algorithm, and the chapter first separates the framework from its two classical algorithms, dynamic matrix control (DMC) and generalized predictive control (GPC). It then develops the framework step by step: the receding-horizon principle, the prediction equations of a linear model (free and forced response, the dynamic matrix), the cost function and the meaning of its tuning parameters (prediction horizon, control horizon, move suppression), constraints and the resulting quadratic program, and offset-free control. It then extends MPC to fuzzy models, first by instantaneous linearization at every sample, then as full nonlinear MPC, and shows how the controllers are organized in \pkg{}.
 \end{roadmap}
 
 \section{The receding-horizon principle}\label{sec:receding}
@@ -79,6 +79,42 @@ Every MPC algorithm consists of the same elements (\cref{fig:mpc-elements}): a \
 \label{fig:mpc-elements}
 \end{figure}
 
+\section{The framework and the classical algorithms: DMC and GPC}\label{sec:mpc-gpc}
+The words MPC and GPC are often used interchangeably, but they mean different things. \emph{Model predictive control} is the framework of \cref{fig:mpc-elements}: any model, any cost, any constraints, solved over a receding horizon. A specific \emph{algorithm} fixes the model type, how the free response is computed, which disturbance is assumed and how the cost is defined. Two algorithms shaped the field, and both live on in the fuzzy predictive controllers of this book.
+
+\paragraph{Dynamic matrix control.} DMC was developed at Shell in the 1970s \cite{cutler:1980}. The model is the step response of the process, measured in plant tests, $S_1,\dots,S_N$, truncated when it has settled. The free response is computed from the stored past moves, and the difference between the measured output and the model output is assumed to be a constant \emph{output} disturbance that continues unchanged over the horizon. The cost penalizes the predicted control errors and the moves, and the moves are found by least squares, later by a QP. DMC needs no parametric model and handles any stable process, but the step-response model must be long and it cannot describe unstable processes.
+
+\paragraph{Generalized predictive control.} GPC was introduced by Clarke, Mohtadi and Tuffs \cite{clarke:1987} in the language of adaptive control. Its model is a transfer function with a noise model, the CARIMA (controlled autoregressive integrated moving average) model
+\begin{equation}
+A(q^{-1})\,y(k)=B(q^{-1})\,u(k-1)+C(q^{-1})\,\frac{e(k)}{\Delta},\qquad\Delta=1-q^{-1},\label{eq:carima}
+\end{equation}
+where $e$ is white noise. The integrated noise $e/\Delta$ models disturbances that drift and steps that persist, the typical disturbances of process plants, and it is the source of the integral action of GPC. With $C=1$ and $\tilde A=\Delta A$, the optimal $j$-step-ahead prediction is obtained by separating the future noise, which cannot be predicted, from the known past. This is done by the \emph{Diophantine equation}
+\begin{equation}
+1=E_j(q^{-1})\,\tilde A(q^{-1})+q^{-j}F_j(q^{-1}),\label{eq:diophantine}
+\end{equation}
+in which $E_j$ has degree $j-1$ and $F_j$ the degree of $\tilde A$ minus one. Multiplying \eqref{eq:carima} by $E_j\Delta q^j$ and using \eqref{eq:diophantine} gives
+\begin{equation}
+\hat y(k+j|k)=\underbrace{G_j(q^{-1})\,\Delta u(k+j-1)}_{\text{future and past moves}}+\underbrace{F_j(q^{-1})\,y(k)}_{\text{measured outputs}},\qquad G_j=E_jB.\label{eq:gpc-predictor}
+\end{equation}
+The first $j$ coefficients of $G_j$ are the step-response coefficients of the model, so the part of \eqref{eq:gpc-predictor} that contains future moves is exactly the forced response \eqref{eq:mpc-superposition} with the dynamic matrix $\bTheta$; everything else forms the free response. The polynomials $E_j$ and $F_j$ follow recursively from $E_1=1$, $F_1=q(1-\tilde A)$: with $f_{j,0}$ the leading coefficient of $F_j$,
+\begin{equation}
+E_{j+1}=E_j+f_{j,0}\,q^{-j},\qquad F_{j+1}=q\bigl(F_j-f_{j,0}\tilde A\bigr).\label{eq:diophantine-recursion}
+\end{equation}
+The GPC cost is \eqref{eq:gpc} below, with the prediction horizons $H_{p1}$, $H_p$, the control horizon $H_c$ and the move suppression $\lambda$, all introduced by Clarke et al.
+
+\paragraph{The relation of the two.} DMC and GPC compute the same forced response; they differ in the free response, that is, in the assumed disturbance. DMC assumes a constant offset at the output; GPC with the CARIMA model assumes an integrated disturbance that enters the model equation and is filtered by the process dynamics $1/A$. For a step disturbance at the input of the process the GPC assumption is the right one and gives faster rejection; for measurement offsets the DMC assumption is. \pkg{} offers both as \code{disturbance="output"} and \code{"equation"} (Section~\ref{sec:mpc-offset}). The fuzzy predictive controllers of this book are GPC-type controllers whose linear model changes with the operating point: the fuzzy model supplies $\bTheta$ and the free response at every sample.
+
+\begin{examplebox}[label=ex:gpc]{The GPC predictor from the Diophantine equation}
+For the first-order process $y(k)=0.8\,y(k-1)+0.4\,u(k-1)$ the Diophantine equation is solved recursively by \eqref{eq:diophantine-recursion} for $H_p=10$, and the GPC gain is computed for $H_c=2$, $\lambda=0.1$:
+\pysnippet{examples/10_predictive_control/plot_03_gpc_diophantine.py}{diophantine}
+The coefficients of $G_j$ coincide with the step response of the model (largest difference $\res{gpc_s_err}$, \cref{fig:mpc-gpc}a): the predictor of GPC contains the dynamic matrix. With $B$ of degree zero, the free response is $F_j\,y(k)$ alone, and the control loop is short:
+\pysnippet{examples/10_predictive_control/plot_03_gpc_diophantine.py}{loop}
+A load step of $-0.5$ at the process input at $k=40$ is rejected without offset (\cref{fig:mpc-gpc}b): the output returns to $\res{gpc_y_end}$, because the integrated noise model expects exactly this kind of disturbance. The same controller is \code{LinearMPC} with the equation-error disturbance model:
+\pysnippet{examples/10_predictive_control/plot_03_gpc_diophantine.py}{pkg}
+Its inputs agree with those of the hand-written GPC to $\res{gpc_pkg_diff}$.
+\exfigbox{10_predictive_control/plot_03_gpc_diophantine_1}{The GPC predictor. (a) The coefficients of $G_j=E_jB$ are the step response of the model. (b) The unconstrained GPC follows a set point and rejects a load step without offset.}{mpc-gpc}
+\end{examplebox}
+
 \section{Prediction with a linear model}\label{sec:mpc-prediction}
 \subsection{Free and forced response}
 Consider first a linear model with step-response coefficients $S_1,S_2,\dots$ ($S_j$ is the output $j$ samples after a unit input step; $S_j=0$ for $j\le0$). Write the future inputs as the input held at its last value plus moves: $u(k+l)=u(k-1)+\sum_{m=0}^{l}\Delta u(k+m)$, with $\Delta u(k+l)=0$ for $l\ge H_c$, so the input is held after the control horizon. By superposition, the predicted output is the sum of two parts:
@@ -115,7 +151,7 @@ $\bTheta$ is the \emph{dynamic matrix}; its column $l$ is the step response dela
 The minimum prediction horizon $H_{p1}$ is chosen larger than one when the process has a dead time $n_d$: the outputs before $k+n_d$ cannot be influenced and need not be penalized. For MIMO processes the $S_j$ are $q\times m$ matrices and $\bTheta$ is a block matrix (\code{dynamic\_matrix}).
 
 \section{The cost function and the tuning parameters}\label{sec:mpc-cost}
-The generalized predictive controller (GPC) \cite{clarke:1987} minimizes
+The cost of the generalized predictive controller \cite{clarke:1987}, used by all predictive controllers of the book, is
 \begin{equation}\label{eq:gpc}
 J=\sum_{j=H_{p1}}^{H_p}\bigl(w(k+j)-\hat y(k+j)\bigr)^2+\lambda\sum_{j=0}^{H_c-1}\Delta u(k+j)^2=\norm{\mathbf w-\mathbf p-\bTheta\Delta\mathbf U}^2+\lambda\norm{\Delta\mathbf U}^2.
 \end{equation}
@@ -148,7 +184,10 @@ weights $\mathbf Q$ & relative importance of outputs (MIMO) & scaled to comparab
 \section{Constraints and the quadratic program}\label{sec:mpc-constraints}
 The inputs of a process are limited (a valve between closed and open), their rate of change is limited (actuator speed, mechanical stress), and outputs may have to stay within safety or quality limits. With $\mathbf L$ the lower triangular matrix of ones, the future inputs are $\mathbf U=u(k-1)\mathbf 1+\mathbf L\Delta\mathbf U$, and all such limits are linear in $\Delta\mathbf U$:
 \begin{equation}
-u_{\min}\mathbf 1\le u(k-1)\mathbf 1+\mathbf L\Delta\mathbf U\le u_{\max}\mathbf 1,\qquad |\Delta\mathbf U|\le\Delta u_{\max}\mathbf 1,\qquad y_{\min}\mathbf 1\le\mathbf p+\bTheta\Delta\mathbf U\le y_{\max}\mathbf 1.\label{eq:mpc-constraints}
+\begin{gathered}
+u_{\min}\mathbf 1\le u(k-1)\mathbf 1+\mathbf L\Delta\mathbf U\le u_{\max}\mathbf 1,\qquad |\Delta\mathbf U|\le\Delta u_{\max}\mathbf 1,\\
+y_{\min}\mathbf 1\le\mathbf p+\bTheta\Delta\mathbf U\le y_{\max}\mathbf 1.
+\end{gathered}\label{eq:mpc-constraints}
 \end{equation}
 Minimizing \eqref{eq:gpc} subject to \eqref{eq:mpc-constraints} is a convex quadratic program,
 \begin{equation}
@@ -164,7 +203,7 @@ e_f(k)=\gamma\,e_f(k-1)+(1-\gamma)\bigl(y(k)-\hat y(k|k-1)\bigr),\label{eq:mpc-e
 two assumptions on how the error continues are available in \pkg{} (\code{disturbance=}):
 \begin{itemize}
 \item \code{"output"}: the error is a constant offset of the output, $\hat y(k+j)\leftarrow\hat y(k+j)+e_f(k)$; this is the classical DMC and IMC choice, robust and simple.
-\item \code{"equation"}: the error is a constant error of the model equation, which propagates through the autoregressive dynamics of the local model; the correction grows over the horizon. It removes the offset when the model is used one step ahead, as with fuzzy Hammerstein models (Chapter~\ref{ch:blockcontrol}); the error should then be filtered, because the propagation amplifies its fluctuations.
+\item \code{"equation"}: the error is a constant error of the model equation, which propagates through the autoregressive dynamics of the local model; the correction grows over the horizon. This is the CARIMA assumption of GPC (\cref{ex:gpc}). It removes the offset when the model is used one step ahead, as with fuzzy Hammerstein models (Chapter~\ref{ch:blockcontrol}); the error should then be filtered, because the propagation amplifies its fluctuations.
 \end{itemize}
 
 \section{Predictive control with fuzzy models}\label{sec:fuzzy-mpc}
@@ -178,14 +217,15 @@ The linearization is repeated at every sample, so the controller adapts its gain
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[node distance=5mm and 6mm, every node/.append style={font=\small, text width=26mm}]
-  \node[data] (m) {measurement $y(k)$, history};
-  \node[mdl, right=of m] (f) {nonlinear fuzzy model: free response $\mathbf p$};
-  \node[mdl, below=of f] (l) {local linear model at $\bphi(k)$: step response, $\bTheta$};
-  \node[ctrl, right=of f, yshift=-6mm] (q) {QP: optimal moves $\Delta\mathbf U$};
-  \node[sys, right=of q] (a) {apply $\Delta u(k)$, wait one sample};
-  \draw[arrow] (m) -- (f); \draw[arrow] (m.south) |- (l); \draw[arrow] (f) -- (q); \draw[arrow] (l) -- (q); \draw[arrow] (q) -- (a);
-  \draw[arrow] (a.north) -- ++(0,1.3) -| (m.north);
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\small, text width=26mm}]
+  \node[data] (m) at (0,0) {measurement $y(k)$, history};
+  \node[mdl] (f) at (3.8,0) {nonlinear fuzzy model: free response $\mathbf p$};
+  \node[mdl] (l) at (3.8,-1.9) {local linear model at $\bphi(k)$: step response, $\bTheta$};
+  \node[ctrl] (q) at (7.6,0) {QP: optimal moves $\Delta\mathbf U$};
+  \node[sys] (a) at (11.4,0) {apply $\Delta u(k)$, wait one sample};
+  \draw[arrow] (m) -- (f); \draw[arrow] (m.south) |- (l); \draw[arrow] (f) -- (q);
+  \draw[arrow] (l) -| (q.south); \draw[arrow] (q) -- (a);
+  \draw[arrow] (a.north) -- ++(0,0.7) -| (m.north);
 \end{tikzpicture}
 \end{adjustbox}
 \caption[Predictive control with instantaneous linearization.]{Predictive control with instantaneous linearization of a fuzzy model. The free response comes from the nonlinear model, the forced response from a local linear model extracted at the current operating point; the optimization remains a quadratic program.}
@@ -199,7 +239,7 @@ The linearization is repeated at every sample, so the controller adapts its gain
 \item[Free response] from the nonlinear model or from the extracted linear model.
 \item[Model error compensation] with the filtered one-step model error, or none.
 \end{description}
-The rule of Section~\ref{sec:local-global} predicts which combinations work: a globally identified model must not be read with the LPV interpretation; a locally identified one works with both linearizations. Example~5.3 below compares all sixteen combinations. \pkg{} exposes the choices as arguments of \code{FuzzyMPC}.
+The rule of Section~\ref{sec:local-global} predicts which combinations work: a globally identified model must not be read with the LPV interpretation; a locally identified one works with both linearizations. \Cref{ex:sixteen} compares all sixteen combinations. \pkg{} exposes the choices as arguments of \code{FuzzyMPC}.
 
 \section{Nonlinear MPC}\label{sec:nmpc}
 When the operating point moves a lot within the horizon, one linearization per sample is not enough: the linear model extracted at the present does not describe the response far ahead. Nonlinear MPC optimizes the moves on the fuzzy model's own multi-step prediction $\hat{\mathbf Y}(\Delta\mathbf U)$. \pkg{} solves this problem by sequential quadratic programming of the Gauss--Newton type (\cref{alg:nmpc}): each iteration linearizes the prediction around the current move sequence, by finite differences of the model's forecast, solves the QP of the linearized problem, and accepts the step after a backtracking line search on the true cost; the previous solution, shifted by one sample, warm-starts the next sample. The method converges to a local optimum of the nonlinear problem and reduces to instantaneous linearization when it stops after one iteration. Efficient optimization for fuzzy MPC was analyzed by Mollov et al. \cite{mollov:2004}; large problems can use dedicated NMPC tools such as do-mpc \cite{fiedler:2023}.
@@ -220,7 +260,7 @@ All predictive controllers of the package share one structure, which follows the
 \begin{itemize}
 \item the \textbf{prediction model} is any \code{DynamicModel}: its method \code{forecast} gives the free response, and its method \code{local\_model} gives the local linear model whose step response fills the dynamic matrix (without it, the forecast is differentiated numerically);
 \item the \textbf{cost and constraints} are arguments of the constructor: the horizons \code{hp1}, \code{hp2} and \code{hc}, the weights \code{Q} and \code{lam}, and the limits \code{u\_min}, \code{u\_max}, \code{du\_max}, \code{y\_min} and \code{y\_max};
-\item the \textbf{optimizer} is the QP of \code{solve\_gpc\_qp}, or the SQP loop for \code{strategy="nmpc"};
+\item the \textbf{optimizer} is the QP of \code{solve\_gpc\_qp}, or the SQP loop when the option \code{strategy} is set to \code{"nmpc"};
 \item the \textbf{receding horizon} is \code{step(r, y)}, called once per sample by \code{simulate\_closed\_loop} or by a real-time loop; with \code{record=True} the controller keeps its predictions and plans for analysis (\cref{fig:mpc-snapshot}).
 \end{itemize}
 \code{LinearMPC} is the same controller with a fixed ARX model, \code{DMC} the classical dynamic matrix control with a step-response model, and \code{FuzzyHammersteinMPC} (Chapter~\ref{ch:blockcontrol}) and \code{AdaptiveFuzzyMPC} (Chapter~\ref{ch:adaptive}) specialize the prediction model.
@@ -235,15 +275,15 @@ All predictive controllers of the package share one structure, which follows the
 \end{itemize}
 \end{summarybox}
 
-\section{Examples}
-\subsection{Sixteen configurations on a Hammerstein system (Example 5.3)}
-\Cref{tab:ex53} lists the MSE of the control error for all combinations of the four design decisions on the Hammerstein system of Example~3.2 ($H_{p1}=1$, $H_p=5$, $H_c=1$, $\lambda=0$). The globally identified model with the LPV interpretation is the only clearly worse case; with Taylor linearization the same model is as good as the locally identified ones. Nonlinear MPC on the global model reaches MSE $\res{ex53_nmpc}$ (\cref{fig:ex53}).
+\begin{examplebox}[label=ex:sixteen]{Sixteen configurations on a Hammerstein system (first edition, Example 5.3)}
+\Cref{tab:ex53} lists the MSE of the control error for all combinations of the four design decisions on the Hammerstein system of \cref{ex:hammerstein-lg} (\cref{fig:proc-hammerstein}) ($H_{p1}=1$, $H_p=5$, $H_c=1$, $\lambda=0$). The globally identified model with the LPV interpretation is the only clearly worse case; with Taylor linearization the same model is as good as the locally identified ones. Nonlinear MPC on the global model reaches MSE $\res{ex53_nmpc}$ (\cref{fig:ex53}).
 \input{generated/table_ex53}
 \pysnippet{examples/10_predictive_control/plot_01_sixteen_configurations.py}{configs}
-\exfig{10_predictive_control/plot_01_sixteen_configurations_1}[Taylor versus LPV linearization of a globally identified model.]{The globally identified Hammerstein model in the GPC: Taylor linearization tracks the references, the LPV interpretation of its rules gives wrong local gains, so the control signal chatters between its bounds and the output does not settle at the set point (Example 5.3).}{ex53}
+\exfigbox{10_predictive_control/plot_01_sixteen_configurations_1}{The globally identified Hammerstein model in the GPC: Taylor linearization tracks the references, the LPV interpretation of its rules gives wrong local gains, so the control signal chatters between its bounds and the output does not settle at the set point.}{ex53}
+\end{examplebox}
 
-\subsection{pH control (Example 5.4)}
-The 24-rule zero-order model of Example~3.1, a first-order model on the same grid, and nonlinear MPC with the first-order model control the pH process ($H_{p1}=1$, $H_p=3$, $H_c=1$). The benchmark is a PI controller whose gain and integral time were optimized for the IAE of this very task. \Cref{tab:ex54} summarizes the results. The PI controller, tuned on the task, has the smallest IAE; the predictive controllers with the first-order model have much smaller ISE, i.e.\ smaller large deviations, and the zero-order model, coarse around the equivalence point, leaves small persistent deviations that its IAE reveals. Zero-order rules have no local linear models, so only their Taylor linearization can be used (\cref{fig:ex54}).
+\begin{examplebox}[label=ex:ph-mpc]{pH control (first edition, Example 5.4)}
+The 24-rule zero-order model of \cref{ex:ph-zero}, a first-order model on the same grid, and nonlinear MPC with the first-order model control the pH process ($H_{p1}=1$, $H_p=3$, $H_c=1$). The benchmark is a PI controller whose gain and integral time were optimized for the IAE of this very task. \Cref{tab:ex54} summarizes the results. The PI controller, tuned on the task, has the smallest IAE; the predictive controllers with the first-order model have much smaller ISE, i.e.\ smaller large deviations, and the zero-order model, coarse around the equivalence point, leaves small persistent deviations that its IAE reveals. Zero-order rules have no local linear models, so only their Taylor linearization can be used (\cref{fig:ex54}).
 \begin{table}[htbp]\centering\small
 \caption{pH control (Example 5.4): integral absolute and squared errors over 480~min.}\label{tab:ex54}
 \begin{tabular}{lrr}
@@ -258,16 +298,17 @@ NMPC, first-order model & \res{ex54_iae_3} & \res{ex54_ise_3}\\
 \end{tabular}
 \end{table}
 \pysnippet{examples/10_predictive_control/plot_02_ph_mpc.py}{mpc}
-\exfig{10_predictive_control/plot_02_ph_mpc_1}[Fuzzy MPC of the pH process.]{pH control with an optimized PI controller, the GPC with the zero-order fuzzy model and nonlinear MPC with a first-order fuzzy model (Example 5.4).}{ex54}
+\exfigbox{10_predictive_control/plot_02_ph_mpc_1}{pH control with an optimized PI controller, the GPC with the zero-order fuzzy model and nonlinear MPC with a first-order fuzzy model.}{ex54}
+\end{examplebox}
 
-\section{Further reading}
-Camacho and Bordons \cite{camacho:2007} and Rawlings, Mayne and Diehl \cite{rawlings:2017} are textbooks on MPC; GPC was introduced by Clarke et al.\ \cite{clarke:1987}. Fuzzy predictive control by instantaneous linearization is developed in \cite{abonyi:2001:instlin}, its optimization in \cite{mollov:2004}. The OSQP solver \cite{stellato:2020} solves the QPs; nonlinear MPC frameworks such as do-mpc \cite{fiedler:2023} can host fuzzy models as well.
+Camacho and Bordons \cite{camacho:2007} and Rawlings, Mayne and Diehl \cite{rawlings:2017} are textbooks on MPC. Fuzzy predictive control by instantaneous linearization is developed in \cite{abonyi:2001:instlin}, its optimization in \cite{mollov:2004}.
 
 \section*{Questions}
 \begin{enumerate}
+\item Solve the Diophantine equation \eqref{eq:diophantine} for $j=1,2$ and $A=1-0.5q^{-1}$ by hand, and check the result with the recursion \eqref{eq:diophantine-recursion}.
 \item Write the dynamic matrix for $H_{p1}=2$, $H_p=4$, $H_c=2$.
 \item Why is the unconstrained GPC with a linear model a linear controller? Where does its integral action come from?
 \item Why is clipping the unconstrained solution to the input limits worse than solving the QP?
 \item In \cref{fig:mpc-tuning}, why does the long prediction horizon start moving the input before the set-point change, and why does it overshoot with instantaneous linearization?
-\item Which of the sixteen configurations of Example~5.3 would you choose for a model estimated by gradient training (Chapter~\ref{ch:online})?
+\item Which of the sixteen configurations of \cref{ex:sixteen} would you choose for a model estimated by gradient training (Chapter~\ref{ch:online})?
 \end{enumerate}

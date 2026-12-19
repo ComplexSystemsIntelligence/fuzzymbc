@@ -35,7 +35,13 @@ print("book conditions imply stability:", bool(np.all(stable[in_book])))
 
 fig, ax = plt.subplots(figsize=(5.2, 4.4))
 ax.plot(*a[stable & ~in_book].T, ".", ms=2, color=PALETTE[5], label="stable")
-ax.plot(*a[in_book].T, ".", ms=2, color=PALETTE[2], label="book conditions (stable, real positive poles)")
+ax.plot(
+    *a[in_book].T,
+    ".",
+    ms=2,
+    color=PALETTE[2],
+    label="book conditions (stable, real positive poles)",
+)
 ax.plot(*a[~stable].T, ".", ms=1, color="#cccccc", label="unstable")
 tri = np.array([[2, -1], [0, 1], [-2, -1], [2, -1]])
 ax.plot(*tri.T, color=PANNON_BLUE, lw=1.5, label="stability triangle")
@@ -43,4 +49,7 @@ ax.set_xlabel("$a_1$")
 ax.set_ylabel("$a_2$")
 ax.legend(fontsize=7, frameon=False, loc="lower left", markerscale=4)
 fig.tight_layout()
-RESULTS = {"ex44_exact_ok": bool(np.all(in_exact == stable)), "ex44_book_ok": bool(np.all(stable[in_book]))}
+RESULTS = {
+    "ex44_exact_ok": bool(np.all(in_exact == stable)),
+    "ex44_book_ok": bool(np.all(stable[in_book])),
+}

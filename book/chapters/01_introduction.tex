@@ -1,12 +1,164 @@
-\chapter{Fuzzy models for control: an overview}\label{ch:introduction}
+\chapter{Control, models and fuzzy systems}\label{ch:introduction}
 \begin{roadmap}
-This chapter sets the scene for the whole book. It explains why a controller needs a model of the process, recalls the basic control loops, and shows the two ways a fuzzy system can enter such a loop: as the controller itself or as the model from which a controller is designed. It then asks where the knowledge for a model comes from, places fuzzy models between first-principles and black-box models, and outlines the modeling workflow. The chapter ends with the aims and the structure of the book. No formula is needed here; the precise definitions follow in Chapters~\ref{ch:fuzzy}--\ref{ch:dynfuzzy}.
+This chapter prepares the ground for the whole book and assumes no previous knowledge of fuzzy systems. It starts with the control task itself: what a controller has to achieve, which signals it works with, and how the classical loops and the PID controller do the job. It then asks what a controller needs to know about the process and introduces the three kinds of models that can give this knowledge: first-principles models, data-driven models and fuzzy models, together with the kinds of information they are built from. A short introduction to fuzzy logic follows: why it was invented, how it describes expert knowledge with fuzzy sets and rules, and how a rule base becomes a model of a process. The chapter closes with the two roles of a fuzzy system in a control loop, the ways a model is turned into a controller, the modeling workflow, and the aims and structure of the book. The precise definitions come in Chapters~\ref{ch:fuzzy} and~\ref{ch:dynamic}; here the aim is to see the whole picture.
 \end{roadmap}
 
-\section{Why control needs models}\label{sec:why-models}
-A controller decides how to move the inputs of a process so that its outputs follow the wishes of the operator. To decide well, it must anticipate the effect of its moves: how much, how fast and in which direction the output will respond. Every controller contains this knowledge in some form. In a well-tuned PID controller it is hidden in three numbers that were adjusted until the loop behaved well at one operating point. In a model-based controller it is explicit: the controller carries a model of the process and computes its moves from it.
+\section{The control task}\label{sec:control-task}
+A \emph{controller} decides how to move the adjustable inputs of a process so that its outputs behave as desired. The tasks met in practice fall into a few classes, and it pays to name them, because each asks something different from the controller and from the model it uses.
+\begin{itemize}
+\item \textbf{Regulation (disturbance rejection).} The desired value is constant and the controller must keep the output there despite disturbances: the temperature of a reactor despite changes of the feed temperature, the level of a buffer tank despite a varying outflow. Most loops in the process industries are regulators.
+\item \textbf{Servo control (set-point tracking).} The desired value changes, by steps or along a trajectory, and the output has to follow: a batch reactor heated along a temperature profile, a distillation column moved to a new product purity when the production plan changes.
+\item \textbf{Constrained operation.} Every real input is limited: a valve cannot open more than fully, a heater has a maximum power, a pump a maximum speed, and often the rate of change is limited too. Outputs have safety and quality limits. A good controller respects these limits by design and does not merely clip its output.
+\item \textbf{Multivariable control.} Many processes have several inputs and several outputs that interact: in a distillation column the reflux and the boilup both change the top and the bottom purity. Controlling each output with its own loop leads to loops that fight each other.
+\end{itemize}
+Behind all four tasks lies the same requirement: the controller must anticipate how the process will respond to its moves. How it acquires this knowledge, by tuning on the plant or from a model, is the central question of this book.
 
-The difficulty of process control is that this knowledge is rarely constant. A neutralization reactor is extremely sensitive to the flow of the base near pH~7 and almost insensitive at pH~3 or pH~11; a tank drains faster when it is full; a heat exchanger reacts differently at high and at low flow. The process is \emph{nonlinear}: its gain and its speed depend on where it operates. A controller tuned for one operating point becomes sluggish or oscillating at another (\cref{fig:intro-nonlinear}).
+\begin{examplebox}[label=ex:heated-tank]{A heated tank}
+Water flows through a tank with an electrical heater. The outlet temperature $T$ is to be kept at a desired value. The heating power $Q$ can be adjusted between 0 and 2~kW; the flow rate $F$ changes with the demand of the consumer and the inlet temperature $T_{\text{in}}$ with the season. In the language of the list above, keeping $T$ constant while $F$ and $T_{\text{in}}$ vary is a regulation task; changing the desired temperature from 40 to 50~$^\circ$C is a servo task; the power limits are constraints. The process is also nonlinear: at low flow the water stays longer in the tank, so the same change of $Q$ changes $T$ more and more slowly than at high flow. An electrical water heater with the same features (Appendix~\ref{sec:heater}) is one of the case studies of the book.
+\par\smallskip{\centering\begin{adjustbox}{max width=0.85\linewidth}\drawheatedtank\end{adjustbox}\par}
+\captionof{figure}{The heated tank: the heating power is the manipulated input, the outlet temperature the controlled output, the flow and the inlet temperature are disturbances.}\label{fig:intro-heatedtank}
+\end{examplebox}
+
+\section{Signals and control loops}\label{sec:loops}
+The same signals appear in every control problem, and the book uses one set of names for them (\cref{fig:intro-signals}).
+\begin{itemize}
+\item The \emph{process} (plant) is the system to be controlled.
+\item The \emph{manipulated input} $u$ (control signal) is the signal the controller adjusts: a valve position, a heating power, a pump speed.
+\item The \emph{controlled output} $y$ is the measured signal that should behave as desired: a temperature, a level, a concentration.
+\item \emph{Disturbances} $d$ act on the process without being manipulated: the feed composition, the ambient temperature, the demand of a consumer. Some can be measured (measured disturbances), others cannot.
+\item The \emph{reference} (set point) $r$ is the desired value of the output; the \emph{control error} is $e=r-y$.
+\item \emph{Measurement noise} corrupts the measured output; the controller sees $y$ plus noise.
+\end{itemize}
+Controllers run on computers, so all signals are \emph{sampled}: $u(k)$ denotes the value at time $kT_s$, where $T_s$ is the sampling time and $k$ an integer. Between samples the input is held constant. Chapter~\ref{ch:dynamic} returns to sampling in detail.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[sys, minimum width=34mm, minimum height=16mm] (p) at (0,0) {process};
+  \draw[sig] (-4.2,0) node[left,lbl,align=right]{manipulated\\input $u$} -- (p.west);
+  \draw[sig] (p.east) -- (2.8,0);
+  \node[sumnode] (n) at (3.4,0) {};
+  \draw[sig] (2.8,0) -- (n);
+  \draw[sig] (n) -- (5.4,0) node[right,lbl,align=left]{measured\\output $y$};
+  \draw[sig] (3.4,1.4) node[above,lbl]{noise} -- (n);
+  \draw[sig] (-0.9,2.0) -- (-0.9,0.8);
+  \node[lbl,align=right,anchor=south east] at (-0.7,2.0) {measured\\disturbance $d_m$};
+  \draw[sig] (0.9,2.0) -- (0.9,0.8);
+  \node[lbl,align=left,anchor=south west] at (0.7,2.0) {unmeasured\\disturbance $d$};
+  \node[note,text width=60mm] at (0,-1.6) {the controller sees $r$, $y$ and $d_m$, and sets $u$};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The signals of a control problem.]{The signals of a control problem. The controller adjusts the manipulated input; the output is measured with noise; disturbances act on the process, and some of them are measured.}
+\label{fig:intro-signals}
+\end{figure}
+
+\subsection*{Open loop, feedback and feedforward}
+How the controller uses these signals defines the basic control structures (\cref{fig:intro-loops}).
+
+An \emph{open-loop} controller (\cref{fig:intro-loops}a) computes the input from the reference alone. It would be enough if the process were perfectly known and undisturbed: the controller would compute the input that produces the desired output, which is the \emph{inverse} of the process. In practice the model is never exact and disturbances are never zero, so an open-loop controller drifts away from the set point without noticing.
+
+A \emph{feedback} controller (\cref{fig:intro-loops}b) measures the output and acts on the control error. Feedback corrects every deviation, whatever its cause, which is why it is the backbone of practical control. Its weakness is that it reacts only after the error has appeared, and that a too aggressive feedback makes the loop oscillate or even unstable.
+
+When a disturbance can be measured before it affects the output, a \emph{feedforward} path (\cref{fig:intro-loops}c) compensates it in advance: when the flow through the heated tank increases, the heating power is raised at once, before the outlet temperature drops. Feedforward needs a model of how the disturbance and the input affect the output. It is combined with feedback, which removes what the feedforward could not predict.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % (a) open loop
+  \node[lbl,anchor=west] at (-0.6,1.1) {(a) open loop};
+  \node[ctrl] (c1) at (2.0,0) {controller};
+  \node[sys] (p1) at (5.6,0) {process};
+  \draw[sig] (0,0) node[left,lbl]{$r$} -- (c1);
+  \draw[sig] (c1) -- node[above,lbl]{$u$} (p1);
+  \draw[sig] (p1) -- (8.6,0) node[right,lbl]{$y$};
+  \draw[sig] (5.6,1.2) node[above,lbl]{$d$} -- (p1);
+  % (b) feedback
+  \node[lbl,anchor=west] at (-0.6,-1.4) {(b) feedback};
+  \node[sumnode] (s2) at (0.6,-2.6) {};
+  \node[ctrl] (c2) at (2.6,-2.6) {controller};
+  \node[sys] (p2) at (5.6,-2.6) {process};
+  \draw[sig] (-0.4,-2.6) node[left,lbl]{$r$} -- (s2);
+  \draw[sig] (s2) -- node[above,lbl]{$e$} (c2);
+  \draw[sig] (c2) -- node[above,lbl]{$u$} (p2);
+  \draw[sig] (p2) -- (8.6,-2.6) node[right,lbl]{$y$};
+  \draw[sig] (5.6,-1.4) node[above,lbl]{$d$} -- (p2);
+  \draw[sig] (7.6,-2.6) -- (7.6,-3.7) -- (0.6,-3.7) -- (s2) node[pos=0.8,left,lbl]{$-$};
+  \fill (7.6,-2.6) circle (1.4pt);
+  % (c) feedback + feedforward
+  \node[lbl,anchor=west] at (-0.6,-4.6) {(c) feedback with disturbance feedforward};
+  \node[sumnode] (s3) at (0.6,-7.0) {};
+  \node[ctrl] (c3) at (2.5,-7.0) {feedback\\controller};
+  \node[sumnode] (s4) at (4.3,-7.0) {};
+  \node[sys] (p3) at (6.2,-7.0) {process};
+  \node[ctrl] (ff) at (4.3,-5.6) {feedforward};
+  \draw[sig] (-0.4,-7.0) node[left,lbl]{$r$} -- (s3);
+  \draw[sig] (s3) -- node[above,lbl]{$e$} (c3);
+  \draw[sig] (c3) -- (s4);
+  \draw[sig] (ff) -- (s4);
+  \draw[sig] (s4) -- node[above,lbl]{$u$} (p3);
+  \draw[sig] (p3) -- (8.6,-7.0) node[right,lbl]{$y$};
+  \draw[sig] (7.8,-7.0) -- (7.8,-8.1) -- (0.6,-8.1) -- (s3) node[pos=0.8,left,lbl]{$-$};
+  \fill (7.8,-7.0) circle (1.4pt);
+  \draw[sig] (6.2,-4.7) node[above,lbl]{$d_m$} -- (p3);
+  \draw[sig] (6.2,-5.0) -- (4.3,-5.0) -- (ff);
+  \fill (6.2,-5.0) circle (1.4pt);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The basic control loops.]{The basic control loops. (a) An open-loop controller computes $u$ from the reference only and must know the process exactly. (b) A feedback controller acts on the control error $e=r-y$ and corrects the effect of disturbances and model errors after they appear. (c) A measured disturbance $d_m$ is compensated by a feedforward term before it reaches the output; the feedback loop removes what is left.}
+\label{fig:intro-loops}
+\end{figure}
+
+\section{The PID controller}\label{sec:pid}
+The most widely used feedback controller combines three actions on the control error \cite{astrom:1995}. In continuous time,
+\begin{equation}
+u(t)=K_c\Bigl(e(t)+\frac{1}{T_i}\int_0^te(\tau)\,d\tau+T_d\frac{de(t)}{dt}\Bigr),\label{eq:pid}
+\end{equation}
+with the controller gain $K_c$, the integral time $T_i$ and the derivative time $T_d$. Each term has a clear meaning (\cref{fig:intro-pid}).
+\begin{itemize}
+\item The \textbf{proportional (P)} action moves the input in proportion to the present error. A larger gain gives a faster response, but a P controller alone leaves a steady-state error whenever the process needs a nonzero input to stay at the set point: the input is proportional to the error, so some error must remain to keep the input up.
+\item The \textbf{integral (I)} action accumulates the past error. As long as any error remains, the integral keeps changing the input, so in steady state the error is zero. A PI controller is the workhorse of process control. Too much integral action (a small $T_i$) makes the loop oscillate.
+\item The \textbf{derivative (D)} action reacts to the rate of change of the error, a crude prediction of its future: if the error is decreasing fast, the controller backs off before the output overshoots. A PD controller is faster and better damped than a P controller, but the derivative amplifies measurement noise and is therefore always filtered in practice.
+\end{itemize}
+In a computer the controller is implemented in discrete time. The \emph{velocity} (incremental) form computes the change of the input at every sample,
+\begin{equation}
+\Delta u(k)=u(k)-u(k-1)=K_c\Bigl(\Delta e(k)+\frac{T_s}{T_i}e(k)+\frac{T_d}{T_s}\bigl(\Delta e(k)-\Delta e(k-1)\bigr)\Bigr),\label{eq:pid-velocity}
+\end{equation}
+where $\Delta e(k)=e(k)-e(k-1)$ is the change of the error, and adds it to the previous input. Without the derivative term, $\Delta u(k)$ depends only on the error $e(k)$ and its change $\Delta e(k)$; these two signals will reappear as the inputs of a fuzzy controller in Section~\ref{sec:two-roles}.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[sumnode] (s) at (0,0) {};
+  \node[ctrl, minimum width=22mm] (P) at (3.0,1.2) {$K_c\,e$};
+  \node[ctrl, minimum width=22mm] (I) at (3.0,0) {$\frac{K_c}{T_i}\int e\,dt$};
+  \node[ctrl, minimum width=22mm] (D) at (3.0,-1.2) {$K_cT_d\,\frac{de}{dt}$};
+  \node[sumnode] (s2) at (5.4,0) {};
+  \node[sys] (p) at (7.6,0) {process};
+  \draw[sig] (-1.2,0) node[left,lbl]{$r$} -- (s);
+  \draw[sig] (s) -- node[above,lbl]{$e$} (1.2,0) -- (I);
+  \draw[sig] (1.2,0) -- (1.2,1.2) -- (P);
+  \draw[sig] (1.2,0) -- (1.2,-1.2) -- (D);
+  \fill (1.2,0) circle (1.4pt);
+  \draw[sig] (P) -- (5.4,1.2) -- (s2);
+  \draw[sig] (I) -- (s2);
+  \draw[sig] (D) -- (5.4,-1.2) -- (s2);
+  \draw[sig] (s2) -- node[above,lbl]{$u$} (p);
+  \draw[sig] (p) -- (10.2,0) node[right,lbl]{$y$};
+  \draw[sig] (9.6,0) -- (9.6,-2.2) -- (0,-2.2) -- (s) node[pos=0.85,left,lbl]{$-$};
+  \fill (9.6,0) circle (1.4pt);
+  \node[lbl,fcverm] at (3.0,2.1) {present};
+  \node[lbl,fcverm,anchor=west] at (4.3,0.35) {past};
+  \node[lbl,fcverm,anchor=west] at (4.3,-0.85) {future (trend)};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The PID controller in a feedback loop.]{The PID controller in a feedback loop. The proportional action responds to the present error, the integral action to its past, the derivative action to its trend.}
+\label{fig:intro-pid}
+\end{figure}
+
+\paragraph{What the PID controller knows about the process.} A PID controller contains no explicit model, but its three parameters encode one: tuning rules such as those of Ziegler and Nichols or the modern rules based on a first-order-plus-dead-time model \cite{astrom:1995} compute $K_c$, $T_i$ and $T_d$ from the gain, the time constant and the dead time of the process. The controller is therefore tuned for one operating point. If the process changes its gain and its speed when the operating point changes, the same controller becomes sluggish in one region and oscillating in another. This is the starting point for model-based control.
+
+\section{Why control needs models}\label{sec:why-models}
+Many processes are \emph{nonlinear}: how strongly and how fast the output responds to the input depends on where the process operates. A neutralization reactor is extremely sensitive to the flow of the base near pH~7 and almost insensitive at pH~3 or pH~11; a tank drains faster when it is full; the heated tank of \cref{ex:heated-tank} responds more slowly at low flow. The \emph{steady-state characteristic}, the output reached after the transients have died out as a function of a constant input, is then curved, and its slope, the \emph{gain}, changes along the curve (\cref{fig:intro-nonlinear}).
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
@@ -14,7 +166,6 @@ The difficulty of process control is that this knowledge is rarely constant. A n
   \draw[->,thick,fcgray] (0,0) -- (8.2,0) node[below left,lbl] {input $u_s$ (e.g.\ base flow)};
   \draw[->,thick,fcgray] (0,0) -- (0,5.2) node[above right,lbl] {output $y_s$ (e.g.\ pH)};
   \draw[very thick,fcink,domain=0.2:7.8,samples=120,smooth] plot (\x,{2.6+2.2*tanh(1.3*(\x-4))});
-  % operating points and local lines
   \foreach \u/\c in {1.3/fcblue,4.0/fcverm,6.6/fcgreen}{
     \pgfmathsetmacro{\yy}{2.6+2.2*tanh(1.3*(\u-4))}
     \pgfmathsetmacro{\g}{2.2*1.3*(1-tanh(1.3*(\u-4))^2)}
@@ -27,113 +178,215 @@ The difficulty of process control is that this knowledge is rarely constant. A n
   \node[note,anchor=west] at (0.2,4.8) {one curve, three local behaviors};
 \end{tikzpicture}
 \end{adjustbox}
-\caption[A nonlinear steady-state characteristic and its local linear models.]{A nonlinear steady-state characteristic and its local linear models. Around each operating point the process behaves like a linear system, but the slope (the gain) changes by an order of magnitude between the points. A single linear model, and a controller designed from it, cannot be right everywhere.}
+\caption[A nonlinear steady-state characteristic and its local linear models.]{A nonlinear steady-state characteristic and its local linear models. Around each operating point the process behaves like a linear system, but the slope (the gain) changes by an order of magnitude between the points. A single linear model, and a PID controller tuned from it, cannot be right everywhere.}
 \label{fig:intro-nonlinear}
 \end{figure}
 
-There are two classical answers. One is to keep a simple controller and adjust its parameters with the operating point (gain scheduling). The other is to give the controller a nonlinear model of the process and let it compute its moves from the model at every sample. Both answers need a description of how the local behavior of the process changes over its operating range, and this is exactly what a fuzzy model provides: a set of simple local models, each valid in a region of the operating range, and a smooth rule for blending them.
+There are two classical answers. The first keeps a simple controller and adjusts its parameters with the operating point (\emph{gain scheduling}): a PID controller is tuned at several operating points and its parameters are interpolated in between. The second gives the controller a nonlinear model of the process and lets it compute its moves from the model at every sample (\emph{model-based control}). Both answers need a description of how the local behavior of the process changes over its operating range. Before we see how a fuzzy model provides such a description, we look at the kinds of models available.
 
-\section{Signals and control loops}\label{sec:loops}
-We use the standard signals of control engineering throughout the book (\cref{fig:intro-loops}). The \emph{process} (plant) has a manipulated input $u$, which the controller moves (a valve position, a heating power, a flow), a controlled output $y$, which is measured (a temperature, a level, a concentration), and disturbances $d$, which act on the process without being manipulated (feed composition, ambient temperature). The \emph{reference} (set point) $r$ is the desired value of the output, and the \emph{control error} is $e=r-y$. All signals are sampled with sampling time $T_s$; $u(k)$ is the value at time $kT_s$.
+\section{Three kinds of process models}\label{sec:model-kinds}
+A \emph{model} of a process is a mathematical description that predicts the outputs from the inputs. Models differ in where their structure and their parameters come from, and three families cover the methods used for control (\cref{fig:intro-modelkinds}).
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[node distance=9mm and 11mm]
-  % (a) open loop
-  \node[lbl,anchor=west] (la) at (-0.3,1.15) {(a) open loop};
-  \node[ctrl] (c1) at (2.0,0) {controller};
-  \node[sys, right=of c1] (p1) {process};
-  \draw[sig] (0,0) node[left,lbl]{$r$} -- (c1);
-  \draw[sig] (c1) -- node[above,lbl]{$u$} (p1);
-  \draw[sig] (p1) -- ++(1.4,0) node[right,lbl]{$y$};
-  \draw[sig] ($(p1.north)+(0,0.7)$) node[above,lbl]{$d$} -- (p1);
-  % (b) feedback
-  \node[lbl,anchor=west] at (-0.3,-1.25) {(b) feedback};
-  \node[sumnode] (s2) at (0.9,-2.4) {};
-  \node[ctrl, right=8mm of s2] (c2) {controller};
-  \node[sys, right=of c2] (p2) {process};
-  \draw[sig] (-0.2,-2.4) node[left,lbl]{$r$} -- (s2);
-  \draw[sig] (s2) -- node[above,lbl]{$e$} (c2);
-  \draw[sig] (c2) -- node[above,lbl]{$u$} (p2);
-  \draw[sig] (p2) -- ++(1.4,0) coordinate (o2) node[right,lbl]{$y$};
-  \draw[sig] ($(p2.east)+(0.7,0)$) -- ++(0,-1.1) -| (s2) node[pos=0.95,left,lbl]{$-$};
-  \draw[sig] ($(p2.north)+(0,0.7)$) node[above,lbl]{$d$} -- (p2);
-  % (c) feedforward + feedback
-  \node[lbl,anchor=west] at (-0.3,-4.35) {(c) feedback with disturbance feedforward};
-  \node[sumnode] (s3) at (0.9,-6.4) {};
-  \node[ctrl, right=8mm of s3] (c3) {feedback\\controller};
-  \node[sumnode, right=7mm of c3] (s3b) {};
-  \node[sys, right=7mm of s3b] (p3) {process};
-  \node[ctrl, above=7mm of s3b] (ff) {feedforward};
-  \draw[sig] (-0.2,-6.4) node[left,lbl]{$r$} -- (s3);
-  \draw[sig] (s3) -- node[above,lbl]{$e$} (c3);
-  \draw[sig] (c3) -- (s3b);
-  \draw[sig] (ff) -- (s3b);
-  \draw[sig] (s3b) -- node[above,lbl]{$u$} (p3);
-  \draw[sig] (p3) -- ++(1.4,0) node[right,lbl]{$y$};
-  \draw[sig] ($(p3.east)+(0.7,0)$) -- ++(0,-1.1) -| (s3) node[pos=0.95,left,lbl]{$-$};
-  \draw[sig] ($(p3.north)+(0,1.6)$) coordinate (dd) node[above,lbl]{$d$} -- (p3);
-  \draw[sig] (dd) ++(0,-0.25) -| (ff.north);
-  \fill (dd) ++(0,-0.25) circle (1.4pt);
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\small}]
+  % (a) first principles
+  \node[lbl,anchor=west] at (-0.5,1.3) {(a) first-principles (white-box) model};
+  \node[data, text width=30mm] (k1) at (1.4,0) {physical laws\\mass, energy balances,\\kinetics, equilibria};
+  \node[block, text width=30mm] (m1) at (7.0,0) {differential equations\\$\dot x=f(x,u,\theta)$\\$y=h(x)$};
+  \node[result, text width=22mm] (o1) at (11.6,0) {prediction $\hat y$};
+  \node[data, text width=30mm] (p1) at (7.0,-2.0) {few parameters $\theta$\\(handbooks, lab tests)};
+  \draw[arrow] (k1) -- node[above,lbl]{structure} (m1);
+  \draw[arrow] (m1) -- (o1);
+  \draw[arrow] (p1) -- (m1);
+  % (b) data-driven
+  \node[lbl,anchor=west] at (-0.5,-3.4) {(b) data-driven (black-box) model};
+  \node[data, text width=30mm] (k2) at (1.4,-4.8) {measured data\\$u(k)$, $y(k)$};
+  \node[block, text width=30mm] (m2) at (7.0,-4.8) {generic flexible function\\$\hat y=g(\bphi,\btheta)$\\(e.g.\ neural network)};
+  \node[result, text width=22mm] (o2) at (11.6,-4.8) {prediction $\hat y$};
+  \node[block, text width=30mm] (p2) at (7.0,-6.9) {many parameters $\btheta$\\fitted to the data};
+  \draw[arrow] (k2) -- node[above,lbl]{fit} (m2);
+  \draw[arrow] (m2) -- (o2);
+  \draw[arrow] (p2) -- (m2);
+  % (c) fuzzy
+  \node[lbl,anchor=west] at (-0.5,-8.3) {(c) fuzzy (grey-box) model};
+  \node[data, text width=30mm] (k3) at (1.4,-9.3) {expert knowledge:\\operating regions,\\qualitative rules};
+  \node[data, text width=30mm] (d3) at (1.4,-11.2) {measured data and\\physical constraints};
+  \node[fz, text width=30mm, minimum height=30mm] (m3) at (7.0,-10.25) {rules\\if \emph{region} then\\\emph{local model},\\blended smoothly};
+  \node[result, text width=22mm] (o3) at (11.6,-10.25) {prediction $\hat y$\\+ readable rules};
+  \draw[arrow] (k3) -- node[above,lbl]{structure} (k3 -| m3.west);
+  \draw[arrow] (d3) -- node[above,lbl]{parameters} (d3 -| m3.west);
+  \draw[arrow] (m3) -- (o3);
 \end{tikzpicture}
 \end{adjustbox}
-\caption[The basic control loops.]{The basic control loops. (a) An open-loop controller computes $u$ from the reference only and must know the process exactly. (b) A feedback controller acts on the control error $e=r-y$ and corrects the effect of disturbances and model errors after they appear. (c) A measured disturbance can be compensated by a feedforward term before it reaches the output; the feedback loop removes what is left.}
-\label{fig:intro-loops}
+\caption[First-principles, data-driven and fuzzy models.]{Three kinds of process models. (a) A first-principles model takes its structure from physical laws and has few parameters. (b) A data-driven model is a flexible generic function fitted to data. (c) A fuzzy model takes its structure, the operating regions and the form of the local models, from knowledge and its parameters from data and constraints; its rules can be read.}
+\label{fig:intro-modelkinds}
 \end{figure}
 
-An open-loop controller (\cref{fig:intro-loops}a) would be enough if the process were perfectly known and undisturbed: it would compute the input that produces the desired output, which is the \emph{inverse} of the process. In practice the model is never exact and disturbances are never zero, so the output is measured and fed back (\cref{fig:intro-loops}b). Feedback corrects every error, but only after it has appeared in the output. When a disturbance can be measured before it affects the output, a feedforward path (\cref{fig:intro-loops}c) compensates it in advance; this again requires a model, the effect of the disturbance on the output.
+\paragraph{First-principles models.} Balance equations of mass, energy and momentum, reaction kinetics and thermodynamic equilibria describe how the process works. The resulting differential equations have a physical meaning, extrapolate well and have few parameters. Their parameters, however (heat-transfer coefficients, rate constants), are uncertain, and a complete first-principles model of an industrial process is expensive to build and to maintain. For the heated tank of \cref{ex:heated-tank} the energy balance gives
+\begin{equation}
+V\rho c_p\frac{dT}{dt}=F\rho c_p\bigl(T_{\text{in}}-T\bigr)+Q-UA\bigl(T-T_{\text{amb}}\bigr),
+\end{equation}
+a model whose structure is certain but whose heat-loss coefficient $UA$ must be estimated.
 
-\section{Two roles of a fuzzy system in a control loop}\label{sec:two-roles}
-A fuzzy system is a static map from some inputs to an output, defined by if--then rules (Chapter~\ref{ch:fuzzy}). It can enter the control loop in two very different roles (\cref{fig:intro-roles}).
+\paragraph{Data-driven models.} When the physics is unknown or too complex, a generic flexible function (a polynomial, a neural network, a kernel model) is fitted to recorded inputs and outputs. Data are cheap and specific to the plant at hand, and nothing needs to be understood in advance. The price is that the model is only as good as the data: it covers only the operating conditions that occurred, it may behave arbitrarily outside them, and its parameters have no meaning an engineer could check.
+
+\paragraph{Fuzzy models.} A fuzzy model divides the operating range into overlapping regions, describes the process in each region by a simple local model, and blends the local models smoothly. In words, its rules read like ``\emph{if} the flow is low \emph{then} the temperature responds slowly with a large gain''. The \emph{structure}, which variables define the regions and what form the local models have, can come from process knowledge; the \emph{parameters} of the local models can be estimated from data under constraints that express physical knowledge. A fuzzy model therefore sits between the two other families: it is a \emph{grey-box} model (\cref{fig:intro-boxes}).
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[node distance=8mm and 10mm]
-  % (a) fuzzy controller
-  \node[lbl,anchor=west] at (-0.4,1.3) {(a) the fuzzy system \emph{is} the controller};
-  \node[sumnode] (s) at (0.6,0) {};
-  \node[dly, right=9mm of s] (d1) {$\frac{1-q^{-1}}{T_s}$};
-  \node[fz, right=10mm of d1, minimum height=14mm] (fc) {fuzzy\\rule base};
-  \node[dly, right=9mm of fc] (int) {$\frac{1}{1-q^{-1}}$};
-  \node[sys, right=9mm of int] (p) {process};
-  \draw[sig] (-0.5,0) node[left,lbl]{$r$} -- (s);
-  \draw[sig] (s) -- node[above,lbl]{$e$} ++(0.65,0) coordinate (b1) -- (d1);
-  \draw[sig] (b1) |- ($(fc.west)+(0,0.35)$);
-  \draw[sig] (d1.east) -- node[above,lbl]{$\Delta e$} ($(fc.west)+(0,-0.0)$);
-  \draw[sig] (fc) -- node[above,lbl]{$\Delta u$} (int);
-  \draw[sig] (int) -- node[above,lbl]{$u$} (p);
-  \draw[sig] (p) -- ++(1.2,0) node[right,lbl]{$y$};
-  \draw[sig] ($(p.east)+(0.6,0)$) -- ++(0,-1.15) -| (s) node[pos=0.95,left,lbl]{$-$};
-  \node[note,below=11mm of fc] {rules: ``if $e$ is positive and $\Delta e$ is zero then increase $u$''};
-  % (b) fuzzy model
-  \node[lbl,anchor=west] at (-0.4,-2.85) {(b) the fuzzy system is a \emph{model} of the process};
-  \node[sys] (p2) at (6.2,-4.1) {process};
-  \node[fz, minimum width=30mm] (fm) at (6.2,-6.3) {fuzzy model};
-  \node[dly] (du) at (1.4,-5.2) {$q^{-1}$};
-  \node[dly] (dy) at (11.0,-5.2) {$q^{-1}$};
-  \draw[sig] (0.2,-4.1) node[left,lbl]{$u(k)$} -- (p2);
-  \draw[sig] (p2) -- (12.4,-4.1) node[right,lbl]{$y(k)$};
-  \draw[sig] (1.4,-4.1) -- (du);
-  \draw[sig] (du) |- node[pos=0.75,above,lbl]{$u(k-1),u(k-2),\dots$} (fm.west);
-  \draw[sig] (11.0,-4.1) -- (dy);
-  \draw[sig] (dy) |- node[pos=0.75,above,lbl]{$y(k-1),y(k-2),\dots$} (fm.east);
-  \draw[sig] (fm.south) -- ++(0,-0.6) node[below,lbl]{prediction $\hat y(k)$};
-  \fill (1.4,-4.1) circle (1.4pt);
-  \fill (11.0,-4.1) circle (1.4pt);
-  \node[note,anchor=west] at (-0.4,-8.0) {rules: ``if $y(k-1)$ is high and $u(k-1)$ is medium then $\hat y(k)=a_1y(k-1)+b_1u(k-1)+c$''};
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \shade[left color=white, right color=fcink!80, draw=fcgray] (0,0) rectangle (12,0.55);
+  \node[lbl] at (0.9,0.95) {white box};
+  \node[lbl] at (6,0.95) {grey box};
+  \node[lbl] at (11.1,0.95) {black box};
+  \node[block, text width=34mm, anchor=north] at (1.9,-0.4) {\textbf{first principles}\\balances, kinetics,\\equilibria; few\\parameters from data};
+  \node[mdl, text width=36mm, anchor=north] at (6,-0.4) {\textbf{fuzzy models}\\local models + rules;\\structure and constraints\\from knowledge,\\parameters from data};
+  \node[result, text width=34mm, anchor=north] at (10.1,-0.4) {\textbf{data driven}\\neural networks,\\polynomials, kernels;\\everything from data};
+  \draw[arrow] (4.0,-3.7) -- node[below,lbl] {more knowledge, better extrapolation} (0.2,-3.7);
+  \draw[arrow] (8.0,-3.7) -- node[below,lbl] {more data, less insight} (11.8,-3.7);
 \end{tikzpicture}
 \end{adjustbox}
-\caption[The two roles of a fuzzy system in control.]{The two roles of a fuzzy system in control. (a) A fuzzy controller: the inputs of the rule base are the control error and its change, the output is the change of the manipulated input; the rules encode the operator's control strategy. (b) A fuzzy model: the inputs are past values of the process input and output, the output is the prediction of the next output; the rules encode how the process behaves. The model is then used to design or to compute the controller.}
+\caption[White-box, grey-box and black-box models.]{White-box, grey-box and black-box models. Fuzzy models occupy the middle of the scale: their rules can be written or checked by an expert and constrained with physical knowledge, while their parameters are estimated from data.}
+\label{fig:intro-boxes}
+\end{figure}
+
+\subsection*{What information is available}
+A model for control is rarely built from one source alone. Three kinds of information are typically at hand, and the art of modeling is to combine them.
+\begin{itemize}
+\item \textbf{Measured data}: the recorded inputs, outputs and disturbances, from normal operation or from dedicated experiments. Data from normal operation are plentiful but poor in information, because the controller keeps the process near a few set points; dedicated experiments with well-designed input signals are more informative but cost production time.
+\item \textbf{Physical knowledge}: balance equations, the steady-state characteristic measured or computed for a range of inputs, the sign of a gain, a known dead time, the fact that the process is stable. Such knowledge is often partial: the structure is known but not all parameters, or the steady state is known but not the dynamics.
+\item \textbf{Expert and qualitative knowledge}: what operators and engineers know without equations. ``The temperature rises with the heating power'', ``the response is slower at low flow'', ``above 80\,\% valve opening nothing changes any more''. Such statements are imprecise but reliable, and they constrain a model exactly where data are missing.
+\end{itemize}
+Fuzzy models are well suited to combining these sources, because each source has a natural place in them: qualitative knowledge in the rules, physical knowledge in the structure and as constraints on the parameters, data in the estimation of the parameters. Chapter~\ref{ch:prior} shows how.
+
+\section{Fuzzy logic in a nutshell}\label{sec:fuzzy-nutshell}
+\paragraph{Why fuzzy sets were invented.} Human knowledge is expressed in words whose meaning has no sharp boundary. ``The water is hot'', ``the flow is low'', ``the level rises fast'': nobody can say at which temperature water starts to be hot, yet everybody uses the word correctly and acts on it. Classical set theory cannot represent such concepts: an element either belongs to a set or it does not, so ``hot'' would have to start at a sharp threshold, and 49.9~$^\circ$C would be ``not hot'' while 50.0~$^\circ$C is ``hot''. In 1965 Lotfi Zadeh proposed \emph{fuzzy sets} \cite{zadeh:1965}: sets to which an element can belong to a degree between zero and one. The temperature 45~$^\circ$C may belong to ``hot'' to degree 0.5, 55~$^\circ$C to degree 1, 30~$^\circ$C to degree 0. A fuzzy set thus describes the meaning of a word: it is a \emph{linguistic} concept made precise enough to compute with, without pretending to a sharpness it does not have (\cref{fig:intro-fuzzyset}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=0.11cm,y=2.2cm]
+  \begin{scope}
+    \draw[->,thick,fcgray] (10,0) -- (75,0) node[below left,lbl]{$T$ [$^\circ$C]};
+    \draw[->,thick,fcgray] (10,0) -- (10,1.3) node[left,lbl]{degree};
+    \draw[very thick,fcblue] (10,0) -- (50,0) -- (50,1) -- (75,1);
+    \foreach \x in {20,40,60} \draw (\x,0) -- (\x,-0.05) node[below,lbl]{\x};
+    \node[lbl] at (10,1) [left] {1};
+    \node[lbl,fcblue] at (62,1.12) {``hot'', classical set};
+    \node[lbl,anchor=north] at (42,-0.3) {(a) sharp boundary at 50~$^\circ$C};
+  \end{scope}
+  \begin{scope}[xshift=8.4cm]
+    \draw[->,thick,fcgray] (10,0) -- (75,0) node[below left,lbl]{$T$ [$^\circ$C]};
+    \draw[->,thick,fcgray] (10,0) -- (10,1.3) node[left,lbl]{degree};
+    \fill[fcverm!12] (35,0) -- (55,1) -- (75,1) -- (75,0) -- cycle;
+    \draw[very thick,fcverm] (10,0) -- (35,0) -- (55,1) -- (75,1);
+    \foreach \x in {20,40,60} \draw (\x,0) -- (\x,-0.05) node[below,lbl]{\x};
+    \node[lbl] at (10,1) [left] {1};
+    \draw[dashed,fcgray] (45,0) -- (45,0.5) -- (10,0.5) node[left,lbl]{0.5};
+    \fill (45,0.5) circle (1.4pt);
+    \node[lbl,fcverm] at (62,1.12) {``hot'', fuzzy set};
+    \node[lbl,anchor=north] at (42,-0.3) {(b) gradual transition: 45~$^\circ$C is hot to degree 0.5};
+  \end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[A classical and a fuzzy set.]{The concept ``hot water'' as a classical set (a) and as a fuzzy set (b). The fuzzy set expresses that the word has a gradual boundary; its membership function gives the degree to which each temperature is hot.}
+\label{fig:intro-fuzzyset}
+\end{figure}
+
+\paragraph{Rules and fuzzy logic.} Knowledge about how to act is expressed in if--then rules whose conditions and conclusions are such words: ``\emph{if} the water is cold \emph{then} open the hot tap much''. \emph{Fuzzy logic} gives these rules a computational meaning. A measured value satisfies the condition of each rule to some degree, several rules fire at the same time with different strengths, and their conclusions are combined in proportion to these strengths. The output therefore changes smoothly with the input, instead of jumping when one rule takes over from another. Fuzzy logic is not a vague logic: it is a precise calculus for imprecise concepts.
+
+\paragraph{From expert controllers to fuzzy models.} The first applications of fuzzy logic were controllers. In 1975 Mamdani and Assilian controlled a laboratory steam engine with a set of linguistic rules obtained from an operator \cite{mamdani:1975}; in the 1980s fuzzy controllers ran cement kilns, trains and consumer products. These controllers encode \emph{what an operator does}. In 1985 Takagi and Sugeno proposed a different kind of rule whose conclusion is not a word but a formula, a local model \cite{takagi:1985}: ``\emph{if} the flow is low \emph{then} $T(k+1)=0.95\,T(k)+0.8\,Q(k)$''. A set of such rules describes \emph{how the process behaves}: it is a model. The conditions say where each local model is valid, the conclusions what the process does there, and fuzzy logic blends the local models into one smooth nonlinear model (\cref{fig:intro-tsidea}). This is the kind of fuzzy model used throughout this book.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[->,thick,fcgray] (0,0) -- (9.4,0) node[below left,lbl]{input $x$ (e.g.\ flow)};
+  \draw[->,thick,fcgray] (0,0) -- (0,4.4) node[above right,lbl]{output};
+  \fill[fcblue!12] (0,0.0) -- (1.6,0) -- (4.6,0) -- (1.6,0.9) -- (0,0.9) -- cycle;
+  \draw[thick,fcblue] (0,0.9) -- (1.6,0.9) -- (4.6,0);
+  \draw[thick,fcverm] (1.6,0) -- (4.6,0.9) -- (7.6,0);
+  \draw[thick,fcgreen!70!black] (4.6,0) -- (7.6,0.9) -- (9.2,0.9);
+  \node[lbl,fcblue] at (0.8,1.15) {low};
+  \node[lbl,fcverm] at (4.6,1.15) {medium};
+  \node[lbl,fcgreen!70!black] at (8.4,1.15) {high};
+  \draw[very thick,fcink,domain=0.2:9.0,samples=60,smooth] plot (\x,{1.6+0.55*\x-0.045*\x*\x});
+  \draw[fcblue,thick,dashed] (0.1,{1.6+0.55*0.8-0.045*0.64-0.478*0.7}) -- (2.4,{1.6+0.55*0.8-0.045*0.64+0.478*1.6});
+  \draw[fcverm,thick,dashed] (2.6,{3.18-0.136*2.0}) -- (6.6,{3.18+0.136*2.0});
+  \draw[fcgreen!70!black,thick,dashed] (6.8,{3.045+0.206*1.6}) -- (9.2,{3.045-0.206*0.8});
+  \foreach \xx/\cc in {0.8/fcblue,4.6/fcverm,8.4/fcgreen!70!black} \fill[\cc] (\xx,{1.6+0.55*\xx-0.045*\xx*\xx}) circle (2pt);
+  \node[lbl,fcblue,anchor=west] at (0.15,3.0) {local model 1};
+  \node[lbl,fcverm] at (4.6,3.75) {local model 2};
+  \node[lbl,fcgreen!70!black,anchor=west] at (7.4,3.75) {local model 3};
+  \node[lbl,fcink,anchor=north] at (6.2,2.9) {blended model};
+  \node[note,anchor=west,text width=62mm] at (0.2,-0.8) {fuzzy sets say \emph{where} each local model is valid; their overlap blends the local models into one smooth curve};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The idea of a Takagi--Sugeno fuzzy model.]{The idea of a Takagi--Sugeno fuzzy model. Three rules ``if $x$ is low/medium/high then use local model 1/2/3'' cover the input range; where the fuzzy sets overlap, the local models are blended, and the result is one smooth nonlinear model.}
+\label{fig:intro-tsidea}
+\end{figure}
+
+\begin{examplebox}[label=ex:heated-tank-rules]{A fuzzy model of the heated tank in words}
+An engineer who knows the heated tank of \cref{ex:heated-tank} can describe its steady state with three rules on the flow rate:
+\begin{itemize}
+\item if the flow is \emph{low}, then the temperature rise is large: about 2.4~$^\circ$C per 100~W of heating;
+\item if the flow is \emph{medium}, then the temperature rise is about 1.2~$^\circ$C per 100~W;
+\item if the flow is \emph{high}, then the temperature rise is small: about 0.8~$^\circ$C per 100~W.
+\end{itemize}
+The words low, medium and high are fuzzy sets on the flow axis, like those of \cref{fig:intro-tsidea}. At a flow that is ``between low and medium'' both of the first two rules apply, and the model blends their gains, for example to 1.8~$^\circ$C per 100~W. Three readable statements thus define a nonlinear model of the gain over the whole flow range. Chapter~\ref{ch:fuzzy} turns such statements into formulas and into Python code, and Chapter~\ref{ch:prior} shows how the numbers in the rules can be estimated from measured data while the rules keep their meaning.
+\end{examplebox}
+
+\section{Two roles of a fuzzy system in a control loop}\label{sec:two-roles}
+A fuzzy system is a map from some inputs to an output defined by if--then rules. It can enter a control loop in two very different roles (\cref{fig:intro-roles}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % (a) fuzzy controller
+  \node[lbl,anchor=west] at (-1.0,1.7) {(a) the fuzzy system \emph{is} the controller};
+  \node[sumnode] (s) at (0,0) {};
+  \node[fz, minimum height=18mm, minimum width=24mm] (fc) at (4.4,0) {fuzzy\\rule base};
+  \node[dly] (d1) at (2.0,-1.2) {$1-q^{-1}$};
+  \node[dly] (int) at (7.4,0) {$\frac{1}{1-q^{-1}}$};
+  \node[sys] (p) at (9.9,0) {process};
+  \draw[sig] (-1.0,0) node[left,lbl]{$r$} -- (s);
+  \draw[sig] (s) -- (1.0,0) -- (1.0,0.4) -- node[above,lbl,pos=0.6]{$e$} (3.2,0.4);
+  \draw[sig] (1.0,0) -- (1.0,-1.2) -- (d1);
+  \draw[sig] (d1) -- (2.8,-1.2) -- (2.8,-0.4) -- node[below,lbl,pos=0.5]{$\Delta e$} (3.2,-0.4);
+  \fill (1.0,0) circle (1.4pt);
+  \draw[sig] (fc) -- node[above,lbl]{$\Delta u$} (int);
+  \draw[sig] (int) -- node[above,lbl]{$u$} (p);
+  \draw[sig] (p) -- (12.2,0) node[right,lbl]{$y$};
+  \draw[sig] (11.6,0) -- (11.6,-2.2) -- (0,-2.2) -- (s) node[pos=0.85,left,lbl]{$-$};
+  \fill (11.6,0) circle (1.4pt);
+  \node[note,anchor=west] at (3.5,-1.55) {rules: ``if $e$ is positive and $\Delta e$ is zero then increase $u$''};
+  % (b) fuzzy model
+  \node[lbl,anchor=west] at (-1.0,-3.4) {(b) the fuzzy system is a \emph{model} of the process};
+  \node[sys] (p2) at (5.6,-4.4) {process};
+  \node[fz, minimum width=34mm] (fm) at (5.6,-6.6) {fuzzy model};
+  \node[dly] (du) at (1.2,-5.5) {$q^{-1}$};
+  \node[dly] (dy) at (10.0,-5.5) {$q^{-1}$};
+  \draw[sig] (-0.4,-4.4) node[left,lbl]{$u(k)$} -- (p2);
+  \draw[sig] (p2) -- (12.2,-4.4) node[right,lbl]{$y(k)$};
+  \draw[sig] (1.2,-4.4) -- (du);
+  \draw[sig] (du) -- (1.2,-6.6) -- node[above,lbl,pos=0.45]{$u(k-1),u(k-2),\dots$} (fm.west);
+  \draw[sig] (10.0,-4.4) -- (dy);
+  \draw[sig] (dy) -- (10.0,-6.6) -- node[above,lbl,pos=0.45]{$y(k-1),y(k-2),\dots$} (fm.east);
+  \draw[sig] (fm.south) -- ++(0,-0.7) node[below,lbl]{prediction $\hat y(k)$};
+  \fill (1.2,-4.4) circle (1.4pt);
+  \fill (10.0,-4.4) circle (1.4pt);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The two roles of a fuzzy system in control.]{The two roles of a fuzzy system in control. (a) A fuzzy controller: the inputs of the rule base are the control error and its change, the output is the change of the manipulated input, which is summed up ($1/(1-q^{-1})$) into the input; the rules encode the operator's strategy. (b) A fuzzy model: the inputs are past values of the process input and output ($q^{-1}$ is a delay of one sample), the output is the prediction of the current output; the rules encode how the process behaves. The model is then used to design or to compute the controller.}
 \label{fig:intro-roles}
 \end{figure}
 
-\paragraph{The fuzzy system as the controller.} In the first applications of fuzzy logic, the rule base was the controller. Its inputs are the control error $e(k)$ and its change $\Delta e(k)=e(k)-e(k-1)$, its output the change of the input $\Delta u(k)$, which is accumulated into $u(k)$ (\cref{fig:intro-roles}a). The rules translate the strategy of a skilled operator: ``if the error is large and positive and it does not decrease, increase the input strongly''. Such a controller is a nonlinear PI-type controller (PD-type, when $u$ instead of $\Delta u$ is computed). It needs no model, but it also cannot be designed systematically: its rules and membership functions are tuned on the plant, and nothing guarantees how it will behave at operating points or under disturbances that were not tried. The Mamdani example of Section~\ref{sec:mamdani} is a controller of this kind.
+\paragraph{The fuzzy system as the controller.} In the first applications of fuzzy logic the rule base was the controller. Its inputs are the control error $e(k)$ and its change $\Delta e(k)$, its output the change of the input $\Delta u(k)$, which is accumulated into $u(k)$ (\cref{fig:intro-roles}a). These are exactly the signals of the velocity form of the PI controller \eqref{eq:pid-velocity}, and a fuzzy controller of this kind is indeed a nonlinear PI controller whose ``gains'' change with the size of the error. The rules translate the strategy of a skilled operator: ``if the error is large and positive and it does not decrease, increase the input strongly''. Such a controller needs no model, but it cannot be designed systematically either: its rules and membership functions are tuned on the plant, and nothing guarantees how it will behave at operating points or under disturbances that were not tried.
 
-\paragraph{The fuzzy system as a model.} In this book the fuzzy system mostly plays the second role (\cref{fig:intro-roles}b): it describes the process. Its inputs are past values of the process input and output, $u(k-1),u(k-2),\dots$ and $y(k-1),y(k-2),\dots$, and its output is the prediction of the current output $\hat y(k)$. Its rules state how the process behaves in different regions of its operating range: ``if the level is high, the tank behaves like a first-order system with gain 18 and time constant 180~s''. Such a model can be identified from measured data and checked against what is known about the process, and a controller is then \emph{derived} from it with the methods of control theory.
+\paragraph{The fuzzy system as a model.} In this book the fuzzy system mostly plays the second role (\cref{fig:intro-roles}b): it describes the process. Its inputs are past values of the process input and output, and its output is the prediction of the current output. Its rules state how the process behaves in different regions of its operating range. Such a model can be identified from measured data, checked against what is known about the process, and validated before the loop is closed; a controller is then \emph{derived} from it with the methods of control theory. \Cref{tab:intro-roles} contrasts the two roles.
 
 \begin{table}[htbp]\centering\small
 \caption{Inputs and outputs of a fuzzy system in its two roles.}\label{tab:intro-roles}
-\begin{tabular}{p{0.22\textwidth}p{0.33\textwidth}p{0.33\textwidth}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
  & fuzzy controller & fuzzy model \\
 \midrule
@@ -143,61 +396,65 @@ rules describe & what the operator does & how the process behaves \\
 built from & operator experience, tuning on the plant & data, first principles, process knowledge \\
 validated by & closed-loop trials & comparison with process data, physical consistency \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-The difference is more than a matter of taste. A model can be validated on its own, before the loop is closed. It can be used for prediction, simulation, operator training and fault detection as well as for control. And many controllers can be computed from the same model, with properties that can be analyzed.
-
 \section{From a model to a controller}\label{sec:model-to-controller}
-Once a model of the process is available, there are several ways to turn it into a controller. \Cref{fig:intro-mbc} shows the four structures that the third part of the book develops for fuzzy models.
+Once a model of the process is available, there are several ways to turn it into a controller. \Cref{fig:intro-mbc} shows the four structures that Part~III develops for fuzzy models.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[node distance=7mm and 9mm, every node/.append style={font=\small}]
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\small}]
   % (a) inverse
-  \node[lbl,anchor=west] at (-0.3,1.0) {(a) inverse-model control};
+  \node[lbl,anchor=west] at (-0.6,1.1) {(a) inverse-model control};
   \node[mdl] (inv) at (1.6,0) {model\\inverse};
-  \node[sys, right=of inv] (pa) {process};
-  \draw[sig] (0,0) node[left,lbl]{$r$} -- (inv);
+  \node[sys] (pa) at (4.4,0) {process};
+  \draw[sig] (-0.4,0) node[left,lbl]{$r$} -- (inv);
   \draw[sig] (inv) -- node[above,lbl]{$u$} (pa);
-  \draw[sig] (pa) -- ++(1.1,0) node[right,lbl]{$y$};
-  \draw[sig] ($(pa.east)+(0.55,0)$) -- ++(0,-0.85) -| (inv.south);
-  \node[lbl] at (3.3,-1.05) {past $y$};
+  \draw[sig] (pa) -- (6.6,0) node[right,lbl]{$y$};
+  \draw[sig] (6.0,0) -- (6.0,-1.0) -- (1.6,-1.0) -- (inv.south);
+  \fill (6.0,0) circle (1.4pt);
+  \node[lbl,anchor=north] at (3.8,-1.0) {past $y$};
   % (b) IMC
-  \node[lbl,anchor=west] at (7.4,1.0) {(b) internal model control};
-  \node[sumnode] (sb) at (8.0,0) {};
-  \node[mdl, right=6mm of sb] (cb) {model\\inverse};
-  \node[sys, right=7mm of cb] (pb) {process};
-  \node[mdl, below=6mm of pb] (mb) {model};
-  \node[sumnode, right=6mm of mb] (sb2) {};
-  \draw[sig] (7.2,0) node[left,lbl]{$r$} -- (sb);
+  \node[lbl,anchor=west] at (7.6,1.1) {(b) internal model control};
+  \node[sumnode] (sb) at (8.4,0) {};
+  \node[mdl] (cb) at (10.3,0) {model\\inverse};
+  \node[sys] (pb) at (13.0,0) {process};
+  \node[mdl] (mb) at (13.0,-1.4) {model};
+  \node[sumnode] (sb2) at (15.0,-1.4) {};
+  \draw[sig] (7.6,0) node[left,lbl]{$r$} -- (sb);
   \draw[sig] (sb) -- (cb);
   \draw[sig] (cb) -- node[above,lbl]{$u$} (pb);
-  \draw[sig] (pb) -- ++(1.4,0) node[right,lbl]{$y$};
-  \draw[sig] ($(cb.east)+(0.35,0)$) |- (mb);
+  \draw[sig] (pb) -- (16.0,0) node[right,lbl]{$y$};
+  \draw[sig] (11.6,0) -- (11.6,-1.4) -- (mb);
+  \fill (11.6,0) circle (1.4pt);
   \draw[sig] (mb) -- node[below,lbl]{$\hat y$} (sb2);
-  \draw[sig] ($(pb.east)+(0.75,0)$) -- (sb2);
-  \draw[sig] (sb2) -- ++(0,-0.75) -| (sb) node[pos=0.95,left,lbl]{$-$} node[pos=0.3,below,lbl]{model error $y-\hat y$};
+  \draw[sig] (15.0,0) -- (sb2);
+  \fill (15.0,0) circle (1.4pt);
+  \draw[sig] (sb2) -- (15.0,-2.4) -- (8.4,-2.4) -- (sb) node[pos=0.9,left,lbl]{$-$};
+  \node[lbl,anchor=north] at (11.7,-2.4) {model error $y-\hat y$};
   % (c) MPC
-  \node[lbl,anchor=west] at (-0.3,-3.25) {(c) model predictive control};
-  \node[ctrl, minimum width=26mm] (opt) at (2.2,-4.5) {optimizer\\$\min_{\Delta u} J$};
-  \node[mdl, below=6mm of opt] (pm) {prediction\\model};
-  \node[sys, right=12mm of opt] (pc) {process};
-  \draw[sig] (0,-4.25) node[left,lbl]{$r(k+j)$} -- ($(opt.west)+(0,0.25)$);
+  \node[lbl,anchor=west] at (-0.6,-3.6) {(c) model predictive control};
+  \node[ctrl, minimum width=26mm] (opt) at (2.0,-4.8) {optimizer\\$\min_{\Delta U} J$};
+  \node[mdl] (pm) at (2.0,-6.6) {prediction\\model};
+  \node[sys] (pc) at (5.2,-4.8) {process};
+  \draw[sig] (-0.4,-4.8) node[left,lbl]{$r$} -- (opt);
   \draw[sig] (opt) -- node[above,lbl]{$u(k)$} (pc);
-  \draw[sig] (pc) -- ++(1.1,0) node[right,lbl]{$y$};
-  \draw[sig] ($(opt.south)+(-0.5,0)$) -- node[left,lbl]{$\Delta U$} ($(pm.north)+(-0.5,0)$);
-  \draw[sig] ($(pm.north)+(0.5,0)$) -- node[right,lbl]{$\hat Y$} ($(opt.south)+(0.5,0)$);
-  \draw[sig] ($(pc.east)+(0.55,0)$) |- (pm.east);
-  % (d) state feedback / PDC
-  \node[lbl,anchor=west] at (7.4,-3.25) {(d) parallel distributed compensation};
-  \node[ctrl, minimum width=26mm] (pdc) at (9.4,-4.5) {$u=-\sum_i\beta_iK_ix$};
-  \node[sys, right=8mm of pdc] (pd) {process};
-  \node[mdl, below=6mm of pdc] (ld) {local models\\$(A_i,B_i)$\\LMI design};
+  \draw[sig] (pc) -- (7.2,-4.8) node[right,lbl]{$y$};
+  \draw[sig] ($(opt.south)+(-0.45,0)$) -- node[left,lbl]{$\Delta U$} ($(pm.north)+(-0.45,0)$);
+  \draw[sig] ($(pm.north)+(0.45,0)$) -- node[right,lbl]{$\hat Y$} ($(opt.south)+(0.45,0)$);
+  \draw[sig] (6.6,-4.8) -- (6.6,-6.6) -- (pm.east);
+  \fill (6.6,-4.8) circle (1.4pt);
+  % (d) PDC
+  \node[lbl,anchor=west] at (7.6,-3.6) {(d) parallel distributed compensation};
+  \node[ctrl, minimum width=28mm] (pdc) at (10.0,-4.8) {$u=-\sum_i\beta_i\mathbf K_i\bx$};
+  \node[sys] (pd) at (13.4,-4.8) {process};
+  \node[mdl] (ld) at (10.0,-6.6) {local models\\LMI design};
   \draw[sig] (pdc) -- node[above,lbl]{$u$} (pd);
-  \draw[sig] (pd) -- ++(1.1,0) node[right,lbl]{$x$};
-  \draw[sig] ($(pd.east)+(0.55,0)$) -- ++(0,0.85) -| (pdc.north);
-  \draw[sigd] (ld) -- node[right,lbl]{gains $K_i$} (pdc);
+  \draw[sig] (pd) -- (16.0,-4.8) node[right,lbl]{$\bx$};
+  \draw[sig] (15.2,-4.8) -- (15.2,-3.9) -- (10.0,-3.9) -- (pdc.north);
+  \fill (15.2,-4.8) circle (1.4pt);
+  \draw[sigd] (ld) -- node[right,lbl]{gains $\mathbf K_i$} (pdc);
 \end{tikzpicture}
 \end{adjustbox}
 \caption[Four ways from a model to a controller.]{Four ways from a model to a controller. (a) The inverse of the model computes the input that is expected to produce the reference. (b) Internal model control adds a parallel model: the difference between process and model output corrects the reference, so model errors and disturbances do not cause steady-state offset. (c) Model predictive control predicts the output over a horizon and optimizes the future moves at every sample. (d) Parallel distributed compensation designs a local state-feedback gain for every rule of the model and blends them like the model blends its local models.}
@@ -205,62 +462,33 @@ Once a model of the process is available, there are several ways to turn it into
 \end{figure}
 
 \begin{itemize}
-\item \textbf{Inverse-model control} (\cref{fig:intro-mbc}a) uses the inverse of the model as the controller: the input is chosen so that the model output equals the reference. It is the most direct use of a model and works when the model is invertible and the process is stable and not too fast (Chapter~\ref{ch:inverse}).
+\item \textbf{Inverse-model control} (\cref{fig:intro-mbc}a) uses the inverse of the model as the controller: the input is chosen so that the model output equals the reference. It is the most direct use of a model and works when the model is invertible and the process is stable (Chapter~\ref{ch:inverse}).
 \item \textbf{Internal model control} (IMC, \cref{fig:intro-mbc}b) runs the model in parallel with the process. The model error, the difference between the measured and the predicted output, collects every disturbance and every model error; subtracting it from the reference makes the loop offset-free (Chapter~\ref{ch:inverse}).
-\item \textbf{Model predictive control} (MPC, \cref{fig:intro-mbc}c) uses the model to predict the output over a future horizon and computes the sequence of moves that minimizes a cost: the deviation from the reference plus a penalty on large moves, subject to the limits of the actuators and the process. Only the first move is applied and the computation is repeated at the next sample. MPC handles constraints, delays and multivariable interactions in one framework and is the main subject of Part~III (Chapters~\ref{ch:mpc}--\ref{ch:adaptive}).
-\item \textbf{Parallel distributed compensation} (PDC, \cref{fig:intro-mbc}d) exploits the structure of the fuzzy model itself: every rule is a local linear model, a state-feedback gain is designed for every rule, and the controller blends the gains with the same weights with which the model blends its rules. Stability of the closed loop can be proven with linear matrix inequalities (Chapter~\ref{ch:pdc}).
+\item \textbf{Model predictive control} (MPC, \cref{fig:intro-mbc}c) uses the model to predict the output over a future horizon and computes the sequence of moves that minimizes a cost, the deviation from the reference plus a penalty on large moves, subject to the limits of the actuators and the process. Only the first move is applied and the computation is repeated at the next sample. MPC handles constraints, delays and multivariable interactions in one framework and is the main subject of Part~III.
+\item \textbf{Parallel distributed compensation} (PDC, \cref{fig:intro-mbc}d) exploits the structure of the fuzzy model itself: every rule is a local linear model, a state-feedback gain is designed for every rule, and the controller blends the gains with the same weights with which the model blends its rules. The stability of the closed loop can be proven with linear matrix inequalities (Chapter~\ref{ch:pdc}).
 \end{itemize}
-
-All four structures depend on the quality of the model in a specific sense: the controller uses the model's \emph{gains}, its \emph{dynamics} and, for the inverse, its \emph{monotonicity}. A model that fits the data well can still have the wrong sign of a gain in a corner of the operating range, or an unstable local model where the process is stable; such a model gives a poor or dangerous controller. This is why the identification part of the book puts so much weight on prior knowledge.
-
-\section{Where the knowledge comes from}\label{sec:knowledge}
-Three kinds of information can be used to build a process model.
-\begin{itemize}
-\item \textbf{First principles}: balance equations of mass, energy and momentum, reaction kinetics, thermodynamic equilibria. They give the structure of the model and often its static behavior, but their parameters (heat-transfer coefficients, rate constants) are uncertain, and a complete first-principles model of an industrial process is expensive to build and to maintain.
-\item \textbf{Measured data}: the recorded inputs and outputs of the process, from normal operation or from dedicated experiments. Data are cheap and specific to the plant at hand, but they cover only the operating conditions that occurred, they are noisy, and their information content about the dynamics is limited.
-\item \textbf{Expert and qualitative knowledge}: what operators and engineers know without equations. ``The temperature rises with the heating power'', ``the response is slower at low flow'', ``the level never exceeds 2~m'', ``the system is stable''. Such statements are imprecise but reliable, and they constrain a model exactly where data are missing.
-\end{itemize}
-
-According to the share of these sources, models are called white-box, black-box or grey-box (\cref{fig:intro-boxes}).
-
-\begin{figure}[htbp]\centering
-\begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \shade[left color=white, right color=fcink!80, draw=fcgray] (0,0) rectangle (12,0.55);
-  \node[lbl] at (0.9,0.95) {white box};
-  \node[lbl] at (6,0.95) {grey box};
-  \node[lbl] at (11.1,0.95) {black box};
-  \node[block, text width=34mm, anchor=north] (w) at (1.9,-0.4) {\textbf{first principles}\\balances, kinetics,\\equilibria; few\\parameters from data};
-  \node[mdl, text width=36mm, anchor=north] (g) at (6,-0.4) {\textbf{fuzzy models}\\local models + rules;\\structure and constraints\\from knowledge,\\parameters from data};
-  \node[result, text width=34mm, anchor=north] (b) at (10.1,-0.4) {\textbf{data driven}\\neural networks,\\polynomials, kernels;\\everything from data};
-  \draw[arrow] (4.0,-3.7) -- node[below,lbl] {more knowledge, better extrapolation} (0.2,-3.7);
-  \draw[arrow] (8.0,-3.7) -- node[below,lbl] {more data, less insight} (11.8,-3.7);
-  \node[note, text width=110mm] at (6,-4.9) {pH reactor: white box = charge and component balances with the acid--base equilibria (Appendix~\ref{sec:ph}); grey box = fuzzy model identified from data, constrained to be monotone and stable and to match the titration curve (Example~4.10); black box = a neural network fitted to the same data.};
-\end{tikzpicture}
-\end{adjustbox}
-\caption[White-box, grey-box and black-box models.]{White-box, grey-box and black-box models. Fuzzy models occupy the middle of the scale: their rules can be written or checked by an expert and constrained with physical knowledge, while their parameters are estimated from data.}
-\label{fig:intro-boxes}
-\end{figure}
-
-Fuzzy models are well suited for grey-box modeling because their two layers match the two kinds of knowledge. The \emph{rule structure}, which variables matter, how the operating range is divided and what form the local models have, can come from process knowledge. The \emph{parameters} of the local models can be estimated from data, under constraints that express prior knowledge: the sign of a gain, the stability of a local model, a known steady state. Chapter~\ref{ch:prior} turns such statements into linear constraints of the parameter estimation.
+All four structures rely on the model in a specific way: the controller uses the model's \emph{gains}, its \emph{dynamics} and, for the inverse, its \emph{monotonicity}. A model that fits the data well can still have the wrong sign of a gain in a corner of the operating range, or an unstable local model where the process is stable; such a model gives a poor or dangerous controller. This is why the identification part of the book puts so much weight on prior knowledge.
 
 \section{The modeling workflow}\label{sec:workflow}
-Building a model for control is an iterative process (\cref{fig:intro-workflow}). It starts with the purpose of the model, because a model for MPC needs good multi-step predictions and correct gains, while a model for fault detection needs to recognize abnormal behavior.
+Building a model for control is an iterative process (\cref{fig:intro-workflow}). It starts with the purpose of the model, because a model for predictive control needs good multi-step predictions and correct gains, while a model for fault detection needs to recognize abnormal behavior.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[node distance=5.5mm, every node/.append style={text width=36mm}]
-  \node[block] (p) {purpose of the model\\(control, prediction, ...)};
-  \node[data, below=of p] (k) {prior knowledge:\\principles, expert rules};
-  \node[block, below=of k] (e) {experiment design and data collection};
-  \node[block, below=of e] (s) {structure: inputs, lags, scheduling variables, rules};
-  \node[block, below=of s] (par) {parameters: least squares under constraints};
-  \node[result, below=of par] (v) {validation: data, simulation, physical consistency};
-  \node[ctrl, below=of v] (u) {use: controller design, simulation};
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={text width=40mm}]
+  \node[block] (p) at (0,0) {purpose of the model\\(control, prediction, \dots)};
+  \node[data] (k) at (0,-1.4) {prior knowledge:\\principles, expert rules};
+  \node[block] (e) at (0,-2.8) {experiment design and data collection};
+  \node[block] (s) at (0,-4.2) {structure: inputs, lags, scheduling variables, rules};
+  \node[block] (par) at (0,-5.6) {parameters: least squares under constraints};
+  \node[result] (v) at (0,-7.0) {validation: data, simulation, physical consistency};
+  \node[ctrl] (u) at (0,-8.4) {use: controller design, simulation};
   \foreach \a/\b in {p/k,k/e,e/s,s/par,par/v,v/u} \draw[arrow] (\a) -- (\b);
-  \draw[arrow] (v.east) -- ++(0.7,0) |- node[pos=0.25,right,lbl,text width=22mm]{model not good enough: revise structure} (s.east);
-  \draw[arrow] (v.west) -- ++(-0.9,0) |- node[pos=0.25,left,lbl,text width=24mm,align=right]{data not informative: new experiment} (e.west);
-  \draw[arrow, dashed] (k.east) -- ++(3.6,0) |- node[pos=0.25,right,note,text width=18mm]{constraints from knowledge} (par.east);
+  \draw[arrow] (v.east) -- (3.0,-7.0) -- (3.0,-4.2) -- (s.east);
+  \node[lbl,anchor=west,text width=30mm] at (3.1,-5.6) {model not good enough: revise the structure};
+  \draw[arrow] (v.west) -- (-3.0,-7.0) -- (-3.0,-2.8) -- (e.west);
+  \node[lbl,anchor=east,text width=30mm,align=right] at (-3.1,-4.9) {data not informative: new experiment};
+  \draw[arrow,dashed] (k.east) -- (6.4,-1.4) -- (6.4,-5.6) -- (par.east);
+  \node[note,anchor=west,text width=24mm] at (6.5,-3.5) {constraints from knowledge};
 \end{tikzpicture}
 \end{adjustbox}
 \caption[The modeling workflow.]{The modeling workflow. Prior knowledge shapes the experiment, the structure and, as constraints, the parameter estimation. Validation looks beyond the fit to the data: a model for control must also have the right gains, steady states and stability.}
@@ -270,78 +498,74 @@ Building a model for control is an iterative process (\cref{fig:intro-workflow})
 \begin{enumerate}
 \item \textbf{Purpose and prior knowledge.} What will the model be used for, which signals are available, what is known about the process?
 \item \textbf{Experiment design.} The input signal must excite the process over the whole operating range and at the relevant frequencies: steps of various amplitudes, held long enough to see the dynamics (Chapter~\ref{ch:prior}).
-\item \textbf{Structure.} Which inputs and how many past values enter the model (the model order, Chapter~\ref{ch:dynamic}), which variables describe the nonlinearity (the scheduling variables, Chapter~\ref{ch:dynfuzzy}), how many rules and where (Chapter~\ref{ch:antecedents}).
-\item \textbf{Parameters.} The consequents of the rules are estimated by least squares, with prior knowledge as constraints (Chapter~\ref{ch:prior}); antecedents by clustering or by grid partitioning.
-\item \textbf{Validation.} The model is tested on data not used for identification, preferably in free-run simulation (Section~\ref{sec:one-step-vs-sim}), and checked for physical consistency: steady-state curve, gains, stability of the local models.
+\item \textbf{Structure.} Which inputs and how many past values enter the model, which variables describe the nonlinearity, how many rules and where (Chapters~\ref{ch:dynamic} and~\ref{ch:antecedents}).
+\item \textbf{Parameters.} The consequents of the rules are estimated by least squares, with prior knowledge as constraints (Chapter~\ref{ch:prior}); the antecedents by clustering or grid partitioning (Chapter~\ref{ch:antecedents}).
+\item \textbf{Validation.} The model is tested on data not used for identification, preferably in free-run simulation, and checked for physical consistency: steady-state curve, gains, stability of the local models.
 \end{enumerate}
 
 \section{Why fuzzy models}\label{sec:why-fuzzy}
 Fuzzy models are not the only nonlinear models used for control; neural networks, polynomial models, Gaussian processes and first-principles models compete with them. Their advantages for the tasks of this book are the following.
 \begin{itemize}
 \item \textbf{Transparency.} A Takagi--Sugeno model is a set of local linear models with explicit regions of validity. An engineer can read it, compare a local model with what is known about the process in that region, and correct it.
-\item \textbf{Knowledge integration.} Qualitative statements can be written as rules; quantitative knowledge (gains, stability, steady states) becomes constraints on the parameters, which are linear in the consequent parameters, so identification remains a quadratic program.
-\item \textbf{Control-relevant structure.} The local linear models connect fuzzy models to linear control theory: a model can be linearized at any point in one line of algebra, and controllers such as gain scheduling, predictive control with local linearization and PDC follow naturally.
-\item \textbf{Approximation power.} Fuzzy models are universal approximators: with enough rules they approximate any continuous function on a compact set to any accuracy \cite{wang:1992}.
+\item \textbf{Knowledge integration.} Qualitative statements can be written as rules; quantitative knowledge (gains, stability, steady states) becomes constraints that are linear in the consequent parameters, so identification remains a quadratic program.
+\item \textbf{Control-relevant structure.} The local linear models connect fuzzy models to linear control theory: a model can be linearized at any point with one line of algebra, and gain scheduling, predictive control with local linearization and PDC follow naturally.
+\item \textbf{Approximation power.} With enough rules, fuzzy models approximate any continuous function on a bounded domain to any accuracy \cite{wang:1992}.
 \end{itemize}
-Their weaknesses must be known too. The number of rules of a grid partition grows exponentially with the number of scheduling variables (the curse of dimensionality), which is why clustering methods (Chapter~\ref{ch:antecedents}) and a careful choice of scheduling variables matter. And transparency is not automatic: a model identified only for accuracy can have rules that mean nothing (Section~\ref{sec:local-global}).
+Their weaknesses must be known too. The number of rules of a grid partition grows exponentially with the number of variables in the conditions (the curse of dimensionality), which is why clustering methods and a careful choice of these variables matter (Chapter~\ref{ch:antecedents}). And transparency is not automatic: a model identified only for accuracy can have rules that mean nothing (Section~\ref{sec:local-global}).
 
 \section{Aims and structure of the book}\label{sec:structure}
-The book shows how to build fuzzy models that are good enough to be used inside a controller, and how to use them there. Its distinctive theme, already that of the first edition \cite{abonyi:2003}, is that \emph{data alone rarely give such models}: prior knowledge must enter the identification, and the model structure must be chosen so that it can. This second edition is written around the open-source Python package \pkg{}; every method of the text is implemented in it, and every computed figure is produced by an example script that runs in a browser (Appendix~\ref{ch:examples}).
+The book shows how to build fuzzy models that are good enough to be used inside a controller, and how to use them there. Its theme, already that of the first edition \cite{abonyi:2003}, is that \emph{data alone rarely give such models}: prior knowledge must enter the identification, and the model structure must be chosen so that it can. This second edition is written around the open-source Python package \pkg{}; every method of the text is implemented in it, every example shows the code that computes it, and every computed figure is produced by an example script that runs in a browser (Appendix~\ref{ch:examples}).
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[node distance=3mm and 6mm, every node/.append style={font=\footnotesize, text width=33mm, align=center}]
-  \node[block, fill=fcbrand!15] (p1) {\textbf{Part I: Foundations}};
-  \node[block, below=of p1] (c1) {1 Overview};
-  \node[block, below=of c1] (c2) {2 Fuzzy sets, rules, inference};
-  \node[block, below=of c2] (c3) {3 Fuzzy models in \pkg};
-  \node[block, below=of c3] (c4) {4 Discrete-time dynamic models};
-  \node[block, below=of c4] (c5) {5 Dynamic fuzzy models};
-  \node[data, fill=fcgreen!15, right=of p1] (p2) {\textbf{Part II: Identification}};
-  \node[data, below=of p2] (c6) {6 Consequents and prior knowledge};
-  \node[data, below=of c6] (c7) {7 Antecedents and structure};
-  \node[data, below=of c7] (c8) {8 Delaunay (MMF) models};
-  \node[data, below=of c8] (c9) {9 Block-oriented models};
-  \node[data, below=of c9] (c10) {10 MIMO models};
-  \node[data, below=of c10] (c11) {11 Online learning};
-  \node[result, fill=fcverm!15, right=of p2] (p3) {\textbf{Part III: Control}};
-  \node[result, below=of p3] (c12) {12 Inverse model and IMC};
-  \node[result, below=of c12] (c13) {13 Predictive control};
-  \node[result, below=of c13] (c14) {14 Multivariable MPC};
-  \node[result, below=of c14] (c15) {15 Block-oriented control};
-  \node[result, below=of c15] (c16) {16 Adaptive control};
-  \node[result, below=of c16] (c17) {17 Stability and PDC};
-  \draw[arrow] (c5.east) -- ++(0.3,0) |- (c6.west);
-  \draw[arrow] (c11.east) -- ++(0.3,0) |- (c12.west);
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\footnotesize, text width=44mm, align=center}]
+  \node[block, fill=fcbrand!15] at (0,0) {\textbf{Part I: Foundations}};
+  \node[block] (c1) at (0,-1.0) {1 Control, models, fuzzy systems};
+  \node[block] (c2) at (0,-2.0) {2 Fuzzy systems in Python};
+  \node[block] (c3) at (0,-3.0) {3 Dynamic models, linear to fuzzy};
+  \node[data, fill=fcgreen!15] at (5.2,0) {\textbf{Part II: Identification}};
+  \node[data] (c4) at (5.2,-1.0) {4 Least squares, prior knowledge};
+  \node[data] (c5) at (5.2,-2.0) {5 Clustering and structure};
+  \node[data] (c6) at (5.2,-3.0) {6 Delaunay (MMF) models};
+  \node[data] (c7) at (5.2,-4.0) {7 Block-oriented models};
+  \node[data] (c8) at (5.2,-5.0) {8 MIMO models};
+  \node[data] (c9) at (5.2,-6.0) {9 Online learning};
+  \node[result, fill=fcverm!15] at (10.4,0) {\textbf{Part III: Control}};
+  \node[result] (c10) at (10.4,-1.0) {10 Fuzzy PI, inverse model, IMC};
+  \node[result] (c11) at (10.4,-2.0) {11 Predictive control};
+  \node[result] (c12) at (10.4,-3.0) {12 Multivariable MPC};
+  \node[result] (c13) at (10.4,-4.0) {13 Block-oriented control};
+  \node[result] (c14) at (10.4,-5.0) {14 Adaptive control};
+  \node[result] (c15) at (10.4,-6.0) {15 Stability and PDC};
 \end{tikzpicture}
 \end{adjustbox}
-\caption[The structure of the book.]{The structure of the book. Part~I builds the vocabulary: fuzzy systems, their Python representation, discrete-time dynamic models and dynamic fuzzy models. Part~II identifies fuzzy models from data and prior knowledge. Part~III designs controllers from them.}
+\caption[The structure of the book.]{The structure of the book. Part~I builds the vocabulary: control loops, models, fuzzy systems, dynamic models. Part~II identifies fuzzy models from data and prior knowledge. Part~III designs controllers from them.}
 \label{fig:intro-map}
 \end{figure}
 
-\paragraph{Part I, Foundations.} Chapter~\ref{ch:fuzzy} introduces fuzzy sets, rules and the two inference schemes (Mamdani and Takagi--Sugeno), the interpolation of local models, linearization and inversion. Chapter~\ref{ch:python} shows how these objects are represented in \pkg{}. Chapter~\ref{ch:dynamic} is an introduction to discrete-time dynamic models, linear and nonlinear, input--output and block-oriented, with the notions of operating point, local linearization, poles and gains. Chapter~\ref{ch:dynfuzzy} combines the two: dynamic fuzzy models and their local linear models.
+\paragraph{Part I, Foundations.} Chapter~\ref{ch:fuzzy} introduces fuzzy sets, rules and the two inference schemes (Mamdani and Takagi--Sugeno), the interpolation of local models, linearization and inversion, each with a worked example and the \pkg{} code that computes it. Chapter~\ref{ch:dynamic} leads from linear discrete-time models through operating points and local linear models to nonlinear and dynamic fuzzy models.
 
-\paragraph{Part II, Identification.} Chapter~\ref{ch:prior} estimates the consequent parameters by least squares and builds prior knowledge into the estimation; Chapter~\ref{ch:antecedents} identifies the antecedents and the structure; Chapters~\ref{ch:mmf}--\ref{ch:online} treat Delaunay-based models, block-oriented and multivariable models, and online learning.
+\paragraph{Part II, Identification.} Chapter~\ref{ch:prior} poses the identification problem, derives least squares, compares global and local estimation of fuzzy models, makes the estimation recursive and builds prior knowledge into it; Chapter~\ref{ch:antecedents} identifies the fuzzy sets and the structure, by grid partitioning and by fuzzy clustering; Chapters~\ref{ch:mmf}--\ref{ch:online} treat Delaunay-based models, block-oriented and multivariable models, and online learning.
 
-\paragraph{Part III, Control.} Chapter~\ref{ch:inverse} derives inverse-model and internal model control; Chapter~\ref{ch:mpc} develops model predictive control in detail, from the prediction equations to nonlinear MPC; Chapters~\ref{ch:mimompc}--\ref{ch:pdc} extend it to multivariable and block-oriented models, to adaptive control with prior knowledge, and to stability analysis and parallel distributed compensation.
+\paragraph{Part III, Control.} Chapter~\ref{ch:inverse} contrasts the rule-based fuzzy PI controller with model-based control and derives inverse-model and internal model control; Chapter~\ref{ch:mpc} develops model predictive control in detail, separating the framework from the DMC and GPC algorithms and leading from the prediction equations to nonlinear MPC; the remaining chapters extend it to multivariable and block-oriented models, to adaptive control with prior knowledge, and to stability analysis and parallel distributed compensation.
 
-\paragraph{How to read the book.} Readers new to fuzzy systems should read Part~I in order. Readers who know fuzzy systems but not dynamic models may skip to Chapter~\ref{ch:dynamic}; control engineers who know dynamic models may read Chapters~\ref{ch:fuzzy}, \ref{ch:python} and \ref{ch:dynfuzzy} and then go to Part~III, returning to Part~II when they need to identify a model. The notation is collected on page~\pageref{ch:notation}; it is the same in every chapter and in the code.
-
-\paragraph{Data and examples.} Two data sets of the book are measurements of real processes: the Box--Jenkins gas furnace \cite{box:1970} and the liquid-level laboratory rig of the first edition. All other examples use simulators of first-principles models (Appendix~\ref{ch:processes}), and every figure made from simulated data is labeled ``simulated data''.
+\paragraph{Data and examples.} Two data sets of the book are measurements of real processes: the Box--Jenkins gas furnace \cite{box:1970} and the liquid-level laboratory rig of the first edition. All other examples use simulators of first-principles models (Appendix~\ref{ch:processes}), and every figure made from simulated data is labeled ``simulated data''. The notation is collected on page~\pageref{ch:notation}; it is the same in every chapter and in the code.
 
 \begin{summarybox}{Chapter~\ref{ch:introduction}}
 \begin{itemize}
-\item Nonlinear processes change their gain and speed with the operating point; a controller needs to know how.
-\item A fuzzy system can be the controller (inputs: error and its change) or a model of the process (inputs: past inputs and outputs). This book mostly uses fuzzy models and derives controllers from them.
-\item Inverse-model control, internal model control, model predictive control and parallel distributed compensation turn a model into a controller.
-\item Fuzzy models are grey-box models: their structure and constraints can come from knowledge, their parameters from data.
+\item A controller regulates, tracks references, respects constraints and copes with interactions; feedback corrects errors after they appear, feedforward anticipates measured disturbances.
+\item A PID controller is tuned for one operating point; nonlinear processes change their gain and speed with the operating point, and a controller needs to know how.
+\item First-principles, data-driven and fuzzy models differ in where their structure and parameters come from; fuzzy models are grey-box models that combine knowledge and data.
+\item Fuzzy sets give words a gradual meaning; Takagi--Sugeno rules blend local models into one smooth nonlinear model.
+\item A fuzzy system can be the controller or a model of the process; this book mostly derives controllers from fuzzy models: inverse model, IMC, MPC and PDC.
 \end{itemize}
 \end{summarybox}
 
 \section*{Questions}
 \begin{enumerate}
+\item Classify the tasks of the heated tank of \cref{ex:heated-tank} into regulation, servo control and constrained operation. Which disturbance could be compensated by feedforward?
+\item Why does a P controller leave a steady-state error, and why does a PI controller not?
 \item Why does a PID controller tuned at pH~7 behave badly at pH~4 in a neutralization process? Sketch the steady-state characteristic and mark the gains.
+\item Name one piece of physical knowledge and one piece of qualitative knowledge about a process you know, and say how each could constrain a model.
 \item List the inputs of a fuzzy controller and of a fuzzy model of the same process. Which of the two can be validated without closing the loop?
-\item Give an example of qualitative knowledge about a process you know, and say how it could constrain a model.
-\item Why does internal model control remove steady-state offset caused by a constant disturbance?
 \end{enumerate}

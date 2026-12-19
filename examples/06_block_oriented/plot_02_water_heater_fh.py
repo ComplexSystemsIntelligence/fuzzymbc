@@ -30,15 +30,22 @@ data = load_water_heater_fh()
 u, y = data.u[50:], data.T_out[50:]
 cores = np.array([0, 0.2, 0.4, 0.6, 0.8, 1.0])
 # [snippet:fh]
+orders = dict(na=2, nb=2, nk=3)
+# monotone static part with bounds on the steady-state values
+qp = dict(method="alternating", monotone="increasing", d_bounds=(10, 50))
 models = {
-    "alternating (QP)": FuzzyHammerstein(cores, na=2, nb=2, nk=3, method="alternating", monotone="increasing",
-                                         d_bounds=(10, 50)),
-    "RLS + projection": FuzzyHammerstein(cores, na=2, nb=2, nk=3, method="projection"),
+    "alternating (QP)": FuzzyHammerstein(cores, **orders, **qp),
+    "RLS + projection": FuzzyHammerstein(
+        cores, **orders, method="projection"
+    ),
 }
 for name, m in models.items():
     m.fit(u, y)
-    print(f"{name}: a = {m.a_.round(4)}, b = {m.b_.round(4)}, d = {m.d_.round(2)}")
-print("constraint matrix of the static part (A d <= b):\n", models["alternating (QP)"]._d_constraints().A)
+    print(f"{name}: a = {m.a_.round(4)}, b = {m.b_.round(4)}")
+    print(f"   d = {m.d_.round(2)}")
+G = models["alternating (QP)"]._d_constraints().A
+print("constraint matrix of the static part (G d <= h):")
+print(G)
 # [/snippet:fh]
 
 wh = WaterHeater()
@@ -61,8 +68,16 @@ axes[1].set_xlabel("time [s]")
 axes[1].set_ylabel("$T_{out}$ [°C]")
 tag_data_source(axes[1], measured=False, loc="lower right")
 fig.tight_layout()
-ss_err = {name: float(np.sqrt(np.mean((m.static(ug) - true_ss) ** 2))) for name, m in models.items()}
-fr = {name: float(np.sqrt(np.mean((ys - y) ** 2))) for name, ys in sim.items()}
+ss_err = {
+    name: float(np.sqrt(np.mean((m.static(ug) - true_ss) ** 2)))
+    for name, m in models.items()
+}
+fr = {
+    name: float(np.sqrt(np.mean((ys - y) ** 2))) for name, ys in sim.items()
+}
 print("RMS error of the static map:", ss_err)
 print("free-run RMSE:", fr)
-RESULTS = {"ex413_ss_err": list(ss_err.values()), "ex413_free": list(fr.values())}
+RESULTS = {
+    "ex413_ss_err": list(ss_err.values()),
+    "ex413_free": list(fr.values()),
+}

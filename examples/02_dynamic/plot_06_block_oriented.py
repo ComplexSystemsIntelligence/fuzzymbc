@@ -25,10 +25,10 @@ from fuzzymbc.plotting import PALETTE
 
 
 def f(v):
-    return np.tanh(2.5 * (v - 0.5)) + 1.0          # saturating static nonlinearity
+    return np.tanh(2.5 * (v - 0.5)) + 1.0  # saturating static nonlinearity
 
 
-a = 0.85                                           # G(q) = (1 - a) q^-1 / (1 - a q^-1), unit gain
+a = 0.85  # G(q) = (1 - a) q^-1 / (1 - a q^-1), unit gain
 
 
 def linear(v, x0):
@@ -42,11 +42,13 @@ def linear(v, x0):
 
 # [snippet:blocks]
 def hammerstein(u, u0):
-    return linear(f(u), f(u0))                     # u -> f -> G -> y
+    return linear(f(u), f(u0))  # u -> f -> G -> y
 
 
 def wiener(u, u0):
-    return f(linear(u, u0))                        # u -> G -> f -> y
+    return f(linear(u, u0))  # u -> G -> f -> y
+
+
 # [/snippet:blocks]
 
 
@@ -61,13 +63,23 @@ for j, du in enumerate(steps):
 axes[0].set_xlabel("$u_s$")
 axes[0].set_ylabel("$y_s$")
 axes[0].set_title("(a) steady-state characteristic", fontsize=9)
-for col, (name, sysf) in enumerate([("Hammerstein", hammerstein), ("Wiener", wiener)], start=1):
+for col, (name, sysf) in enumerate(
+    [("Hammerstein", hammerstein), ("Wiener", wiener)], start=1
+):
     for j, du in enumerate(steps):
         u = np.full(N, u0 + du)
         y = sysf(u, u0)
         ax = axes[col]
-        ax.plot(np.arange(N), (y - y[0]) / (y[-1] - y[0]), color=PALETTE[j], lw=1.4, label=f"Δu={du:g}")
-    axes[col].set_title(f"({'abc'[col]}) {name}: normalized step responses", fontsize=9)
+        ax.plot(
+            np.arange(N),
+            (y - y[0]) / (y[-1] - y[0]),
+            color=PALETTE[j],
+            lw=1.4,
+            label=f"Δu={du:g}",
+        )
+    axes[col].set_title(
+        f"({'abc'[col]}) {name}: normalized step responses", fontsize=9
+    )
     axes[col].set_xlabel("k")
     axes[col].legend(fontsize=7)
 fig.tight_layout()

@@ -50,10 +50,14 @@ class Scaled:
 
 
 # [snippet:mbgd]
+# mini-batch gradients with L2 regularization, DropRule and AdaBound
+training = dict(epochs=200, batch_size=64, learning_rate=0.02)
+robust = dict(l2=1e-3, drop_rule=0.25, random_state=0)
 models = {
-    "MBGD-RDA, 6 rules": Scaled(GradientTSK(n_rules=6, epochs=200, batch_size=64, learning_rate=0.02,
-                                            l2=1e-3, drop_rule=0.25, random_state=0)),
-    "modified GG, 6 rules": TSModel(antecedent="mgg", n_rules=6, random_state=0),
+    "MBGD-RDA, 6 rules": Scaled(GradientTSK(n_rules=6, **training, **robust)),
+    "modified GG, 6 rules": TSModel(
+        antecedent="mgg", n_rules=6, random_state=0
+    ),
     "grid 4 x 6, zero order": TSModel(n_sets=[4, 6], order=0),
 }
 res = {}
@@ -64,7 +68,9 @@ for name, est in models.items():
     print(f"{name:24s} free-run RMSE {res[name][1]:.3f}")
 # [/snippet:mbgd]
 
-fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.2), gridspec_kw={"width_ratios": [1, 2]})
+fig, axes = plt.subplots(
+    1, 2, figsize=(9.5, 3.2), gridspec_kw={"width_ratios": [1, 2]}
+)
 gtsk = res["MBGD-RDA, 6 rules"][2].model_.model
 axes[0].semilogy(gtsk.loss_history_, color=PALETTE[0])
 axes[0].set_xlabel("epoch")
@@ -72,7 +78,14 @@ axes[0].set_ylabel("training MSE (one step)")
 t = np.arange(len(u_val)) * 0.2
 axes[1].plot(t, y_val, color="black", lw=1.0, label="process")
 for j, (name, (ys, r, _)) in enumerate(res.items()):
-    axes[1].plot(t, ys, color=PALETTE[j], lw=0.9, ls=["--", "-.", ":"][j], label=f"{name} ({r:.3f})")
+    axes[1].plot(
+        t,
+        ys,
+        color=PALETTE[j],
+        lw=0.9,
+        ls=["--", "-.", ":"][j],
+        label=f"{name} ({r:.3f})",
+    )
 axes[1].set_xlabel("time [min]")
 axes[1].set_ylabel("pH")
 axes[1].legend(fontsize=7, frameon=False, loc="lower right")

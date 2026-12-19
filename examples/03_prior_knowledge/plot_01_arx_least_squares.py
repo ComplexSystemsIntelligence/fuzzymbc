@@ -23,7 +23,9 @@ from fuzzymbc.processes import TwoTankSystem
 
 plant = TwoTankSystem()
 rng = np.random.default_rng(0)
-u = plant.u0[0] + np.repeat(rng.uniform(-0.3, 0.3, 40), 80)      # small excitation around 40 %
+u = plant.u0[0] + np.repeat(
+    rng.uniform(-0.3, 0.3, 40), 80
+)  # small excitation around 40 %
 y = plant.simulate(u)[:, 0]
 # [snippet:ls]
 Phi, target, lag = make_regressors(y, u, na=2, nb=1, nk=1)
@@ -32,8 +34,15 @@ theta = np.linalg.solve(X.T @ X, X.T @ target[:, 0])
 arx = ARXModel(A=theta[:2], B=theta[2:3], c=theta[3], nk=1)
 # one Gauss-Newton step from an arbitrary point gives the same estimate
 theta0 = rng.normal(size=4)
-theta_gn = theta0 + np.linalg.solve(X.T @ X, X.T @ (target[:, 0] - X @ theta0))
-print("theta =", np.round(theta, 5), " |GN - LS| =", float(np.max(np.abs(theta_gn - theta))))
+theta_gn = theta0 + np.linalg.solve(
+    X.T @ X, X.T @ (target[:, 0] - X @ theta0)
+)
+print(
+    "theta =",
+    np.round(theta, 5),
+    " |GN - LS| =",
+    float(np.max(np.abs(theta_gn - theta))),
+)
 print("static gain of the ARX model:", float(arx.dcgain[0, 0]))
 # [/snippet:ls]
 # linearization of the process at the operating point: K = dh2/dF = 2 F / c2^2
@@ -43,7 +52,13 @@ print("static gain from first principles:", K_true)
 t = np.arange(len(u)) * plant.dt
 fig, ax = plt.subplots(figsize=(8, 2.8))
 ax.plot(t, y, color="black", lw=1.0, label="process")
-ax.plot(t, arx.simulate(u, y0=y[0], u0=u[0])[:, 0], color=PALETTE[0], ls="--", label="ARX model (free run)")
+ax.plot(
+    t,
+    arx.simulate(u, y0=y[0], u0=u[0])[:, 0],
+    color=PALETTE[0],
+    ls="--",
+    label="ARX model (free run)",
+)
 ax.set_xlabel("time [s]")
 ax.set_ylabel("$h_2$ [%]")
 ax.legend(fontsize=8, frameon=False)

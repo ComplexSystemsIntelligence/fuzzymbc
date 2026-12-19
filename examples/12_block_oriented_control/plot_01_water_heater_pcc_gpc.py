@@ -24,7 +24,12 @@ import numpy as np
 from scipy.optimize import curve_fit
 
 from fuzzymbc import HFCM, GammaIRM, Partition, RuleAntecedent, TSModel
-from fuzzymbc.control import FuzzyMPC, PIController, PredictorCorrector, simulate_closed_loop
+from fuzzymbc.control import (
+    FuzzyMPC,
+    PIController,
+    PredictorCorrector,
+    simulate_closed_loop,
+)
 from fuzzymbc.datasets import load_water_heater_steady_states
 from fuzzymbc.dynamic import fit_gamma_irm
 from fuzzymbc.plotting import plot_closed_loop
@@ -36,19 +41,34 @@ N = 100
 
 def irm_at(F, us=0.45, du=0.05):
     d = [F, 11.8, 21.6]
-    y = wh.simulate(np.full(N + 1, us + du), d=np.tile(d, (N + 1, 1)), x0=wh.steady_state_state([us], d))[:, 0]
+    y = wh.simulate(
+        np.full(N + 1, us + du),
+        d=np.tile(d, (N + 1, 1)),
+        x0=wh.steady_state_state([us], d),
+    )[:, 0]
     h = np.diff(y)
     return h / h.sum()
 
 
 flows = [50.0, 60.0, 70.0, 80.0, 90.0]
 p = [fit_gamma_irm(irm_at(F), wh.dt) for F in flows]
-(pa, pb), _ = curve_fit(lambda F, a, b: a * (F / 70.0) ** b, flows, p, p0=[0.06, 0.5])
+(pa, pb), _ = curve_fit(
+    lambda F, a, b: a * (F / 70.0) ** b, flows, p, p0=[0.06, 0.5]
+)
 st = load_water_heater_steady_states()
 UU, FF = np.meshgrid(st.u, st.F)
-static = TSModel(antecedent=RuleAntecedent([Partition.ruspini(st.u), Partition.ruspini(st.F)]), order=0).fit(
-    np.column_stack([UU.ravel(), FF.ravel()]), st.T_out.ravel())
-hfcm = HFCM(static, GammaIRM(p=lambda d: pa * (np.atleast_1d(d)[0] / 70.0) ** pb), n_irm=N, dt=wh.dt)
+static = TSModel(
+    antecedent=RuleAntecedent(
+        [Partition.ruspini(st.u), Partition.ruspini(st.F)]
+    ),
+    order=0,
+).fit(np.column_stack([UU.ravel(), FF.ravel()]), st.T_out.ravel())
+hfcm = HFCM(
+    static,
+    GammaIRM(p=lambda d: pa * (np.atleast_1d(d)[0] / 70.0) ** pb),
+    n_irm=N,
+    dt=wh.dt,
+)
 
 T = 600
 r = np.repeat([22.0, 28.0, 25.0, 31.0, 24.0, 27.0], 100)
@@ -70,32 +90,80 @@ class _Flow:
         return self
 
     def step(self, rk, y, d=None):
-        return self.ctrl.step(rk, y, None if d is None else np.atleast_1d(d)[:1])
+        return self.ctrl.step(
+            rk, y, None if d is None else np.atleast_1d(d)[:1]
+        )
 
 
 # [snippet:pcc_gpc]
-pcc = PredictorCorrector(hfcm, hp=8, u_min=0.0, u_max=1.0)
-gpc = FuzzyMPC(hfcm, hp1=1, hp2=15, hc=2, lam=50.0, imc=False, u_min=0.0, u_max=1.0, du_max=0.2)
-runs = [simulate_closed_loop(WaterHeater(), _Flow(c), r, disturbance=D, x0=x0, u0=[0.4], label=lab)
-        for c, lab in [(pcc, "PCC-HFCM"), (gpc, "GPC-HFCM")]]
+limits = dict(u_min=0.0, u_max=1.0)
+pcc = PredictorCorrector(hfcm, hp=8, **limits)
+gpc = FuzzyMPC(
+    hfcm, hp1=1, hp2=15, hc=2, lam=50.0, imc=False, du_max=0.2, **limits
+)
+runs = []
+for ctrl, label in [(pcc, "PCC-HFCM"), (gpc, "GPC-HFCM")]:
+    # _Flow passes the measured flow rate to the controller
+    runs.append(
+        simulate_closed_loop(
+            WaterHeater(),
+            _Flow(ctrl),
+            r,
+            disturbance=D,
+            x0=x0,
+            u0=[0.4],
+            label=label,
+        )
+    )
 # [/snippet:pcc_gpc]
 from scipy.optimize import minimize  # noqa: E402
 
 
 def pi_ise(q):
     K, Ti = np.exp(q)
-    res = simulate_closed_loop(WaterHeater(), PIController(K, Ti, wh.dt, 0.0, 1.0), r, disturbance=D, x0=x0,
-                               u0=[0.4])
+    res = simulate_closed_loop(
+        WaterHeater(),
+        PIController(K, Ti, wh.dt, 0.0, 1.0),
+        r,
+        disturbance=D,
+        x0=x0,
+        u0=[0.4],
+    )
     return float(res.ise[0])
 
 
-opt = minimize(pi_ise, np.log([0.05, 30.0]), method="Nelder-Mead", options={"maxiter": 80, "xatol": 1e-2})
+opt = minimize(
+    pi_ise,
+    np.log([0.05, 30.0]),
+    method="Nelder-Mead",
+    options={"maxiter": 80, "xatol": 1e-2},
+)
 K, Ti = np.exp(opt.x)
 pi = PIController(K=K, Ti=Ti, dt=wh.dt, u_min=0.0, u_max=1.0)
-runs.append(simulate_closed_loop(WaterHeater(), pi, r, disturbance=D, x0=x0, u0=[0.4],
-                                 label=f"PI (K={K:.3f}, Ti={Ti:.0f} s)"))
+runs.append(
+    simulate_closed_loop(
+        WaterHeater(),
+        pi,
+        r,
+        disturbance=D,
+        x0=x0,
+        u0=[0.4],
+        label=f"PI (K={K:.3f}, Ti={Ti:.0f} s)",
+    )
+)
 for res in runs:
-    print(f"{res.label:24s} ISE = {res.ise[0] * wh.dt:8.1f}   TV(u) = {res.total_variation[0]:.2f}")
-axes = plot_closed_loop(runs, output_names=["$T_{out}$ [°C]"], input_names=["u"], time_unit="s", u_limits=[0, 1])
+    print(
+        f"{res.label:24s} ISE = {res.ise[0] * wh.dt:8.1f}   TV(u) = {res.total_variation[0]:.2f}"
+    )
+axes = plot_closed_loop(
+    runs,
+    output_names=["$T_{out}$ [°C]"],
+    input_names=["u"],
+    time_unit="s",
+    u_limits=[0, 1],
+)
 axes[0].figure.tight_layout()
-RESULTS = {"ex56_ise": [float(res.ise[0] * wh.dt) for res in runs], "ex56_tv": [float(res.total_variation[0]) for res in runs]}
+RESULTS = {
+    "ex56_ise": [float(res.ise[0] * wh.dt) for res in runs],
+    "ex56_tv": [float(res.total_variation[0]) for res in runs],
+}

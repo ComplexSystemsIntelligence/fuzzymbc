@@ -22,7 +22,7 @@ from fuzzymbc.plotting import PALETTE, plot_mmf_partition, tag_data_source
 
 bj = load_box_jenkins()
 nd = 3
-X = np.column_stack([bj.u[:296 - nd], bj.y[nd - 1:295]])       # [u(k-2), y(k)]
+X = np.column_stack([bj.u[: 296 - nd], bj.y[nd - 1 : 295]])  # [u(k-2), y(k)]
 y = bj.y[nd:296]
 # [snippet:build]
 mmf = MMFModel(n_nodes=30).fit(X, y)
@@ -48,7 +48,14 @@ fig.tight_layout()
 t = np.arange(len(y)) * 9 / 60
 fig2, ax = plt.subplots(figsize=(8, 2.6))
 ax.plot(t, y, color="black", lw=1.0, label="measured")
-ax.plot(t, model.predict(X), color=PALETTE[0], ls="--", lw=1.0, label="MMF model (one step ahead)")
+ax.plot(
+    t,
+    model.predict(X),
+    color=PALETTE[0],
+    ls="--",
+    lw=1.0,
+    label="MMF model (one step ahead)",
+)
 ax.set_xlabel("time [min]")
 ax.set_ylabel("CO$_2$ [%]")
 ax.legend(fontsize=8, frameon=False)

@@ -36,29 +36,64 @@ rng = np.random.default_rng(0)
 u = rng.uniform(1.0, 2.0, 1000)
 y = HammersteinSystem().simulate(u)[:, 0]
 ant = RuleAntecedent([Partition.ruspini([1.0, 2.0], name="u(k-1)")])
-models = {est: FuzzyNARX(TSModel(antecedent=ant, antecedent_features=[1], estimation=est), na=1, nb=1).fit(u, y)
-          for est in ("local", "global")}
+models = {
+    est: FuzzyNARX(
+        TSModel(antecedent=ant, antecedent_features=[1], estimation=est),
+        na=1,
+        nb=1,
+    ).fit(u, y)
+    for est in ("local", "global")
+}
 r = np.repeat([4.5, 5.5, 7.0, 4.2, 6.0, 7.5, 5.0, 4.5, 6.5, 5.0], 50)
 
 # [snippet:configs]
+settings = dict(hp1=1, hp2=5, hc=1, lam=0.0, u_min=1.0, u_max=2.0)
+choices = itertools.product(
+    ("local", "global"),
+    ("lpv", "taylor"),
+    ("nonlinear", "linear"),
+    (False, True),
+)
 rows, runs = [], {}
-for est, lin, free, imc in itertools.product(("local", "global"), ("lpv", "taylor"), ("nonlinear", "linear"),
-                                             (False, True)):
-    ctrl = FuzzyMPC(models[est], hp1=1, hp2=5, hc=1, lam=0.0, linearization=lin, free_response=free, imc=imc,
-                    u_min=1.0, u_max=2.0)
-    res = simulate_closed_loop(HammersteinSystem(), ctrl, r, label=f"{est}/{lin}/{free}/{'IMC' if imc else '-'}")
-    rows.append({"identification": est, "linearization": lin, "free response": free, "IMC": imc,
-                 "MSE": float(res.mse[0])})
-    runs[res.label] = res
-nmpc = FuzzyMPC(models["global"], hp1=1, hp2=5, hc=1, lam=0.0, strategy="nmpc", u_min=1.0, u_max=2.0)
-res_nmpc = simulate_closed_loop(HammersteinSystem(), nmpc, r, label="global model, nonlinear MPC")
+for est, lin, free, imc in choices:
+    ctrl = FuzzyMPC(
+        models[est],
+        linearization=lin,
+        free_response=free,
+        imc=imc,
+        **settings,
+    )
+    label = f"{est}/{lin}/{free}/{'IMC' if imc else '-'}"
+    res = simulate_closed_loop(HammersteinSystem(), ctrl, r, label=label)
+    rows.append(
+        dict(
+            identification=est,
+            linearization=lin,
+            free_response=free,
+            IMC=imc,
+            MSE=float(res.mse[0]),
+        )
+    )
+    runs[label] = res
+nmpc = FuzzyMPC(models["global"], strategy="nmpc", **settings)
+res_nmpc = simulate_closed_loop(
+    HammersteinSystem(), nmpc, r, label="global model, nonlinear MPC"
+)
 table = pd.DataFrame(rows)
 print(table.to_string(index=False))
 print(f"nonlinear MPC (global model): MSE = {res_nmpc.mse[0]:.4f}")
 # [/snippet:configs]
 
 shown = [runs["global/taylor/nonlinear/-"], runs["global/lpv/nonlinear/-"]]
-shown[0].label, shown[1].label = "global model, Taylor linearization", "global model, LPV interpretation"
-axes = plot_closed_loop(shown, output_names=["y"], input_names=["u"], u_limits=[1, 2])
+shown[0].label, shown[1].label = (
+    "global model, Taylor linearization",
+    "global model, LPV interpretation",
+)
+axes = plot_closed_loop(
+    shown, output_names=["y"], input_names=["u"], u_limits=[1, 2]
+)
 axes[0].figure.tight_layout()
-RESULTS = {"ex53_table": table.round(4).to_dict("records"), "ex53_nmpc": float(res_nmpc.mse[0])}
+RESULTS = {
+    "ex53_table": table.round(4).to_dict("records"),
+    "ex53_nmpc": float(res_nmpc.mse[0]),
+}

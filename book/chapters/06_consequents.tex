@@ -1,42 +1,61 @@
-\chapter{Identification of the consequents with prior knowledge}\label{ch:prior}
+\chapter{Identification: from least squares to prior knowledge}\label{ch:prior}
 \begin{roadmap}
-Part~II turns data and knowledge into fuzzy models. This first chapter treats the step that every identification method contains: with the antecedents fixed, a Takagi--Sugeno model is linear in its consequent parameters, so they are estimated by least squares. The chapter first looks at the identification problem as a whole (what information is available, how to design the experiment), then derives the global and the local least-squares objectives, and then shows how knowledge about stability, gains, settling times, steady states, monotonicity and structure becomes linear constraints on the parameters. The constrained problem is a quadratic program; its recursive version projects the estimates onto the constraints. The examples show that a few constraints can matter more than more data.
+Part~II turns data and knowledge into fuzzy models. This chapter lays the foundation for all identification methods of the book. It first states the identification problem in the general form used in system identification \cite{ljung:1999}: a set of data, a set of candidate models, a criterion that measures how well a model explains the data, and the estimate that minimizes the criterion. It then solves the problem for models that are linear in their parameters, which gives the method of least squares, and states the general nonlinear problem. Fuzzy models sit in between: with fixed antecedents they are linear in their consequent parameters, which can therefore be estimated in one step, either globally, for the best fit of the whole model, or locally, rule by rule, for rules that keep their meaning. Both are derived, implemented by hand and compared on examples. The recursive version of least squares follows. Only then, once the unconstrained methods are understood, does the chapter add prior knowledge: stability, gains, settling times, steady states, structure and monotonicity become linear constraints, and identification becomes a quadratic program. The antecedents themselves, the fuzzy sets and the rules, are the subject of Chapter~\ref{ch:antecedents}.
 \end{roadmap}
 
 \section{The identification problem}\label{sec:id-problem}
-Identification builds a model from three ingredients: a model structure, data, and prior knowledge. For a fuzzy model the structure consists of the regressors and the scheduling variables (Chapter~\ref{ch:dynfuzzy}), the number and the position of the rules (Chapter~\ref{ch:antecedents}), and the form of the consequents; the parameters are the antecedent membership functions and the consequent coefficients (\cref{fig:id-overview}).
+\paragraph{The ingredients.} System identification builds a mathematical model of a dynamic system from observed data. Following Ljung \cite{ljung:1999}, it has four ingredients.
+\begin{enumerate}
+\item \textbf{The data.} A record $Z^N$ of the input--output pairs $u(k)$, $y(k)$, $k=1,\dots,N$, obtained from normal operation or from a dedicated experiment.
+\item \textbf{The model set.} A family of candidate models parameterized by a vector $\btheta$, written as \emph{predictors}: a model is a rule that computes the output from past data, $\hat y(k|\btheta)=g\bigl(\bphi(k),\btheta\bigr)$, where $\bphi(k)$ is the regressor of Chapter~\ref{ch:dynamic}. The structure of $g$, the choice of the regressors and the number of parameters define the model set; for a fuzzy model they include the scheduling variables, the rules and the form of the consequents.
+\item \textbf{The criterion.} A measure of how well a model explains the data. Almost always it is built from the \emph{prediction errors} $\varepsilon(k,\btheta)=y(k)-\hat y(k|\btheta)$, the parts of the output the model cannot explain, and the most common choice is the mean squared error
+\begin{equation}
+V_N(\btheta)=\frac1N\sum_{k=1}^N\varepsilon(k,\btheta)^2.\label{eq:criterion}
+\end{equation}
+\item \textbf{The estimate.} The parameter vector that minimizes the criterion, $\hat\btheta_N=\arg\min_{\btheta}V_N(\btheta)$.
+\end{enumerate}
+The estimate is then \emph{validated}: the model is tested on data not used for the estimation, in the way it will be used (for control, in simulation, \cref{ex:osp-sim}), and checked against what is known about the process. If it fails, the model set, the data or the criterion is changed, and the loop is repeated (\cref{fig:id-loop}).
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[node distance=5mm and 9mm, every node/.append style={font=\small, text width=30mm}]
-  \node[data] (d) {data\\$u(k)$, $y(k)$};
-  \node[data, below=of d] (k) {prior knowledge\\gains, stability, steady states, structure};
-  \node[block, right=of d, yshift=-6mm] (s) {structure\\regressors, scheduling variables, rules};
-  \node[block, right=of s] (a) {antecedents\\grid or clustering (Ch.~\ref{ch:antecedents})};
-  \node[block, right=of a] (c) {consequents\\least squares under constraints (this chapter)};
-  \node[result, below=10mm of c] (m) {fuzzy model};
-  \draw[arrow] (d) -- (s); \draw[arrow] (k) -- (s);
-  \draw[arrow] (s) -- (a); \draw[arrow] (a) -- (c); \draw[arrow] (c) -- (m);
-  \draw[arrow] (k.east) -- ++(0.4,0) |- ($(c.south)+(0,-0.35)$) -- (c.south);
-  \node[note, text width=40mm] at (6.4,-2.15) {knowledge enters as constraints};
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\small, text width=30mm}]
+  \node[data] (k) at (0,0) {prior knowledge\\physics, experience, purpose};
+  \node[block] (e) at (0,-1.6) {experiment design and data collection: $Z^N$};
+  \node[block] (m) at (4.4,-1.6) {model set: predictors $\hat y(k|\btheta)$};
+  \node[block] (c) at (8.8,-1.6) {criterion $V_N(\btheta)$};
+  \node[block] (t) at (8.8,-3.4) {estimate $\hat\btheta_N=\arg\min V_N$};
+  \node[result] (v) at (4.4,-3.4) {validation: new data, simulation, physics};
+  \node[mdl] (ok) at (0,-3.4) {model accepted};
+  \draw[arrow] (k) -- (e);
+  \draw[arrow] (k.east) -- (4.4,0) -- (m.north);
+  \draw[arrow] (4.4,0) -- (8.8,0) -- (c.north);
+  \draw[arrow] (e) -- (m);
+  \draw[arrow] (m) -- (c);
+  \draw[arrow] (c) -- (t);
+  \draw[arrow] (t) -- (v);
+  \draw[arrow] (v) -- node[above,lbl,text width=12mm,align=center]{passed} (ok);
+  \draw[arrow] (v.south) -- (4.4,-4.6) -- (-2.2,-4.6) -- (-2.2,-1.6) -- (e.west);
+  \node[lbl,anchor=north,text width=70mm,align=center] at (1.1,-4.6) {failed: new data, new model set or new criterion};
 \end{tikzpicture}
 \end{adjustbox}
-\caption[The steps of fuzzy model identification.]{The steps of fuzzy model identification. Data and knowledge shape the structure; the antecedents are found by partitioning or clustering; the consequents are estimated by least squares, with knowledge as constraints.}
-\label{fig:id-overview}
+\caption[The system identification loop.]{The system identification loop. Prior knowledge shapes the experiment, the model set and the criterion; the estimate minimizes the criterion; validation decides whether the loop is repeated.}
+\label{fig:id-loop}
 \end{figure}
 
-\paragraph{Why data are not enough.} Identification data rarely cover all operating regions, and in the regions they cover the excitation may be weak: the process was kept near a few set points, the inputs moved little, feedback made inputs and outputs correlated. Unconstrained least squares then returns local models that fit the data but contradict what is known about the process: unstable local dynamics, gains of the wrong sign, a non-monotonic steady state. Such knowledge is qualitative, but much of it can be written as inequalities on the parameters of the local models. The identification then becomes \emph{fit the data as well as possible, subject to what we know} \cite{abonyi:2000:prior}.
+\paragraph{The information available.} The three sources of information of Chapter~\ref{ch:introduction} enter at different points of the loop. Measured data enter through $Z^N$. Physical and expert knowledge shape the model set (which regressors, which scheduling variables, which structure) and, as this chapter shows, can also restrict the parameters directly. Identification data rarely cover all operating regions, and in the regions they cover the excitation may be weak: the process was kept near a few set points, the inputs moved little, feedback made inputs and outputs correlated. A model that only minimizes the criterion may then fit the data but contradict what is known about the process: unstable local dynamics, gains of the wrong sign, a non-monotonic steady state. The goal of this chapter is therefore, in the end, to \emph{fit the data as well as possible, subject to what we know} \cite{abonyi:2000:prior}.
 
 \paragraph{Designing the experiment.} The data should excite the process over the whole operating range and at the frequencies the controller will act on. For nonlinear processes a common choice is the amplitude-modulated pseudo-random binary signal (APRBS): steps of random amplitude held for random times (\cref{fig:id-aprbs}). Short holds excite the fast dynamics, long holds let the process settle and reveal the steady state; the random amplitudes cover the operating range. Every example of the book that generates data uses a signal of this kind.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
 \begin{tikzpicture}[x=0.11cm,y=1.1cm]
-  \draw[->,fcgray] (0,0) -- (105,0) node[below left,lbl]{$k$};
-  \draw[->,fcgray] (0,0) -- (0,2.2) node[left,lbl]{$u$};
+  \draw[->,fcgray] (0,0) -- (105,0) node[right,lbl]{$k$};
+  \draw[->,fcgray] (0,0) -- (0,2.3) node[left,lbl]{$u$};
   \draw[fcblue,thick] (0,0.9) -- (8,0.9) -- (8,1.7) -- (12,1.7) -- (12,0.3) -- (30,0.3) -- (30,1.3) -- (34,1.3) -- (34,1.9) -- (50,1.9) -- (50,0.6) -- (53,0.6) -- (53,1.1) -- (70,1.1) -- (70,0.2) -- (76,0.2) -- (76,1.5) -- (92,1.5) -- (92,0.8) -- (102,0.8);
-  \draw[decorate,decoration={brace,amplitude=3pt},fcgray] (8,1.78) -- node[above=2pt,lbl,anchor=south west,xshift=-6pt]{short holds: dynamics} (12,1.78);
-  \draw[decorate,decoration={brace,amplitude=3pt},fcgray] (34,1.98) -- node[above=2pt,lbl]{long: steady state} (50,1.98);
+  \draw[decorate,decoration={brace,amplitude=3pt},fcgray] (8,1.78) -- (12,1.78);
+  \draw[fcgray] (10,1.92) -- (10,2.4); \node[lbl,anchor=south west] at (3,2.4) {short holds: dynamics};
+  \draw[decorate,decoration={brace,amplitude=3pt},fcgray] (34,1.98) -- (50,1.98);
+  \node[lbl,anchor=south west] at (34,2.1) {long holds: steady state};
   \node[lbl,anchor=north] at (52,-0.15) {random amplitudes cover the operating range};
 \end{tikzpicture}
 \end{adjustbox}
@@ -44,13 +63,68 @@ Identification builds a model from three ingredients: a model structure, data, a
 \label{fig:id-aprbs}
 \end{figure}
 
-\section{Least-squares estimation of the consequents}\label{sec:ls}
-\subsection{The regression form}
-Let the antecedents be fixed, so that the normalized degrees of fulfillment $\beta_i(k)=\beta_i(\bz(k))$ can be computed for every sample. Write the extended regressor $\bphi_e(k)=[\bphi(k)\T\ 1]\T$ and the consequent parameters of rule $i$ as $\btheta_i$ (the ARX coefficients and the offset). The model output \eqref{eq:ts-linear} is
+\section{Linear regression and least squares}\label{sec:ls-linear}
+\paragraph{The linear regression.} The simplest and most important model sets are linear in their parameters:
+\begin{equation}
+\hat y(k|\btheta)=\bphi(k)\T\btheta.\label{eq:linreg}
+\end{equation}
+The ARX model of Chapter~\ref{ch:dynamic} is of this form, with the regressor of past outputs and inputs and the parameter vector $\btheta=[a_1,\dots,a_{n_a},b_1,\dots,b_{n_b}]\T$; a constant term is included by appending a one to the regressor. The word ``linear'' refers to the parameters, not to the data: the regressor may contain any fixed nonlinear functions of past data, as it will for fuzzy models.
+
+\paragraph{The least-squares estimate.} Stacking the $N$ samples row by row gives the output vector $\by=[y(1),\dots,y(N)]\T$ and the regression matrix $\boldsymbol\Phi$ with rows $\bphi(k)\T$. The criterion \eqref{eq:criterion} becomes a quadratic function of $\btheta$,
+\begin{equation}
+V_N(\btheta)=\frac1N\norm{\by-\boldsymbol\Phi\btheta}^2=\frac1N\bigl(\by\T\by-2\by\T\boldsymbol\Phi\btheta+\btheta\T\boldsymbol\Phi\T\boldsymbol\Phi\btheta\bigr).
+\end{equation}
+Setting its gradient to zero gives the \emph{normal equations} and their solution, the least-squares estimate,
+\begin{equation}
+\boldsymbol\Phi\T\boldsymbol\Phi\,\hat\btheta=\boldsymbol\Phi\T\by,\qquad\hat\btheta=\bigl(\boldsymbol\Phi\T\boldsymbol\Phi\bigr)^{-1}\boldsymbol\Phi\T\by.\label{eq:ls}
+\end{equation}
+Geometrically, $\boldsymbol\Phi\hat\btheta$ is the orthogonal projection of the output vector onto the space spanned by the columns of $\boldsymbol\Phi$: the residual $\by-\boldsymbol\Phi\hat\btheta$ is orthogonal to every regressor. No iteration is needed, and the minimum is unique if $\boldsymbol\Phi$ has full column rank.
+
+\paragraph{Properties.} If the data were generated by $y(k)=\bphi(k)\T\btheta_0+e(k)$ with white noise $e$ of variance $\sigma^2$, uncorrelated with the regressors, the estimate is unbiased, $\mathrm E\,\hat\btheta=\btheta_0$, and its covariance is
+\begin{equation}
+\mathrm{Cov}\,\hat\btheta=\sigma^2\bigl(\boldsymbol\Phi\T\boldsymbol\Phi\bigr)^{-1}.\label{eq:ls-cov}
+\end{equation}
+The matrix $\boldsymbol\Phi\T\boldsymbol\Phi$ measures the information the data contain about each direction of the parameter space. If the input did not move enough, some combination of parameters is poorly determined, $\boldsymbol\Phi\T\boldsymbol\Phi$ is nearly singular, and the estimate is uncertain in that direction; this is the formal meaning of \emph{persistent excitation}. The covariance will return in the recursive estimate and in the use of prior knowledge. Two caveats matter for dynamic models: when the noise is not white (ARMAX, output error), the past outputs in the regressor are correlated with the noise and the ARX estimate is biased; and when the data come from a closed loop, the input is correlated with past noise through the controller.
+
+\paragraph{Weighted least squares.} If the samples deserve different confidence, the criterion weights them, $\sum_kw_k\varepsilon(k)^2=\norm{\by-\boldsymbol\Phi\btheta}^2_{\mathbf W}$ with $\mathbf W=\diag(w_1,\dots,w_N)$, and the estimate is $\hat\btheta=(\boldsymbol\Phi\T\mathbf W\boldsymbol\Phi)^{-1}\boldsymbol\Phi\T\mathbf W\by$. Weighted least squares is the key to the local estimation of fuzzy models below.
+
+\begin{examplebox}[label=ex:arx-ls]{A local ARX model of the two-tank process (first edition, Example 4.1)}
+A second-order ARX model of the two-tank process is identified from small steps around an operating point. The regressors are built, a column of ones is appended for the constant term, and the normal equations \eqref{eq:ls} are solved:
+\pysnippet{examples/03_prior_knowledge/plot_01_arx_least_squares.py}{ls}
+The estimated model has the static gain $\res{ex41_gain}$; the gain of the analytic linearization of the process at the operating point is $\res{ex41_gain_true}$ (\cref{fig:ex41}). The code also shows that one Gauss--Newton step from an arbitrary starting point lands exactly on the least-squares estimate: for a model linear in its parameters, the quadratic criterion is minimized in one step. Near one operating point, least squares and a linear model are all one needs.
+\exfigbox{03_prior_knowledge/plot_01_arx_least_squares_1}{A linear ARX model identified by least squares around an operating point reproduces the small-signal behavior of the two-tank process.}{ex41}
+\end{examplebox}
+
+\section{The nonlinear identification problem}\label{sec:nonlinear-id}
+When the predictor is a nonlinear function of the parameters, $\hat y(k|\btheta)=g(\bphi(k),\btheta)$, the criterion \eqref{eq:criterion} is no longer quadratic, and its minimum has no closed form. It is found by iterative optimization. The Gauss--Newton method linearizes the predictor around the current estimate, $g(\bphi,\btheta+\Delta\btheta)\approx g(\bphi,\btheta)+\mathbf J(k)\Delta\btheta$ with the gradient $\mathbf J(k)=\partial g/\partial\btheta$, solves the resulting linear least-squares problem for the step $\Delta\btheta$, and repeats. Nonlinear identification therefore needs a starting point, may converge to a local minimum, and costs many evaluations of the model; neural networks are trained this way.
+
+A fuzzy model has two kinds of parameters (\cref{fig:id-separable}). The parameters of the \emph{antecedents}, the centers and widths of the membership functions, enter the predictor nonlinearly. The parameters of the \emph{consequents} enter linearly \eqref{eq:ts-linear}. The problem is therefore \emph{separable}: for fixed antecedents the consequents follow from linear least squares in one step. Almost all identification methods for fuzzy models exploit this. They determine the antecedents first, from knowledge, by partitioning the operating range or by clustering the data (Chapter~\ref{ch:antecedents}), and then estimate the consequents as described in the rest of this chapter. The two steps can be alternated, or all parameters can be refined together by gradient methods (Chapter~\ref{ch:online}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\small, text width=34mm}]
+  \node[data] (d) at (0,0) {data $Z^N$ and\\prior knowledge};
+  \node[block] (a) at (5.0,0) {antecedents: fuzzy sets, rules\\(nonlinear in parameters)\\Chapter~\ref{ch:antecedents}};
+  \node[block] (c) at (10.4,0) {consequents: local models\\(linear in parameters)\\this chapter};
+  \node[result] (m) at (11.2,-2.6) {fuzzy model};
+  \draw[arrow] (d) -- (a);
+  \draw[arrow] (a) -- node[above,lbl,text width=10mm,align=center]{$\beta_i(k)$} (c);
+  \draw[arrow] (11.2,0 |- c.south) -- (m);
+  \draw[arrow,dashed] (9.4,0 |- c.south) -- (9.4,-1.5) -- (5.0,-1.5) -- (a.south);
+  \node[note,anchor=north,text width=44mm,align=center] at (7.2,-1.6) {optional: alternate, or refine all parameters together};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The separable structure of fuzzy model identification.]{The separable structure of fuzzy model identification. Once the antecedents are fixed, the normalized degrees of fulfillment $\beta_i(k)$ are known numbers for every sample, and the consequents are estimated by linear least squares.}
+\label{fig:id-separable}
+\end{figure}
+
+\section{Least squares for fuzzy models: global and local}\label{sec:ls}
+\subsection*{The regression form}
+Let the antecedents be fixed, so that the normalized degrees of fulfillment $\beta_i(k)=\beta_i(\bz(k))$ are known numbers for every sample. Write the extended regressor $\bphi_e(k)=[\bphi(k)\T\ 1]\T$ and the consequent parameters of rule $i$ as $\btheta_i$ (the coefficients of the local model and its offset). The model output \eqref{eq:ts-linear} is
 \begin{equation}
 \hat y(k)=\sum_{i=1}^c\beta_i(k)\,\bphi_e(k)\T\btheta_i=\bigl[\beta_1(k)\bphi_e(k)\T\ \cdots\ \beta_c(k)\bphi_e(k)\T\bigr]\,\btheta,\label{eq:ts-regression}
 \end{equation}
-with the stacked parameter vector $\btheta=[\btheta_1\T,\dots,\btheta_c\T]\T$. Stacking the $N$ samples row by row gives the linear regression $\hat{\mathbf y}=\boldsymbol\Phi_g\btheta$, where row $k$ of $\boldsymbol\Phi_g$ is the bracket in \eqref{eq:ts-regression} (\cref{fig:id-matrix}).
+with the stacked parameter vector $\btheta=[\btheta_1\T,\dots,\btheta_c\T]\T$. This is a linear regression \eqref{eq:linreg} with a larger regressor, in which each block is the original regressor weighted by the degree of fulfillment of one rule. Stacking the $N$ samples row by row gives the regression matrix $\boldsymbol\Phi_g$ (\cref{fig:id-matrix}).
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
@@ -60,9 +134,9 @@ with the stacked parameter vector $\btheta=[\btheta_1\T,\dots,\btheta_c\T]\T$. S
     \fill[\c!15] ({0.2+\i*2.3},-1.3) rectangle ({2.3+\i*2.3},1.3);
     \draw[\c,thick] ({0.2+\i*2.3},-1.3) rectangle ({2.3+\i*2.3},1.3);
   }
-  \node at (1.25,0) {$\beta_1(k)\bphi_e(k)\T$};
-  \node at (3.55,0) {$\beta_2(k)\bphi_e(k)\T$};
-  \node at (5.85,0) {$\beta_3(k)\bphi_e(k)\T$};
+  \node at (1.25,0.55) {$\beta_1(k)\bphi_e(k)\T$};
+  \node at (3.55,0.55) {$\beta_2(k)\bphi_e(k)\T$};
+  \node at (5.85,0.55) {$\beta_3(k)\bphi_e(k)\T$};
   \draw[thick,fcgray] (0.2,0.2) -- (7.1,0.2) (0.2,-0.2) -- (7.1,-0.2);
   \node[lbl,anchor=west] at (7.25,0) {row $k$};
   \node[lbl] at (1.25,1.55) {rule 1};
@@ -76,33 +150,60 @@ with the stacked parameter vector $\btheta=[\btheta_1\T,\dots,\btheta_c\T]\T$. S
 \label{fig:id-matrix}
 \end{figure}
 
-\subsection{Global and local objectives}
-\paragraph{Global least squares} minimizes the prediction error of the whole model,
+\subsection*{Global least squares}
+Global least squares minimizes the prediction error of the whole model,
 \begin{equation}\label{eq:global}
-J_g(\btheta)=\sum_{k=1}^N\Bigl(y(k)-\sum_i\beta_i(k)\,\bphi_e(k)\T\btheta_i\Bigr)^2=\norm{\mathbf y-\boldsymbol\Phi_g\btheta}^2,
+J_g(\btheta)=\sum_{k=1}^N\Bigl(y(k)-\sum_i\beta_i(k)\,\bphi_e(k)\T\btheta_i\Bigr)^2=\norm{\by-\boldsymbol\Phi_g\btheta}^2,
 \end{equation}
-with the solution $\hat\btheta=(\boldsymbol\Phi_g\T\boldsymbol\Phi_g)^{-1}\boldsymbol\Phi_g\T\mathbf y$. All rules are estimated together; the rules cooperate to fit the data.
+with the solution $\hat\btheta=(\boldsymbol\Phi_g\T\boldsymbol\Phi_g)^{-1}\boldsymbol\Phi_g\T\by$. All rules are estimated together, and they cooperate: where two rules overlap, the data can be explained by many combinations of their parameters, and the estimate picks the combination that fits best, regardless of what each rule means alone. The result is the most accurate model the antecedents allow, with rules that are basis functions rather than local models (the global interpretation of Section~\ref{sec:local-global}). Since the regressor has $c$ times as many columns as the local model, global estimation also needs more data and is more sensitive to poorly excited regions.
 
-\paragraph{Local (weighted) least squares} fits every rule as a local model of the data in its region, weighted by its degree of fulfillment,
+\subsection*{Local (weighted) least squares}
+Local least squares fits every rule as a local model of the data in its own region, weighted by its degree of fulfillment:
 \begin{equation}\label{eq:local}
 J_l(\btheta)=\sum_{i=1}^c\sum_{k=1}^N\beta_i(k)\bigl(y(k)-\bphi_e(k)\T\btheta_i\bigr)^2.
 \end{equation}
-The problem decouples into $c$ weighted least-squares problems, $\hat\btheta_i=(\boldsymbol\Phi_e\T\mathbf W_i\boldsymbol\Phi_e)^{-1}\boldsymbol\Phi_e\T\mathbf W_i\mathbf y$ with $\mathbf W_i=\diag(\beta_i(1),\dots,\beta_i(N))$. Each rule is fitted as if it were alone.
+The problem decouples into $c$ separate weighted least-squares problems,
+\begin{equation}
+\hat\btheta_i=\bigl(\boldsymbol\Phi_e\T\mathbf W_i\boldsymbol\Phi_e\bigr)^{-1}\boldsymbol\Phi_e\T\mathbf W_i\by,\qquad\mathbf W_i=\diag\bigl(\beta_i(1),\dots,\beta_i(N)\bigr),\label{eq:local-solution}
+\end{equation}
+each of the size of the local model. Each rule is fitted as if it were alone, to the data it is responsible for: samples deep in its region count fully, samples at its border count little, samples outside not at all. The rule therefore approximates the local behavior of the process, its local linearization, and the model may be read and linearized in the LPV way. The price is a larger output error, because the rules do not compensate each other where they overlap.
 
 \paragraph{Combined objective.} The two can be mixed, $J=(1-\omega)J_g+\omega J_l$ with $0\le\omega\le1$, trading accuracy for interpretability.
 
-Section~\ref{sec:local-global} showed the consequences: global estimates predict better, local estimates keep the meaning of the rules as local linearizations, and only locally estimated models may be linearized in the LPV way. Both objectives are linear least-squares problems, solved in one step.
+\begin{examplebox}[label=ex:gl-ls]{Global and local least squares, by hand and with the package}
+The function $y=2\tanh x+0.3x$ is modeled with four rules on a Ruspini partition with peaks at $-3,-1,1,3$ from 300 noisy samples. The normalized degrees of fulfillment are computed, and both estimates are obtained directly from \eqref{eq:global} and \eqref{eq:local-solution}:
+\pysnippet{examples/03_prior_knowledge/plot_00_global_local_ls.py}{byhand}
+The global estimate has the slopes $0.88$, $1.05$, $1.06$, $0.83$ at the four peaks, the local estimate $0.45$, $1.28$, $1.21$, $0.43$, and the true tangents are $0.32$, $1.14$, $1.14$, $0.32$: the local rules follow the curve, the global rules level it out. The package computes the same numbers:
+\pysnippet{examples/03_prior_knowledge/plot_00_global_local_ls.py}{package}
+The global model fits the function better (error $\res{gl_rmse_global}$ against $\res{gl_rmse_local}$), but the slopes of its rules are wrong (slope error $\res{gl_slope_global}$ against $\res{gl_slope_local}$, \cref{fig:id-gl}). If the model is only used to predict, the global estimate is better; if its rules are read, constrained or used as local linear models by a controller, the local estimate is the right one. The local interpretation of the rules is a property of the estimation, not of the model structure.
+\exfigbox{03_prior_knowledge/plot_00_global_local_ls_1}{Global and local least squares. (a) The four normalized degrees of fulfillment. (b) The globally estimated model: a good fit, but rules (solid) that differ from the tangents (dotted). (c) The locally estimated model: rules close to the tangents, a larger output error between them.}{id-gl}
+\end{examplebox}
+
+\section{Recursive least squares}\label{sec:rls}
+When the model must follow a changing process, or data arrive one sample at a time, the estimate is updated at every sample instead of being recomputed from all data. Recursive least squares (RLS) does this exactly: it propagates the estimate $\btheta_k$ and the matrix $\mathbf P_k$, proportional to its covariance \eqref{eq:ls-cov}, with a forgetting factor $\lambda_f\le1$:
+\begin{equation}\label{eq:rls}
+\btheta_k=\btheta_{k-1}+\frac{\mathbf P_{k-1}\bphi_k\bigl(y_k-\bphi_k\T\btheta_{k-1}\bigr)}{\lambda_f+\bphi_k\T\mathbf P_{k-1}\bphi_k},\qquad
+\mathbf P_k=\frac1{\lambda_f}\Bigl(\mathbf P_{k-1}-\frac{\mathbf P_{k-1}\bphi_k\bphi_k\T\mathbf P_{k-1}}{\lambda_f+\bphi_k\T\mathbf P_{k-1}\bphi_k}\Bigr).
+\end{equation}
+The update corrects the previous estimate in proportion to the new prediction error; the gain is large in the directions where $\mathbf P$ is large, that is, where the parameters are still uncertain. With $\lambda_f=1$ and a large initial $\mathbf P_0$ the recursion gives the same result as batch least squares. With $\lambda_f<1$ old data are discounted geometrically, and the estimator effectively remembers the last $1/(1-\lambda_f)$ samples. For fuzzy models RLS runs on the regressor \eqref{eq:ts-regression} of the global objective, or once per rule with the weights $\beta_i(k)$ for the local objective.
+
+\begin{examplebox}[label=ex:rls]{Following a change of gain}
+The first-order process $y(k)=0.8\,y(k-1)+b\,u(k-1)+e(k)$ doubles its gain at $k=400$, $b$ changing from 0.2 to 0.4. RLS is run sample by sample, written out as \eqref{eq:rls} and checked against the package function:
+\pysnippet{examples/03_prior_knowledge/plot_06_recursive_ls.py}{rls}
+Without forgetting the estimate of $b$ creeps towards the new value and reaches only $\res{rls_b_end_1}$ after 400 samples, because the old data still count as much as the new ones; with $\lambda_f=0.98$ it reaches $\res{rls_b_end_098}$ within some fifty samples, at the price of more noise in the estimates (\cref{fig:id-rls}).
+\exfigbox{03_prior_knowledge/plot_06_recursive_ls_1}{Recursive least squares estimates of the two parameters of a first-order process whose gain doubles at $k=400$, without and with forgetting.}{id-rls}
+\end{examplebox}
 
 \section{Prior knowledge as linear constraints}\label{sec:constraints}
-Consider the local SISO ARX model of rule $i$,
+The methods so far use only data. Consider again the local SISO ARX model of rule $i$,
 \begin{equation}
 y(k)=a_{i,1}y(k-1)+\dots+a_{i,n_a}y(k-n_a)+b_{i,1}u(k-n_d)+\dots+b_{i,n_b}u(k-n_d-n_b+1)+c_i,\label{eq:rule-local}
 \end{equation}
-with $\btheta_i=[a_{i,1},\dots,a_{i,n_a},b_{i,1},\dots,b_{i,n_b},c_i]\T$. The properties of Section~\ref{sec:local-dynamics} are functions of these parameters, and many of them can be written as linear inequalities (\code{arx\_constraints}, \cref{tab:constraints}).
+with $\btheta_i=[a_{i,1},\dots,a_{i,n_a},b_{i,1},\dots,b_{i,n_b},c_i]\T$. The properties of Section~\ref{sec:local-dynamics}, stability, gain, time constant and steady state, are functions of these parameters, and many of them can be written as linear inequalities (\cref{tab:constraints}). This is what makes prior knowledge usable in identification: a linear inequality on the parameters keeps the estimation a convex problem.
 
 \begin{table}[htbp]\centering\small
 \caption{Prior knowledge and the corresponding linear constraints on the parameters of a local ARX model.}\label{tab:constraints}
-\begin{tabular}{p{0.24\textwidth}p{0.68\textwidth}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 knowledge & linear constraints on $\btheta_i$\\
 \midrule
@@ -115,7 +216,7 @@ steady state $y_s$ at $u_s$ & $y_{s,\min}(1-\sum_ja_{i,j})\le u_s\sum_jb_{i,j}+c
 Hammerstein structure & $a_{i,j}=a_{l,j}$ for all rules $i,l$ (equality)\\
 monotone grid model & consequents increase along the terms of an input\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \begin{description}
@@ -131,20 +232,20 @@ Constraints may be \emph{global} (the same for every rule) or \emph{local}: the 
 \section{Constrained estimation by quadratic programming}\label{sec:qp}
 With the constraints collected as $\mathbf G\btheta\le\mathbf h$ and $\mathbf G_e\btheta=\mathbf h_e$, the identification is the quadratic program
 \begin{equation}\label{eq:qp}
-\min_{\btheta}\ \btheta\T\boldsymbol\Phi\T\boldsymbol\Phi\btheta-2\mathbf y\T\boldsymbol\Phi\btheta\quad\text{subject to}\quad\mathbf G\btheta\le\mathbf h,\ \ \mathbf G_e\btheta=\mathbf h_e,
+\min_{\btheta}\ \btheta\T\boldsymbol\Phi\T\boldsymbol\Phi\btheta-2\by\T\boldsymbol\Phi\btheta\quad\text{subject to}\quad\mathbf G\btheta\le\mathbf h,\ \ \mathbf G_e\btheta=\mathbf h_e,
 \end{equation}
-where $\boldsymbol\Phi$ is the regression matrix of the chosen objective. Its solution is unique when $\boldsymbol\Phi$ has full column rank. Geometrically (\cref{fig:id-qp}), the level sets of the least-squares cost are ellipsoids around the unconstrained estimate; when this estimate violates the knowledge, the constrained estimate is the point of the feasible region on the smallest ellipsoid. It differs from the unconstrained estimate mostly in the directions that the data determine poorly, which are the elongated axes of the ellipsoids: knowledge supplies exactly the information that the data lack.
+where $\boldsymbol\Phi$ is the regression matrix of the chosen objective (for the local objective, the block-diagonal stack of the weighted local problems). Its solution is unique when $\boldsymbol\Phi$ has full column rank. Geometrically (\cref{fig:id-qp}), the level sets of the least-squares cost are ellipsoids around the unconstrained estimate, elongated in the directions that the data determine poorly \eqref{eq:ls-cov}. When the unconstrained estimate violates the knowledge, the constrained estimate is the point of the feasible region on the smallest ellipsoid. It differs from the unconstrained estimate mostly along the elongated axes: knowledge supplies exactly the information that the data lack.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
 \begin{tikzpicture}[x=1cm,y=1cm]
   \fill[fcgreen!12] (-0.5,-1.2) -- (3.2,-1.2) -- (1.2,2.6) -- (-0.5,2.6) -- cycle;
   \draw[fcgreen!70!black,thick] (3.2,-1.2) -- (1.2,2.6);
-  \node[lbl,fcgreen!60!black,anchor=west] at (-0.4,2.3) {feasible: what we know};
+  \node[lbl,fcgreen!60!black,anchor=north west,align=left] at (-0.45,2.55) {feasible:\\what we know};
   \foreach \s in {0.5,1.0,1.6,2.2} \draw[fcbrand!70,rotate around={25:(3.4,1.4)}] (3.4,1.4) ellipse ({1.9*\s} and {0.55*\s});
-  \fill[fcverm] (3.4,1.4) circle (2pt) node[right,lbl]{unconstrained LS};
+  \fill[fcverm] (3.4,1.4) circle (2pt) node[above right,lbl,fill=white,inner sep=1pt]{unconstrained LS};
   \fill[fcblue] (2.12,0.85) circle (2.2pt);
-  \node[lbl,fcblue,anchor=north east] at (2.05,0.8) {constrained estimate};
+  \node[lbl,fcblue,anchor=north east,fill=fcgreen!12,inner sep=1pt] at (2.0,0.75) {constrained estimate};
   \draw[->,thick,fcgray] (4.5,-1.0) -- node[below,lbl,sloped]{poorly determined} (5.8,-0.4);
   \node[lbl] at (6.6,2.4) {cost contours};
 \end{tikzpicture}
@@ -153,74 +254,71 @@ where $\boldsymbol\Phi$ is the regression matrix of the chosen objective. Its so
 \label{fig:id-qp}
 \end{figure}
 
-\pkg{} solves \eqref{eq:qp} with OSQP \cite{stellato:2020}, after equilibrating the constraint rows and with solution polishing, which gives the accuracy that parameter estimation needs.
+\pkg{} solves \eqref{eq:qp} with OSQP \cite{stellato:2020}, after equilibrating the constraint rows and with solution polishing, which gives the accuracy that parameter estimation needs (\cref{alg:cls}).
 
 \begin{algobox}{Constrained identification of TS consequents}{cls}
 \KwIn{data $u(k)$, $y(k)$; antecedents; constraints $\mathbf G,\mathbf h,\mathbf G_e,\mathbf h_e$; objective (global, local or combined)}
 build the regressors $\bphi_e(k)$ and compute the degrees of fulfillment $\beta_i(k)$\;
-build $\boldsymbol\Phi$ and $\mathbf y$ for the objective \eqref{eq:global} or \eqref{eq:local}\;
+build $\boldsymbol\Phi$ and $\by$ for the objective \eqref{eq:global} or \eqref{eq:local}\;
 \eIf{no constraints}{$\hat\btheta\leftarrow$ least-squares solution\;}{$\hat\btheta\leftarrow$ solution of the QP \eqref{eq:qp}\;}
 \KwOut{consequents $\hat\btheta_1,\dots,\hat\btheta_c$}
 \end{algobox}
 \index{constrained identification}\index{quadratic programming}\index{arx_constraints@\code{arx\_constraints}}
 
-\section{Recursive estimation and projection}\label{sec:rls-projection}
-When the model must follow a changing process, the parameters are updated at every sample. Recursive least squares with forgetting factor $\lambda\le1$,
-\begin{equation}\label{eq:rls}
-\btheta_k=\btheta_{k-1}+\frac{\mathbf P_{k-1}\bphi_k\bigl(y_k-\bphi_k\T\btheta_{k-1}\bigr)}{\lambda+\bphi_k\T\mathbf P_{k-1}\bphi_k},\qquad
-\mathbf P_k=\frac1\lambda\Bigl(\mathbf P_{k-1}-\frac{\mathbf P_{k-1}\bphi_k\bphi_k\T\mathbf P_{k-1}}{\lambda+\bphi_k\T\mathbf P_{k-1}\bphi_k}\Bigr),
-\end{equation}
-does not handle constraints, but its covariance $\mathbf P$ tells how well each direction of the parameter space is determined. The constrained estimate closest to the recursive estimate in the metric $\mathbf P^{-1}$,
+\paragraph{Recursive estimation with constraints.} RLS \eqref{eq:rls} does not handle constraints, but its matrix $\mathbf P$ tells how well each direction of the parameter space is determined. The constrained estimate closest to the recursive estimate in the metric $\mathbf P^{-1}$,
 \begin{equation}\label{eq:projection}
 \min_{\btheta}\ (\btheta-\hat\btheta_k)\T\mathbf P_k^{-1}(\btheta-\hat\btheta_k)\quad\text{subject to the constraints},
 \end{equation}
-moves the poorly determined directions and keeps the well determined ones, the recursive counterpart of \cref{fig:id-qp} (\code{project\_onto\_constraints}). With equality constraints only the solution is explicit. This projection is the basis of the adaptive grey-box controller of Chapter~\ref{ch:adaptive} and of the projection algorithm for fuzzy Hammerstein models (Chapter~\ref{ch:block}).
+moves the poorly determined directions and keeps the well determined ones, the recursive counterpart of \cref{fig:id-qp} (\code{project\_onto\_constraints})\label{sec:rls-projection}. With equality constraints only, the solution is explicit. This projection is the basis of the adaptive grey-box controller of Chapter~\ref{ch:adaptive} and of the projection algorithm for fuzzy Hammerstein models (Chapter~\ref{ch:block}).
 
-\begin{summarybox}{Consequent identification with prior knowledge}
+\begin{sloppypar}\paragraph{In \pkg{}.} The functions of \code{fuzzymbc.identify} implement the chapter:\end{sloppypar}
+\begin{apibox}{fuzzymbc.identify}
+\code{estimate\_consequents(B, X, Y, estimation, local\_weight, constraints)}: least squares under constraints; \code{LinearConstraints(A, b, Aeq, beq)}, added with \code{+}; \code{arx\_constraints(n\_rules, na, nb, stable, gain, settling, steady\_state, hammerstein, ...)}; \code{grid\_monotonicity}; \code{recursive\_least\_squares}; \code{project\_onto\_constraints}. A \code{TSModel} takes the constraints as \code{constraints=...}, or as a function of the model when they depend on its antecedents.
+\end{apibox}
+
+\begin{examplebox}[label=ex:hammerstein-prior]{Prior knowledge for a Hammerstein system (first edition, Example 4.2)}
+A two-rule fuzzy model of the Hammerstein system of \cref{ex:linearize-hammerstein} is identified from noisy data, once without and once with the knowledge that the process has one common dynamics (equal autoregressive coefficients in all rules) and is stable:
+\pysnippet{examples/03_prior_knowledge/plot_02_hammerstein_prior.py}{prior}
+Without the constraints the global estimate gives the two rules different dynamics ($a_{1,1}=\res{ex42_a_global_0}$ and $a_{2,1}=\res{ex42_a_global_1}$), although the process has one pole, 0.9. With them the dynamics are common ($a_{i,1}=\res{ex42_a_prior_0}$) and the steady state stays accurate (maximal error $\res{ex42_ss_err_prior}$, \cref{fig:ex42}). Two equality constraints remove a freedom that the data could not resolve.
+\exfigbox{03_prior_knowledge/plot_02_hammerstein_prior_1}{Prior knowledge (common dynamics, stability) removes the physically meaningless freedom of the global estimate; the smoothed blend of the two linearizations is shown for reference.}{ex42}
+\end{examplebox}
+
+\begin{examplebox}[label=ex:stability-region]{Stability as linear constraints (first edition, Example 4.4)}
+For a second-order local model the three inequalities of \cref{tab:constraints} describe the stability triangle exactly. The example draws random parameter pairs and checks them against the poles:
+\pysnippet{examples/03_prior_knowledge/plot_03_stability_region.py}{regions}
+For all pairs the exact triangle coincides with stability (\res{ex44_exact_ok}); every pair inside the more restrictive conditions of the first edition is stable (\res{ex44_book_ok}), and these pairs have real, positive poles (\cref{fig:ex44}).
+\exfigbox[0.62\linewidth]{03_prior_knowledge/plot_03_stability_region_1}{The stability triangle of a second-order local model is described exactly by three linear inequalities; the conditions of the first edition select its non-oscillating part.}{ex44}
+\end{examplebox}
+
+\begin{examplebox}[label=ex:rig]{Measured data and prior knowledge: the liquid level rig (first edition, Examples 4.5--4.6)}
+Six rules on the level of the lower tank of the laboratory rig carry second-order local models. The 1400 measured samples are fitted three times: without constraints, with stability and gain constraints, and in addition with settling-time constraints that encode the first-principles knowledge $T\propto\sqrt h$:
+\pysnippet{examples/03_prior_knowledge/plot_04_liquid_level_rig.py}{constraints}
+The estimates are compared with three measured step responses not used for identification (\cref{fig:ex46}). The unconstrained estimate violates the stability and gain conditions; the constrained estimates satisfy them; the settling-time constraints reduce the step-response error at the three levels from $\res{ex46_step_rmse_0_0}$, $\res{ex46_step_rmse_1_0}$, $\res{ex46_step_rmse_2_0}$ to $\res{ex46_step_rmse_0_2}$, $\res{ex46_step_rmse_1_2}$, $\res{ex46_step_rmse_2_2}$. The fit to the identification data is almost the same: the information missing from the data is supplied by knowledge.
+\exfigbox[0.8\linewidth]{03_prior_knowledge/plot_04_liquid_level_rig_1}{Measured step responses of the liquid level rig at three levels and the responses of the local models: settling-time constraints derived from first principles make the local dynamics right.}{ex46}
+\end{examplebox}
+
+\begin{examplebox}[label=ex:bj-monotone]{A monotone model of the gas furnace (first edition, Example 4.8)}
+A $4\times4$ zero-order grid model of the measured Box--Jenkins gas furnace data \cite{box:1970} is identified without and with monotonicity constraints:
+\pysnippet{examples/03_prior_knowledge/plot_05_box_jenkins_monotone.py}{monotone}
+Without constraints it fits slightly better (MSE $\res{ex48_mse_free}$ against $\res{ex48_mse_mono}$), but the unconstrained surface has a physically impossible shape in the rules that see few data; the monotone surface is physically sound (\cref{fig:ex48}).
+\exfigbox{03_prior_knowledge/plot_05_box_jenkins_monotone_1}{Without constraints the rules with few data take arbitrary values (a); monotonicity constraints give a physically sound surface at almost the same fit (b).}{ex48}
+\end{examplebox}
+
+\begin{summarybox}{Identification with prior knowledge}
 \begin{itemize}
-\item With fixed antecedents a TS model is a linear regression in its consequents. Global LS predicts best; local LS keeps the rules interpretable; both are one linear solve.
-\item Stability, gain, settling time, steady state, structure and monotonicity are linear constraints on the consequents; the constrained estimate is a QP.
-\item Constraints change the estimate mainly in the directions the data do not determine.
-\item Recursive estimates are projected onto the constraints in the metric of the RLS covariance.
+\item Identification: data $Z^N$, a model set of predictors $\hat y(k|\btheta)$, a criterion $V_N(\btheta)$ built from prediction errors, the estimate $\hat\btheta_N=\arg\min V_N$, and validation.
+\item Models linear in their parameters are estimated by least squares in one step; the covariance $\sigma^2(\boldsymbol\Phi\T\boldsymbol\Phi)^{-1}$ shows which directions the data determine.
+\item Fuzzy models are separable: with fixed antecedents the consequents are a linear regression. Global LS predicts best; local weighted LS keeps the rules as local linearizations.
+\item RLS updates the estimate sample by sample; forgetting lets it follow changes.
+\item Stability, gain, settling time, steady state, structure and monotonicity are linear constraints on the consequents; the constrained estimate is a QP that changes the estimate mainly in the directions the data do not determine.
 \end{itemize}
 \end{summarybox}
 
-\section{Using it in \pkg{}}
-\begin{apibox}{fuzzymbc.identify}
-\code{estimate\_consequents(B, X, Y, objective, local\_weight, constraints)}: least squares under constraints; \code{LinearConstraints(A, b, Aeq, beq)}, added with \code{+}; \code{arx\_constraints(n\_rules, na, nb, stable, gain, settling, steady\_state, hammerstein, ...)}; \code{grid\_monotonicity}; \code{recursive\_least\_squares}; \code{project\_onto\_constraints}. A \code{TSModel} takes the constraints as \code{constraints=...}, or as a function of the model when they depend on its antecedents.
-\end{apibox}
-\pysnippet{examples/03_prior_knowledge/plot_02_hammerstein_prior.py}{prior}
-
-\section{Examples}
-\subsection{Least squares and a linear ARX model (Example 4.1)}
-A second-order ARX model of the two-tank process identified around an operating point has the static gain $\res{ex41_gain}$; the gain of the linearized first-principles model is $\res{ex41_gain_true}$ (\cref{fig:ex41}). Near one operating point, least squares and a linear model are all one needs.
-\exfig{03_prior_knowledge/plot_01_arx_least_squares_1}[A local linear ARX model.]{A linear ARX model identified by least squares around an operating point reproduces the small-signal behavior of the two-tank process (Example 4.1).}{ex41}
-
-\subsection{Hammerstein system with prior knowledge (Example 4.2)}
-From noisy data the global estimate gives the two rules different dynamics ($a_{1,1}=\res{ex42_a_global_0}$ and $a_{2,1}=\res{ex42_a_global_1}$), although the process has one. Imposing the Hammerstein structure (equal autoregressive coefficients) and stability makes the dynamics common ($a_{i,1}=\res{ex42_a_prior_0}$) and leaves the steady state accurate (maximal error $\res{ex42_ss_err_prior}$, \cref{fig:ex42}).
-\exfig{03_prior_knowledge/plot_02_hammerstein_prior_1}[Hammerstein system with prior knowledge.]{Prior knowledge (common dynamics, stability) removes the physically meaningless freedom of the global estimate; the smoothed blend of the two linearizations is shown for reference (Example 4.2).}{ex42}
-
-\subsection{Stability as linear constraints (Example 4.4)}
-For random parameter pairs the exact triangle coincides with stability (\res{ex44_exact_ok}); every pair inside the conditions of the first edition is stable (\res{ex44_book_ok}), and these pairs have real, positive poles (\cref{fig:ex44}).
-\pysnippet{examples/03_prior_knowledge/plot_03_stability_region.py}{regions}
-\exfig[0.62\textwidth]{03_prior_knowledge/plot_03_stability_region_1}[Linear stability conditions.]{The stability triangle of a second-order local model is described exactly by three linear inequalities; the conditions of the first edition select its non-oscillating part (Example 4.4).}{ex44}
-
-\subsection{Liquid level rig: measured data and prior knowledge (Examples 4.5--4.6)}
-Six rules on the level of the lower tank carry second-order local models. The 1400 measured samples of the laboratory rig are fitted by three estimates, which are then compared with three measured step responses not used for identification (\cref{fig:ex46}). The unconstrained estimate violates the stability and gain conditions; the constrained estimates satisfy them; the settling-time constraints, which encode $T\propto\sqrt h$, reduce the step-response error at the three levels from $\res{ex46_step_rmse_0_0}$, $\res{ex46_step_rmse_1_0}$, $\res{ex46_step_rmse_2_0}$ to $\res{ex46_step_rmse_0_2}$, $\res{ex46_step_rmse_1_2}$, $\res{ex46_step_rmse_2_2}$. The fit to the identification data is almost the same: the information missing from the data is supplied by knowledge.
-\pysnippet{examples/03_prior_knowledge/plot_04_liquid_level_rig.py}{constraints}
-\exfig{03_prior_knowledge/plot_04_liquid_level_rig_1}[Liquid level rig: measured step responses.]{Measured step responses of the liquid level rig at three levels and the responses of the local models: settling-time constraints derived from first principles make the local dynamics right (Examples 4.5--4.6).}{ex46}
-
-\subsection{Monotone grid model of the Box--Jenkins furnace (Example 4.8)}
-A $4\times4$ zero-order grid model of the measured gas furnace data fits slightly better without constraints (MSE $\res{ex48_mse_free}$) than with monotonicity constraints ($\res{ex48_mse_mono}$), but the unconstrained surface has a physically impossible shape in the rules that see few data (\cref{fig:ex48}).
-\pysnippet{examples/03_prior_knowledge/plot_05_box_jenkins_monotone.py}{monotone}
-\exfig{03_prior_knowledge/plot_05_box_jenkins_monotone_1}[Monotonicity constraints on a grid model.]{Without constraints the rules with few data take arbitrary values (a); monotonicity constraints give a physically sound surface at almost the same fit (b) (Example 4.8).}{ex48}
-
-\section{Further reading}
-The constrained identification of TS models is developed in \cite{abonyi:2000:prior}; the local and global objectives in \cite{abonyi:2000:localglobal,yen:1998}; experiment design for nonlinear systems in \cite{nelles:2020}. Recursive least squares and its properties are treated in \cite{ljung:1999}.
-
 \section*{Questions}
 \begin{enumerate}
+\item Derive the normal equations \eqref{eq:ls} from the criterion \eqref{eq:criterion}.
 \item Write the regression matrix of local least squares for one rule. Why does local estimation decouple into independent problems?
+\item In \cref{ex:gl-ls}, why are the slopes of the outer global rules too large and those of the inner rules too small?
 \item A first-order rule has the pole $a=0.98$ at $T_s=2$~s. Which time constant does it represent? Write the constraint that bounds the time constant between 60 and 120~s.
 \item Why does a gain constraint need the stability constraint to be linear?
 \item In \cref{fig:id-qp}, why does the constrained estimate move mainly along the long axis of the ellipses?

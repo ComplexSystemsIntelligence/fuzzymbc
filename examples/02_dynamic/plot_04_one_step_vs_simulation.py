@@ -33,28 +33,51 @@ u_val = np.repeat(rng.uniform(1, 2, 25), 12)
 y_val = plant.simulate(u_val)[:, 0]
 
 # [snippet:configs]
-Phi, t, _ = make_regressors(y_id, u_id, na=1, nb=1)              # [y(k-1), u(k-1)] -> y(k)
-th = np.linalg.lstsq(np.column_stack([Phi, np.ones(len(Phi))]), t[:, 0], rcond=None)[0]
+Phi, t, _ = make_regressors(
+    y_id, u_id, na=1, nb=1
+)  # [y(k-1), u(k-1)] -> y(k)
+th = np.linalg.lstsq(
+    np.column_stack([Phi, np.ones(len(Phi))]), t[:, 0], rcond=None
+)[0]
 arx = ARXModel([th[0]], [th[1]], th[2])
 narx = FuzzyNARX(TSModel(n_sets=[3, 5]), na=1, nb=1).fit(u_id, y_id)
 
 Pv, _, _ = make_regressors(y_val, u_val, na=1, nb=1)
-one_step = {"ARX": np.r_[y_val[:1], Pv @ th[:2] + th[2]],        # uses the measured y(k-1)
-            "fuzzy NARX": narx.predict(u_val, y_val)}
-simulation = {"ARX": arx.simulate(u_val, y0=y_val[:1]),          # uses its own previous output
-              "fuzzy NARX": narx.simulate(u_val, y_val[:1])}
+one_step = {
+    "ARX": np.r_[y_val[:1], Pv @ th[:2] + th[2]],  # uses the measured y(k-1)
+    "fuzzy NARX": narx.predict(u_val, y_val),
+}
+simulation = {
+    "ARX": arx.simulate(u_val, y0=y_val[:1]),  # uses its own previous output
+    "fuzzy NARX": narx.simulate(u_val, y_val[:1]),
+}
 # [/snippet:configs]
 
 rmse = {}
 fig, axes = plt.subplots(2, 1, figsize=(9, 5), sharex=True)
 k = np.arange(len(y_val))
-for ax, (title, preds) in zip(axes, [("(a) one-step-ahead prediction (series-parallel)", one_step),
-                                     ("(b) free-run simulation (parallel)", simulation)], strict=True):
+for ax, (title, preds) in zip(
+    axes,
+    [
+        ("(a) one-step-ahead prediction (series-parallel)", one_step),
+        ("(b) free-run simulation (parallel)", simulation),
+    ],
+    strict=True,
+):
     ax.plot(k, y_val, color="black", lw=1.2, label="process")
     for j, (name, p) in enumerate(preds.items()):
-        p = np.ravel(p)[:len(y_val)]
-        ax.plot(k, p, color=PALETTE[j], lw=1.1, ls="--" if j == 0 else "-", label=name)
-        rmse[(title[1], name)] = float(np.sqrt(np.mean((p[1:] - y_val[1:]) ** 2)))
+        p = np.ravel(p)[: len(y_val)]
+        ax.plot(
+            k,
+            p,
+            color=PALETTE[j],
+            lw=1.1,
+            ls="--" if j == 0 else "-",
+            label=name,
+        )
+        rmse[(title[1], name)] = float(
+            np.sqrt(np.mean((p[1:] - y_val[1:]) ** 2))
+        )
     ax.set_ylabel("y")
     ax.set_title(title, fontsize=9)
     ax.legend(fontsize=7, ncol=3)
@@ -62,6 +85,10 @@ axes[1].set_xlabel("k (samples)")
 tag_data_source(axes[0], measured=False)
 fig.tight_layout()
 
-RESULTS = {"osp_arx": rmse[("a", "ARX")], "osp_narx": rmse[("a", "fuzzy NARX")],
-           "sim_arx": rmse[("b", "ARX")], "sim_narx": rmse[("b", "fuzzy NARX")]}
+RESULTS = {
+    "osp_arx": rmse[("a", "ARX")],
+    "osp_narx": rmse[("a", "fuzzy NARX")],
+    "sim_arx": rmse[("b", "ARX")],
+    "sim_narx": rmse[("b", "fuzzy NARX")],
+}
 print(RESULTS)

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fuzzymbc"
-version = "1.1.0"
+version = "1.2.0"
 description = "Fuzzy model identification and fuzzy model-based control: Takagi-Sugeno, MMF, HFCM and fuzzy Hammerstein models, prior-knowledge constraints, local/global identification, inverse control, GPC/MPC, nonlinear and multivariable MPC."
 readme = "README.md"
 license = "MIT"
@@ -79,5 +79,5 @@ select = ["E", "F", "W", "I", "UP", "B", "NPY"]
 ignore = ["E741", "B028", "B905"]
 
 [tool.ruff.lint.per-file-ignores]
-"examples/**" = ["E402", "E501", "E731"]
+"examples/**" = ["B007", "E402", "E501", "E731"]
 "book/**" = ["E501", "E702", "E731"]

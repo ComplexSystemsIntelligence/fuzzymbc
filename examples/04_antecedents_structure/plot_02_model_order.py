@@ -23,7 +23,9 @@ from fuzzymbc.processes import TwoTankSystem
 
 plant = TwoTankSystem(dt=10.0)
 rng = np.random.default_rng(1)
-u = rng.uniform(3, 18, 800)              # a new random level every sample: rich excitation
+u = rng.uniform(
+    3, 18, 800
+)  # a new random level every sample: rich excitation
 y = plant.simulate(u)[:, 0]
 # [snippet:order]
 res = select_model_order(u, y, max_na=3, max_nb=3, random_state=0)

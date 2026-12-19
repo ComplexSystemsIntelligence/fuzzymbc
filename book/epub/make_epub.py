@@ -54,6 +54,7 @@ def make_preamble() -> str:
                   "\\newcommand{\\Needspace}[1]{}\\newcommand{\\needspace}[1]{}\n\\input{cover/brand}")
     s = s.replace(r"\includegraphics[width=#1]{figures/#2.pdf}",
                   r"\includegraphics[width=#1]{figures/#2.png}")
+    # example boxes: label=... option is dropped in the e-book; labels are set by \label inside
     s = s.replace("{../#1}", "{../../#1}")  # code listings: the stage is one level deeper
     # inline code: no break points after underscores (they show up as spaces in HTML)
     s = s.replace(r"\DeclareRobustCommand{\code}[1]{{\ttfamily\let\_\fc@us#1}}", r"\DeclareRobustCommand{\code}[1]{{\ttfamily#1}}")
@@ -65,7 +66,10 @@ def make_preamble() -> str:
         "\\newenvironment{summarybox}[1]{\\par\\noindent\\textbf{In a nutshell: #1}\\par}{\\par}\n"
         "\\newenvironment{hintbox}[1]{\\par\\noindent\\textbf{#1}\\par}{\\par}\n"
         "\\newenvironment{roadmap}{\\par}{\\par}\n"
-        "\\newenvironment{apibox}[1]{\\par\\noindent\\textbf{\\code{#1}}\\par}{\\par}\n\n") + s[j:]
+        "\\newenvironment{apibox}[1]{\\par\\noindent\\textbf{\\code{#1}}\\par}{\\par}\n"
+        "\\newcounter{fcexample}[chapter]\\renewcommand{\\thefcexample}{\\thechapter.\\arabic{fcexample}}\\crefname{fcexample}{example}{examples}\\Crefname{fcexample}{Example}{Examples}\n"
+        "\\usepackage{keyval}\\makeatletter\\define@key{fcex}{label}{\\label{#1}}\\makeatother\n"
+        "\\newenvironment{examplebox}[2][]{\\par\\refstepcounter{fcexample}\\setkeys{fcex}{#1}\\noindent\\textbf{Example \\thefcexample: #2}\\par}{\\par}\n\n") + s[j:]
     # figures: no shrinking box in HTML (the SVG scales with the page)
     s += "\n\\RenewDocumentEnvironment{adjustbox}{m}{}{}\n"
     return s + "\n\\renewcommand{\\index}[1]{}\n"

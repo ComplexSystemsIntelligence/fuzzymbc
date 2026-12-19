@@ -27,13 +27,17 @@ bj = load_box_jenkins()
 # [snippet:ols]
 Phi, target, lag = make_regressors(bj.y, bj.u, na=4, nb=6, nk=1)
 names = regressor_names(4, 6, 1)
-ranking = ols_selection(Phi - Phi.mean(0), target[:, 0] - target.mean(), n_select=6, names=names)
+ranking = ols_selection(
+    Phi - Phi.mean(0), target[:, 0] - target.mean(), n_select=6, names=names
+)
 print(ranking)
 # [/snippet:ols]
 
 # rule ranking of a TS model on the two most important regressors
 cols = [names.index(ranking.regressor[0]), names.index(ranking.regressor[1])]
-ts = TSModel(n_sets=[3, 3], feature_names=[names[c] for c in cols]).fit(Phi[:, cols], target[:, 0])
+ts = TSModel(n_sets=[3, 3], feature_names=[names[c] for c in cols]).fit(
+    Phi[:, cols], target[:, 0]
+)
 rules = rule_reduction_ols(ts, Phi[:, cols], target[:, 0])
 print(rules)
 

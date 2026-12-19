@@ -1,41 +1,52 @@
-\chapter{Fuzzy sets, rules and inference}\label{ch:fuzzy}
+\chapter{Fuzzy systems and their Python representation}\label{ch:fuzzy}
 \begin{roadmap}
-This chapter introduces the building blocks of every fuzzy model: fuzzy sets and membership functions, linguistic variables, the operations that combine them, rules and rule bases, and the two inference schemes, Mamdani and Takagi--Sugeno. It then looks at the Takagi--Sugeno model from the angle that matters for control: it interpolates local models, and this interpolation decides how the model can be read, linearized and inverted. Everything here is static: the inputs of the model are just numbers. Chapter~\ref{ch:dynfuzzy} will feed it with past inputs and outputs of a dynamic process. The Python counterparts of all objects are introduced in Chapter~\ref{ch:python}; each section already shows the essential lines.
+This chapter introduces the building blocks of every fuzzy model and, side by side, the Python objects of \pkg{} that represent them. It starts with the question that fuzzy sets answer: how can words with a gradual meaning be used in computation? It then defines fuzzy sets and membership functions, linguistic variables, the operations that combine them, and rules and rule bases. Two inference schemes turn a rule base into a computation: the Mamdani scheme, illustrated with the everyday task of adjusting a shower, and the Takagi--Sugeno scheme, illustrated with a model of a water heater written by hand. The second half of the chapter looks at the Takagi--Sugeno model from the angle that matters for control: it interpolates local models, and this interpolation decides how the model can be read, linearized and inverted. Every concept comes with a worked example and the code that computes it. The chapter closes with the trade-off between accuracy and interpretability and with the representation of identified models. Everything here is static: the inputs of the model are just numbers; Chapter~\ref{ch:dynamic} will feed it with past inputs and outputs of a dynamic process.
 \end{roadmap}
 
-\section{Fuzzy sets and membership functions}\label{sec:fuzzysets}
-An ordinary (crisp) set $A$ of a universe $X$ divides the elements of $X$ sharply into members and non-members. Its characteristic function takes the value one for members and zero otherwise. Many concepts we use to describe processes do not have sharp boundaries: is $46\,^\circ\mathrm{C}$ ``warm''? Is a level of 1.6~m ``high''? A \emph{fuzzy set} \cite{zadeh:1965} replaces the yes-or-no membership by a degree.
+\section{Why fuzzy sets?}\label{sec:why-fuzzy-sets}
+Engineers describe processes in words long before they write equations. ``The level is high'', ``the flow is low'', ``the response is slow at low load'', ``if the temperature rises fast, reduce the heating'': such statements carry real knowledge, and operators act on them every day. What they have in common is that their key words have no sharp boundary. There is no level at which the tank suddenly becomes ``high''; the concept fades in gradually.
 
+Classical mathematics represents a concept by a set: the set of high levels, the set of low flows. A classical set, however, forces a sharp boundary. If ``high'' means ``above 1.5~m'', then 1.49~m is not high and 1.50~m is, which contradicts how the word is used, and any rule built on it switches abruptly at the threshold. A controller built from such rules jumps from one action to another when the measurement crosses the threshold, and a model built from them is discontinuous.
+
+Lotfi Zadeh's answer, in 1965, was to let membership be a matter of degree \cite{zadeh:1965}. A \emph{fuzzy set} assigns to every element a number between zero and one: the degree to which the element belongs to the set. The level 1.2~m may be high to degree 0.3, the level 1.6~m to degree 0.9. Fuzzy set theory is thus an \emph{extension} of classical set theory: a classical set is the special fuzzy set whose degrees are only zero and one, and every operation on fuzzy sets reduces to the classical one in that case.
+
+Three features of fuzzy sets matter for this book.
+\begin{itemize}
+\item \textbf{Fuzzy sets carry meaning.} A fuzzy set is attached to a word, ``high'', ``low'', ``warm'', and its membership function says what the word means in a given context. A model built from fuzzy sets can therefore be read: its rules are statements an engineer can check.
+\item \textbf{Fuzzy sets express gradual change, not chance.} The degree of membership is not a probability. That 1.2~m is high to degree 0.3 does not mean that the level is high with probability 0.3; the level is known exactly, and the degree says how well the word ``high'' describes it. Fuzziness models the vagueness of concepts, probability the uncertainty of events.
+\item \textbf{Overlapping sets give smooth models.} Because neighboring fuzzy sets overlap, a value belongs to several of them at once, and rules attached to them act together. Moving from one region to the next shifts the weight gradually from one rule to the next, so a fuzzy model changes smoothly where a rule-based model with sharp sets would jump.
+\end{itemize}
+The rest of the chapter makes these ideas precise.
+
+\section{Fuzzy sets and membership functions}\label{sec:fuzzysets}
 \begin{definition}[Fuzzy set]
 A fuzzy set $A$ on the universe $X$ is defined by its membership function $\mu_A: X\to[0,1]$; $\mu_A(x)$ is the degree to which $x$ belongs to $A$.
 \end{definition}
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[x=0.11cm,y=2.1cm]
+\begin{tikzpicture}[x=0.1cm,y=2.1cm]
   \begin{scope}
-    \draw[->,thick,fcgray] (10,0) -- (75,0) node[below left,lbl]{$T$ [$^\circ$C]};
-    \draw[->,thick,fcgray] (10,0) -- (10,1.25) node[left,lbl]{$\mu$};
+    \draw[->,thick,fcgray] (10,0) -- (75,0) node[right,lbl]{$T$ [$^\circ$C]};
+    \draw[->,thick,fcgray] (10,0) -- (10,1.3) node[left,lbl]{$\mu$};
     \draw[very thick,fcblue] (10,0) -- (35,0) -- (35,1) -- (55,1) -- (55,0) -- (75,0);
-    \node[lbl,fcblue] at (45,1.12) {crisp set ``warm''};
+    \node[lbl,fcblue] at (45,1.15) {crisp set ``warm''};
     \foreach \x in {20,40,60} \draw (\x,0) -- (\x,-0.05) node[below,lbl]{\x};
     \node[lbl] at (10,1) [left] {1};
-    \node[lbl,anchor=north] at (42,-0.25) {(a) crisp: $34.9\,^\circ$C is not warm, $35.0\,^\circ$C is};
+    \node[lbl,anchor=north] at (42,-0.32) {(a) crisp: $34.9\,^\circ$C is not warm, $35.0\,^\circ$C is};
   \end{scope}
-  \begin{scope}[xshift=7.6cm]
-    \draw[->,thick,fcgray] (10,0) -- (75,0) node[below left,lbl]{$T$ [$^\circ$C]};
-    \draw[->,thick,fcgray] (10,0) -- (10,1.25) node[left,lbl]{$\mu$};
+  \begin{scope}[xshift=8.4cm]
+    \draw[->,thick,fcgray] (10,0) -- (75,0) node[right,lbl]{$T$ [$^\circ$C]};
+    \draw[->,thick,fcgray] (10,0) -- (10,1.3) node[left,lbl]{$\mu$};
     \fill[fcverm!12] (25,0) -- (40,1) -- (50,1) -- (65,0) -- cycle;
     \draw[very thick,fcverm] (10,0) -- (25,0) -- (40,1) -- (50,1) -- (65,0) -- (75,0);
-    \draw[dashed,fcgray] (25,0) -- (25,0.95) node[above,lbl,fcgray]{$a$};
-    \draw[dashed,fcgray] (65,0) -- (65,0.95) node[above,lbl,fcgray]{$d$};
     \draw[decorate,decoration={brace,amplitude=4pt},thick] (40,1.04) -- node[above=3pt,lbl]{core} (50,1.04);
     \draw[decorate,decoration={brace,amplitude=4pt,mirror},thick] (25,-0.13) -- node[below=3pt,lbl]{support} (65,-0.13);
-    \draw[fcgreen!70!black,thick] (10,0.5) -- (75,0.5) node[right,lbl]{$\alpha=0.5$};
+    \draw[fcgreen!70!black,thick] (10,0.5) -- (75,0.5);
+    \node[lbl,fcgreen!60!black,anchor=west] at (66,0.58) {$\alpha=0.5$};
     \draw[fcgreen!70!black,line width=2pt] (32.5,0.5) -- (57.5,0.5);
-    \node[lbl,fcgreen!60!black] at (45,0.4) {$\alpha$-cut};
-    \fill (46,0.95) circle (1.3pt);
-    \node[lbl,anchor=north] at (42,-0.38) {(b) fuzzy: membership grows gradually};
+    \node[lbl,fcgreen!60!black] at (45,0.38) {$\alpha$-cut};
+    \node[lbl,anchor=north] at (42,-0.45) {(b) fuzzy: membership grows gradually};
   \end{scope}
 \end{tikzpicture}
 \end{adjustbox}
@@ -62,28 +73,48 @@ A fuzzy set is \emph{normal} if its core is not empty and \emph{convex} if all i
 
 \exfig{00_fuzzy_systems/plot_01_membership_functions_1}[The membership function classes of \pkg.]{The six membership function classes of \code{fuzzymbc.fuzzy}, with their parameters.}{fz-mfs}
 
-\subsection{Linguistic variables and fuzzy partitions}\label{sec:linguistic}
-A \emph{linguistic variable} is a variable whose values are described by words: the variable ``temperature'' with the linguistic terms ``cold'', ``cool'', ``warm'' and ``hot'', each term being a fuzzy set on the range of temperatures. The collection of the terms is the \emph{fuzzy partition} of the variable. To \emph{fuzzify} a crisp value means to compute its membership in every term: $47\,^\circ$C is cool to degree $\res{mf_fuzzify_cool}$ and warm to degree $\res{mf_fuzzify_warm}$ (\cref{fig:fz-partitions}).
+\paragraph{Membership functions in \pkg{}.} Each family is a class of \code{fuzzymbc.fuzzy} (\cref{tab:py-mfs}). A membership function object is called like a function on numbers or arrays, and it knows its derivative, its core, support and peak: \code{mf(x)} returns the degrees, \code{mf.derivative(x)} the slope $d\mu/dx$ (exact for the piecewise linear and the Gaussian sets), \code{mf.params} the parameters as a dictionary, \code{mf.core}, \code{mf.support}, \code{mf.peak} and \code{mf.alpha\_cut(alpha)} the properties above, and \code{mf.label} the word the set stands for.
+
+\begin{table}[htbp]\centering\small
+\caption{Membership function classes of \code{fuzzymbc.fuzzy}.}\label{tab:py-mfs}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+class & parameters & remark\\
+\midrule
+\code{Triangular(a, b, c)} & feet $a,c$, peak $b$ & piecewise linear\\
+\code{Trapezoidal(a, b, c, d)} & feet $a,d$, core $[b,c]$ & $\pm\infty$ for shoulders\\
+\code{Gaussian(center, sigma)} & center $v$, width $\sigma$ & smooth, never zero\\
+\code{GeneralizedBell(a, b, center)} & width, steepness, center & flat top\\
+\code{Sigmoid(slope, center)} & slope $s$, center $v$ & open shoulder\\
+\code{Singleton(value)} & the point $x_0$ & crisp value, Mamdani outputs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Linguistic variables and fuzzy partitions}\label{sec:linguistic}
+A \emph{linguistic variable} is a variable whose values are described by words: the variable ``temperature'' with the linguistic terms ``cold'', ``cool'', ``warm'' and ``hot'', each term being a fuzzy set on the range of temperatures. The collection of the terms is the \emph{fuzzy partition} of the variable. To \emph{fuzzify} a crisp value means to compute its membership in every term.
 
 \begin{definition}[Ruspini partition]
 The fuzzy sets $A_1,\dots,A_n$ form a Ruspini partition (a fuzzy partition of unity) of the interval $[x_{\min},x_{\max}]$ if $\sum_{j=1}^n\mu_{A_j}(x)=1$ for every $x$ in the interval \cite{ruspini:1969}.
 \end{definition}
 
-Triangles whose feet are the peaks of their neighbors form a Ruspini partition, and at every point at most two of them are nonzero. This property is what makes the simplest fuzzy models perform linear interpolation (Section~\ref{sec:interpolation}). Gaussian partitions are smooth but not of unity; they are normalized during inference.
+Triangles whose feet are the peaks of their neighbors form a Ruspini partition, and at every point at most two of them are nonzero. This property is what makes the simplest fuzzy models perform linear interpolation (Section~\ref{sec:interpolation}). Gaussian partitions are smooth but not of unity; they are normalized during inference. In \pkg{} a \code{LinguisticVariable} has a name, a list of terms, a universe and a unit; it is created term by term, \code{LinguisticVariable(name, [Triangular(...), ...])}, or with one of the factories \code{ruspini(name, peaks, labels)} (triangles with open shoulders), \code{uniform(name, lo, hi, n)} (equidistant peaks) and \code{gaussian(name, centers, sigmas, labels)}. Its method \code{membership(x)} returns an array with one column per term, \code{fuzzify(x)} a dictionary for one value, \code{is\_ruspini()} tests the partition of unity, and a term is reached by its label, \code{T["warm"]}.
 
-\exfig{00_fuzzy_systems/plot_01_membership_functions_2}[Two fuzzy partitions of the same variable.]{Two fuzzy partitions of the same variable: (a) a Ruspini partition of triangles with open shoulders at the ends, (b) Gaussian sets. The value $47\,^\circ$C is fuzzified into its membership degrees in the four terms.}{fz-partitions}
-
-In \pkg{} a linguistic variable is an object with a name and a list of terms:
+\begin{examplebox}[label=ex:fuzzify]{Fuzzifying a temperature}
+The water temperature of a shower is described by four words, cold, cool, warm and hot, with typical values $20$, $35$, $50$ and $65\,^\circ$C. A Ruspini partition with these peaks is built and the measured temperature of $47\,^\circ$C is fuzzified:
 \pysnippet{examples/00_fuzzy_systems/plot_01_membership_functions.py}{sets}
+The result says that $47\,^\circ$C is cool to degree $\res{mf_fuzzify_cool}$ and warm to degree $\res{mf_fuzzify_warm}$, and not cold or hot at all; the two degrees add up to one, as in every Ruspini partition. \Cref{fig:fz-partitions}a shows the partition and the two degrees; panel~(b) uses Gaussian terms instead, for which every temperature belongs to every term to some, possibly tiny, degree.
+\exfigbox{00_fuzzy_systems/plot_01_membership_functions_2}{Two fuzzy partitions of the same variable: (a) a Ruspini partition of triangles with open shoulders at the ends, (b) Gaussian sets. The value $47\,^\circ$C is fuzzified into its membership degrees in the four terms.}{fz-partitions}
+\end{examplebox}
 
-\section{Operations on fuzzy sets}\label{sec:operations}
-The conditions of a rule are combined with \emph{and} and \emph{or}; their fuzzy counterparts are the triangular norms and conorms.
+\section{Combining fuzzy sets: and, or, not}\label{sec:operations}
+The conditions of a rule are combined with \emph{and} and \emph{or}. For classical sets these are the intersection and the union; for fuzzy sets they must produce a degree from two degrees. The functions that do so are the triangular norms and conorms.
 
 \begin{definition}[t-norm and t-conorm]
 A t-norm $T:[0,1]^2\to[0,1]$ is commutative, associative, monotone and has the unit element one: $T(a,1)=a$. A t-conorm $S$ has the same properties with the unit element zero: $S(a,0)=a$.
 \end{definition}
 
-The intersection of two fuzzy sets is $\mu_{A\cap B}(x)=T(\mu_A(x),\mu_B(x))$, the union $\mu_{A\cup B}(x)=S(\mu_A(x),\mu_B(x))$, and the complement $\mu_{\bar A}(x)=1-\mu_A(x)$. The two t-norms used in practice are the minimum and the algebraic product (\cref{tab:tnorms}).
+The intersection of two fuzzy sets is $\mu_{A\cap B}(x)=T(\mu_A(x),\mu_B(x))$, the union $\mu_{A\cup B}(x)=S(\mu_A(x),\mu_B(x))$, and the complement $\mu_{\bar A}(x)=1-\mu_A(x)$. For degrees 0 and 1 all t-norms reduce to the logical \emph{and} and all t-conorms to the logical \emph{or}: this is what makes fuzzy logic an extension of classical logic. The two t-norms used in practice are the minimum and the algebraic product (\cref{tab:tnorms}).
 
 \begin{table}[htbp]\centering\small
 \caption{The common t-norms and t-conorms.}\label{tab:tnorms}
@@ -97,7 +128,7 @@ product / probabilistic sum & $ab$ & $a+b-ab$\\
 \end{tabular}
 \end{table}
 
-The minimum is the largest t-norm and has a simple logical reading; it is used in linguistic (Mamdani) controllers. The product is smooth, which matters for models: a model with product t-norm and differentiable membership functions is differentiable, and its derivatives, needed for linearization and gradient-based learning, exist everywhere. All Takagi--Sugeno models of this book use the product.
+As a small example, let the water be cold to degree $0.6$ and the flow weak to degree $0.5$. The statement ``the water is cold \emph{and} the flow is weak'' then holds to degree $\min(0.6,0.5)=0.5$ with the minimum and $0.6\cdot0.5=0.3$ with the product; ``cold \emph{or} weak'' holds to degree $\max(0.6,0.5)=0.6$ or $0.6+0.5-0.3=0.8$. The minimum is the largest t-norm and has a simple logical reading (a chain is as strong as its weakest link); it is used in linguistic (Mamdani) controllers. The product is smooth, which matters for models: a model with product t-norm and differentiable membership functions is differentiable, and its derivatives, needed for linearization and gradient-based learning, exist everywhere. All Takagi--Sugeno models of this book use the product.
 
 \section{Fuzzy rules and rule bases}\label{sec:rules}
 Knowledge is represented in fuzzy systems by if--then rules. A rule has two parts (\cref{fig:fz-rule}):
@@ -105,18 +136,19 @@ Knowledge is represented in fuzzy systems by if--then rules. A rule has two part
 \item the \emph{antecedent} (premise, if-part), a condition on the input variables, built from atomic propositions ``$x_j$ is $A_{i,j}$'' combined with \emph{and};
 \item the \emph{consequent} (conclusion, then-part), the statement about the output that holds to the degree the antecedent holds.
 \end{itemize}
+The degree to which the antecedent of rule $i$ holds for an input $\bx$ is its \emph{degree of fulfillment} $w_i(\bx)$, the t-norm of the memberships in its conditions. The three kinds of consequent define the three kinds of fuzzy systems of this book.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
 \begin{tikzpicture}[every node/.append style={font=\small}]
   \node[anchor=west] (r) at (0,0) {$R_i$:\quad \textbf{if}\ \ $x_1$ is $A_{i,1}$ \ \textbf{and}\ \ $\cdots$\ \ \textbf{and}\ \ $x_n$ is $A_{i,n}$\quad \textbf{then}\ \ consequent$_i$};
-  \draw[decorate,decoration={brace,amplitude=5pt,mirror},thick,fcbrand] (1.15,-0.3) -- node[below=6pt,lbl,text width=64mm,align=center,fcbrand]{\textbf{antecedent}: a fuzzy region of the input space;\\ it holds to the degree $w_i(\mathbf x)=\prod_j\mu_{A_{i,j}}(x_j)$} (7.85,-0.3);
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},thick,fcbrand] (1.15,-0.3) -- node[below=6pt,lbl,text width=64mm,align=center,fcbrand]{\textbf{antecedent}: a fuzzy region of the input space;\\ it holds to the degree $w_i(\bx)=\prod_j\mu_{A_{i,j}}(x_j)$} (7.85,-0.3);
   \draw[decorate,decoration={brace,amplitude=5pt,mirror},thick,fcverm] (8.6,-0.3) -- node[below=6pt,lbl,text width=40mm,align=center,fcverm]{\textbf{consequent}: what holds\\in that region} (10.8,-0.3);
   \node[anchor=west,lbl,text width=118mm] at (0,-2.45) {
   \begin{tabular}{@{}lll@{}}
   Mamdani (linguistic) & then $y$ is $B_i$ & $B_i$ a fuzzy set of the output\\
   zero-order Takagi--Sugeno & then $y=b_i$ & a constant (a singleton)\\
-  first-order Takagi--Sugeno & then $y=\mathbf a_i\T\mathbf x+b_i$ & an affine local model
+  first-order Takagi--Sugeno & then $y=\ba_i\T\bx+b_i$ & an affine local model
   \end{tabular}};
 \end{tikzpicture}
 \end{adjustbox}
@@ -127,7 +159,7 @@ Knowledge is represented in fuzzy systems by if--then rules. A rule has two part
 A \emph{rule base} is a set of rules $R_1,\dots,R_c$. Two ways of organizing it are common (\cref{fig:fz-rulebases}).
 \begin{itemize}
 \item In a \emph{grid} (table) rule base every input is partitioned separately and there is one rule for every combination of terms. With $n$ inputs and $p$ terms each, there are $p^n$ rules. The rule base is complete (every point of the input space is covered) and easy to read as a table, but its size grows exponentially with the number of inputs.
-\item In a \emph{scattered} rule base each rule has its own fuzzy region, typically a cluster of data in the product space of inputs and output. The number of rules is chosen freely, and regions are placed where the data and the nonlinearity are (Chapter~\ref{ch:antecedents}).
+\item In a \emph{scattered} rule base each rule has its own fuzzy region, typically a cluster of data in the space of inputs and output. The number of rules is chosen freely, and regions are placed where the data and the nonlinearity are (Chapter~\ref{ch:antecedents}).
 \end{itemize}
 
 \begin{figure}[htbp]\centering
@@ -135,23 +167,18 @@ A \emph{rule base} is a set of rules $R_1,\dots,R_c$. Two ways of organizing it 
 \begin{tikzpicture}[x=1cm,y=1cm]
   \begin{scope}
     \node[lbl] at (2.1,3.75) {(a) grid rule base: a rule table};
-    \foreach \i/\l in {0/negative,1/zero,2/positive}{
-      \node[lbl,rotate=0,anchor=east] at (0.05,{2.55-\i*0.9}) {\l};
-      \node[lbl] at ({1.0+\i*1.3},3.25) {\l};
-    }
-    \node[lbl,anchor=east] at (0.05,3.25) {$e\ \backslash\ \Delta e$};
-    \foreach \i in {0,1,2} \foreach \j in {0,1,2} {
-      \pgfmathtruncatemacro{\s}{\i+\j}
-      \pgfmathsetmacro{\c}{\s==0 ? "fcblue" : (\s==1 ? "fcsky" : (\s==2 ? "fcgray" : (\s==3 ? "fcorange" : "fcverm")))}
-      \ifcase\s \def\t{NB}\or\def\t{NS}\or\def\t{ZE}\or\def\t{PS}\or\def\t{PB}\fi
+    \foreach \i/\l in {0/cold,1/good,2/hot} \node[lbl,anchor=east] at (0.3,{2.55-\i*0.9}) {\l};
+    \foreach \j/\l in {0/weak,1/good,2/strong} \node[lbl] at ({1.0+\j*1.3},3.25) {\l};
+    \node[lbl,anchor=east] at (0.3,3.25) {$T\ \backslash\ F$};
+    \foreach \i/\j/\t/\c in {0/0/PB/fcverm,0/1/PS/fcorange,0/2/PS/fcorange,1/0/PS/fcorange,1/1/ZE/fcgray,1/2/NS/fcsky,2/0/NS/fcsky,2/1/NS/fcsky,2/2/NB/fcblue} {
       \draw[fill=\c!25,draw=white,thick] ({0.35+\j*1.3},{2.15-\i*0.9}) rectangle ++(1.3,0.8);
       \node[font=\small] at ({1.0+\j*1.3},{2.55-\i*0.9}) {\t};
     }
-    \node[note,text width=46mm] at (2.2,-0.7) {9 rules: ``if $e$ is zero and $\Delta e$ is positive then $\Delta u$ is PS''};
+    \node[note,text width=50mm] at (2.2,-0.75) {9 rules: ``if $T$ is cold and $F$ is weak then the hot tap change is PB''};
   \end{scope}
-  \begin{scope}[xshift=6.6cm]
+  \begin{scope}[xshift=6.9cm]
     \node[lbl] at (2.3,3.75) {(b) scattered rule base: one region per rule};
-    \draw[->,thick,fcgray] (0,0) -- (4.6,0) node[below left,lbl]{$x_1$};
+    \draw[->,thick,fcgray] (0,0) -- (4.6,0) node[right,lbl]{$x_1$};
     \draw[->,thick,fcgray] (0,0) -- (0,3.4) node[left,lbl]{$x_2$};
     \foreach \x/\y/\a/\b/\r/\c in {1.0/0.9/0.75/0.38/25/fcblue, 2.5/2.2/0.95/0.4/-35/fcverm, 3.7/1.0/0.55/0.45/0/fcgreen, 1.5/2.6/0.6/0.3/10/fcpurple}{
       \fill[\c!18] (\x,\y) ellipse [x radius=\a, y radius=\b, rotate=\r];
@@ -159,34 +186,49 @@ A \emph{rule base} is a set of rules $R_1,\dots,R_c$. Two ways of organizing it 
       \fill[\c] (\x,\y) circle (1.4pt);
     }
     \foreach \p in {(0.7,0.8),(1.2,1.0),(1.3,0.95),(0.9,0.7),(2.2,2.4),(2.7,2.0),(2.9,1.9),(2.4,2.3),(3.6,0.9),(3.8,1.2),(1.4,2.7),(1.7,2.5)} \fill[fcgray] \p circle (0.9pt);
-    \node[note,text width=46mm] at (2.3,-0.7) {4 rules where the data are; each rule has its own sets on $x_1$ and $x_2$ (projections)};
+    \node[note,text width=46mm] at (2.3,-0.75) {4 rules where the data are; each rule has its own sets on $x_1$ and $x_2$};
   \end{scope}
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Grid and scattered rule bases.]{Grid and scattered rule bases. (a) A grid of three terms per input gives nine rules, best written as a table; this is the rule table of the PD-type controller of Section~\ref{sec:mamdani}. (b) A scattered rule base has one fuzzy region per rule, usually found by clustering.}
+\caption[Grid and scattered rule bases.]{Grid and scattered rule bases. (a) A grid of three terms per input gives nine rules, best written as a table; this is the rule table of the shower of \cref{ex:shower}. (b) A scattered rule base has one fuzzy region per rule, usually found by clustering.}
 \label{fig:fz-rulebases}
 \end{figure}
 
+\paragraph{Rules in \pkg{}.} A \code{Rule} has an antecedent, a consequent and a weight. The antecedent is a dictionary from variable names to term labels; a variable not listed does not constrain the rule. The consequent is one of three classes, one for each kind of rule (\cref{tab:py-consequents}). An affine consequent names its variables explicitly, so the consequent variables need not be those of the antecedent: a dynamic model has a few variables in the antecedents and all regressors in the consequents (Chapter~\ref{ch:dynamic}). A \code{RuleBase} is an ordered list of rules; \code{RuleBase.grid(terms, consequent)} creates a complete rule table from the term lists of the inputs and a function that returns the consequent of each combination, \code{print(rule\_base)} lists the rules in words, and \code{rule\_base.table()} returns them as a table.
+
+\begin{table}[htbp]\centering\small
+\caption{Consequent classes and the models they define.}\label{tab:py-consequents}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
+\toprule
+consequent & then-part & model type\\
+\midrule
+\code{Term("PS")} & $y$ is PS (a term of the output variable) & Mamdani\\
+\code{Constant(2.5)} & $y=2.5$ & zero-order Takagi--Sugeno\\
+\code{Affine(\{"x1": 0.4, "x2": -1\},}\newline\code{\ \ \ \ \ \ \ 3.0)} & $y=0.4x_1-x_2+3$ & first-order Takagi--Sugeno\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \section{Mamdani inference}\label{sec:mamdani}
-In a Mamdani (linguistic) fuzzy system \cite{mamdani:1975} both the antecedents and the consequents are fuzzy sets: ``if $e$ is positive and $\Delta e$ is zero then $\Delta u$ is positive small''. To compute a crisp output from crisp inputs, the system goes through four steps (\cref{fig:fz-mamdani-flow}).
+In a Mamdani (linguistic) fuzzy system \cite{mamdani:1975} both the antecedents and the consequents are fuzzy sets, as in the rule ``if the water is cold and the flow is weak then open the hot tap much''. The system is the direct formalization of expert knowledge in words. To compute a crisp output from crisp inputs, it goes through four steps (\cref{fig:fz-mamdani-flow}).
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[node distance=6mm, every node/.append style={text width=22mm}]
-  \node[data] (x) {crisp inputs\\$x_1,\dots,x_n$};
-  \node[block, right=of x] (f) {1. fuzzification\\$\mu_{A_{i,j}}(x_j)$};
-  \node[block, right=of f] (w) {2. degrees of fulfillment $w_i$};
-  \node[block, right=of w] (im) {3. implication and aggregation};
-  \node[block, right=of im] (d) {4. defuzzi\-fication};
-  \node[result, below=7mm of d] (y) {crisp output $y$};
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={text width=22mm}]
+  \node[data] (x) at (0,0) {crisp inputs\\$x_1,\dots,x_n$};
+  \node[block] (f) at (3.0,0) {1. fuzzification\\$\mu_{A_{i,j}}(x_j)$};
+  \node[block] (w) at (6.0,0) {2. degrees of fulfillment $w_i$};
+  \node[block] (im) at (9.0,0) {3. implication and aggregation};
+  \node[block] (d) at (12.0,0) {4. defuzzi\-fication};
+  \node[result] (y) at (12.0,-1.8) {crisp output $y$};
   \draw[arrow] (x) -- (f);
   \draw[arrow] (f) -- (w);
   \draw[arrow] (w) -- (im);
   \draw[arrow] (im) -- (d);
   \draw[arrow] (d) -- (y);
-  \node[note, below=4mm of f, text width=26mm] {membership of each input in each term};
-  \node[note, below=4mm of w, text width=26mm] {t-norm of the conditions of each rule};
-  \node[note, below=4mm of im, text width=26mm] {each $B_i$ cut at $w_i$; union of the cut sets};
+  \node[note, text width=26mm] at (3.0,-1.4) {membership of each input in each term};
+  \node[note, text width=26mm] at (6.0,-1.4) {t-norm of the conditions of each rule};
+  \node[note, text width=26mm] at (9.0,-1.4) {each $B_i$ cut at $w_i$; union of the cut sets};
 \end{tikzpicture}
 \end{adjustbox}
 \caption[The steps of Mamdani inference.]{The steps of Mamdani inference. The result of step~3 is a fuzzy set of the output, which step~4 reduces to a number.}
@@ -197,11 +239,11 @@ In a Mamdani (linguistic) fuzzy system \cite{mamdani:1975} both the antecedents 
 \item \textbf{Fuzzification}: the membership of every input in every term that appears in the rules, $\mu_{A_{i,j}}(x_j)$.
 \item \textbf{Degree of fulfillment} of each rule, combining its conditions with a t-norm:
 \begin{equation}
-w_i(\mathbf x)=\min\bigl(\mu_{A_{i,1}}(x_1),\dots,\mu_{A_{i,n}}(x_n)\bigr)\quad\text{or}\quad w_i(\mathbf x)=\prod_{j=1}^n\mu_{A_{i,j}}(x_j).\label{eq:dof}
+w_i(\bx)=\min\bigl(\mu_{A_{i,1}}(x_1),\dots,\mu_{A_{i,n}}(x_n)\bigr)\quad\text{or}\quad w_i(\bx)=\prod_{j=1}^n\mu_{A_{i,j}}(x_j).\label{eq:dof}
 \end{equation}
 \item \textbf{Implication and aggregation}: the consequent set $B_i$ of each rule is limited to the degree of fulfillment, by clipping (minimum implication, $\min(w_i,\mu_{B_i}(y))$) or by scaling ($w_i\,\mu_{B_i}(y)$), and the limited sets are combined into one output set, usually by the maximum:
 \begin{equation}
-\mu_{B'}(y)=\max_{i=1,\dots,c}\ \min\bigl(w_i(\mathbf x),\mu_{B_i}(y)\bigr).\label{eq:mamdani}
+\mu_{B'}(y)=\max_{i=1,\dots,c}\ \min\bigl(w_i(\bx),\mu_{B_i}(y)\bigr).\label{eq:mamdani}
 \end{equation}
 \item \textbf{Defuzzification}: a crisp value represents the output set $B'$. The centroid (center of gravity) is the most common,
 \begin{equation}
@@ -209,157 +251,262 @@ y=\frac{\int y\,\mu_{B'}(y)\,\mathrm dy}{\int\mu_{B'}(y)\,\mathrm dy};\label{eq:
 \end{equation}
 alternatives are the bisector of the area, the mean, smallest or largest of the maxima, and the \emph{height} method, the mean of the peaks $b_i$ of the consequent sets weighted by the degrees of fulfillment, $y=\sum_iw_ib_i/\sum_iw_i$.
 \end{enumerate}
+In \pkg{} these choices are the settings of an \code{Inference} object (\cref{tab:py-inference}), and a \code{FuzzySystem} combines the input variables, the rule base, the output variable and the inference.
 
-\begin{example}[A fuzzy PD-type controller]\label{ex:fpd}
-The controller of \cref{fig:intro-roles}a has the inputs $e$ and $\Delta e$, each with three terms, and the output $\Delta u$ with five terms (NB, NS, ZE, PS, PB: negative big, \dots, positive big). The rule table is the diagonal table of \cref{fig:fz-rulebases}a: the output term is ``the sum'' of the input terms. \Cref{fig:fz-mamdani-steps} shows the inference for $e=0.4$, $\Delta e=-0.15$: four of the nine rules fire, their consequent sets are clipped at the degrees of fulfillment, and the centroid of the union gives $\Delta u=\res{mam_du}$. In code:
-\pysnippet{examples/00_fuzzy_systems/plot_02_mamdani_inference.py}{controller}
-\end{example}
+\begin{table}[htbp]\centering\small
+\caption{Settings of the inference (\code{Inference}).}\label{tab:py-inference}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+setting & options & used by\\
+\midrule
+\code{and\_} & \code{"prod"}, \code{"min"} & all systems\\
+\code{implication} & \code{"min"} (clipping), \code{"prod"} (scaling) & Mamdani\\
+\code{aggregation} & \code{"max"}, \code{"sum"} & Mamdani\\
+\code{defuzzification} & \code{"centroid"}, \code{"bisector"}, \code{"mom"}, \code{"som"}, \code{"lom"}, \code{"height"} & Mamdani\\
+\code{resolution} & number of points of the output universe & Mamdani\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\exfig{00_fuzzy_systems/plot_02_mamdani_inference_1}[Mamdani inference step by step.]{Mamdani inference step by step for $e=0.4$, $\Delta e=-0.15$. Each row is an active rule: the memberships of the two inputs (left), the degree of fulfillment as the minimum of the two, and the clipped consequent set (right). The union of the clipped sets is defuzzified by its centroid (bottom right).}{fz-mamdani-steps}
+\begin{examplebox}[label=ex:shower]{Adjusting a shower}
+Everybody has adjusted a shower, and the knowledge used is linguistic. Two inputs are observed, the water temperature $T$ (cold, good, hot, with typical values 30, 38 and $46\,^\circ$C) and the flow $F$ (weak, good, strong, with typical values 4, 10 and 16~l/min), and one output is decided, the change of the opening of the hot tap, $\Delta H$, with five terms from NB (close much) through NS, ZE, PS to PB (open much), centered at $-10$, $-5$, $0$, $5$ and $10\,\%$. Nine rules, the table of \cref{fig:fz-rulebases}a, express the strategy: cold water calls for more hot water, hot water for less, and a weak flow is also corrected by opening the hot tap. The system in code:
+\pysnippet{examples/00_fuzzy_systems/plot_02_mamdani_shower.py}{shower}
+For $T=33\,^\circ$C and $F=6$~l/min the temperature is cold to degree 0.63 and good to degree 0.38, the flow weak to degree 0.67 and good to degree 0.33. Four rules fire (\cref{fig:fz-mamdani-steps}): ``cold and weak'' to degree $\min(0.63,0.67)=0.63$, recommending PB; ``cold and good'' and ``good and weak'' recommending PS; and ``good and good'' recommending ZE. Each recommended set is clipped at the degree of fulfillment of its rule, the clipped sets are united, and the centroid of the union gives the decision: open the hot tap by $\res{shower_dh}\,\%$. The decision is a compromise between the active rules, weighted by how well each rule matches the situation.
+\exfigbox{00_fuzzy_systems/plot_02_mamdani_shower_1}{Mamdani inference step by step for the shower at $T=33\,^\circ$C, $F=6$~l/min. Each row is an active rule: the memberships of the two inputs (left), the degree of fulfillment as the minimum of the two, and the clipped consequent set (right). The union of the clipped sets is defuzzified by its centroid (bottom right).}{fz-mamdani-steps}
+\end{examplebox}
 
-Repeating the computation on a grid of inputs gives the \emph{control surface} (\cref{fig:fz-surface}): the rule base defines a nonlinear static map $\Delta u=f(e,\Delta e)$. With centroid defuzzification the surface is continuous but not smooth; mean-of-maximum defuzzification produces plateaus and jumps. A linguistic controller is thus just a particular nonlinear function, which can be analyzed like any other.
+Repeating the computation on a grid of inputs gives the \emph{decision surface} (\cref{fig:fz-surface}): the rule base defines a nonlinear static map $\Delta H=f(T,F)$. With centroid defuzzification the surface is continuous but not smooth; mean-of-maximum defuzzification produces plateaus and jumps. A linguistic rule base is thus just a particular nonlinear function, which can be analyzed like any other. When such a system acts directly on a process, it is a fuzzy controller; Chapter~\ref{ch:inverse} shows a fuzzy PI-type controller built in the same way and compares it with model-based control.
 
-\exfig{00_fuzzy_systems/plot_02_mamdani_inference_2}[Control surfaces of the fuzzy PD controller.]{Control surfaces of the fuzzy PD controller with two defuzzification methods. The rule table is the same; the defuzzification decides whether the map is continuous.}{fz-surface}
+\exfig{00_fuzzy_systems/plot_02_mamdani_shower_2}[Decision surfaces of the shower rule base.]{Decision surfaces of the shower rule base with two defuzzification methods. The rule table is the same; the defuzzification decides whether the map is continuous.}{fz-surface}
 
 \section{Takagi--Sugeno models}\label{sec:ts}
-The rules of a Takagi--Sugeno (TS) model \cite{takagi:1985} have fuzzy antecedents and \emph{functional} consequents. In a first-order TS model every consequent is an affine function of the inputs:
+The rules of a Takagi--Sugeno (TS) model \cite{takagi:1985} have fuzzy antecedents and \emph{functional} consequents: the conclusion of a rule is not a word but a formula. In a first-order TS model every consequent is an affine function of the inputs:
 \begin{equation}
-R_i:\ \text{if } z_1 \text{ is } A_{i,1} \text{ and } \dots \text{ and } z_{n_z} \text{ is } A_{i,n_z} \text{ then } y_i=\mathbf a_i\T\mathbf x+b_i,\qquad i=1,\dots,c.\label{eq:ts-rule}
+R_i:\ \text{if } z_1 \text{ is } A_{i,1} \text{ and } \dots \text{ and } z_{n_z} \text{ is } A_{i,n_z} \text{ then } y_i=\ba_i\T\bx+b_i,\qquad i=1,\dots,c.\label{eq:ts-rule}
 \end{equation}
-Two vectors appear in the rule. The variables in the antecedent, $\mathbf z=[z_1,\dots,z_{n_z}]\T$, describe \emph{where} the process operates and thus which rule applies; in dynamic models they are called the \emph{scheduling variables} (Chapter~\ref{ch:dynfuzzy}). The variables in the consequent, $\mathbf x=[x_1,\dots,x_n]\T$, are those the local model depends on. Often $\mathbf z=\mathbf x$, but $\mathbf z$ may be a few of the components of $\mathbf x$, or even other variables.
+Two vectors appear in the rule. The variables in the antecedent, $\bz=[z_1,\dots,z_{n_z}]\T$, describe \emph{where} the process operates and thus which rule applies; in dynamic models they are called the \emph{scheduling variables} (Chapter~\ref{ch:dynamic}). The variables in the consequent, $\bx=[x_1,\dots,x_n]\T$, are those the local model depends on. Often $\bz=\bx$, but $\bz$ may be a few of the components of $\bx$, or even other variables.
 
 The output of the model is the weighted mean of the rule outputs,
 \begin{equation}
-\hat y=\frac{\sum_{i=1}^c w_i(\mathbf z)\,y_i}{\sum_{i=1}^c w_i(\mathbf z)}=\sum_{i=1}^c\beta_i(\mathbf z)\,(\mathbf a_i\T\mathbf x+b_i),\qquad \beta_i(\mathbf z)=\frac{w_i(\mathbf z)}{\sum_{l=1}^cw_l(\mathbf z)},\label{eq:ts-output}
+\hat y=\frac{\sum_{i=1}^c w_i(\bz)\,y_i}{\sum_{i=1}^c w_i(\bz)}=\sum_{i=1}^c\beta_i(\bz)\,(\ba_i\T\bx+b_i),\qquad \beta_i(\bz)=\frac{w_i(\bz)}{\sum_{l=1}^cw_l(\bz)},\label{eq:ts-output}
 \end{equation}
 where $w_i$ is the degree of fulfillment \eqref{eq:dof} with the product t-norm and $\beta_i$ the \emph{normalized degree of fulfillment}; the $\beta_i$ are nonnegative and sum to one. The TS model replaces steps~3 and~4 of Mamdani inference by a weighted average (\cref{fig:fz-ts-flow}); it needs no output fuzzy set and no defuzzification.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
-\begin{tikzpicture}[node distance=5mm and 7mm, every node/.append style={font=\small}]
-  \node[data, text width=14mm] (z) {$\mathbf z$};
-  \node[block, right=of z, text width=24mm] (b) {antecedents:\\$\beta_1(\mathbf z),\dots,\beta_c(\mathbf z)$};
-  \node[data, below=10mm of z, text width=14mm] (x) {$\mathbf x$};
-  \node[mdl, right=of x, minimum width=24mm] (l1) {$y_1=\mathbf a_1\T\mathbf x+b_1$};
-  \node[mdl, below=2mm of l1, minimum width=24mm] (l2) {$y_2=\mathbf a_2\T\mathbf x+b_2$};
-  \node[below=0mm of l2, text width=24mm, align=center] (ld) {$\vdots$};
-  \node[mdl, below=0mm of ld, minimum width=24mm] (lc) {$y_c=\mathbf a_c\T\mathbf x+b_c$};
-  \node[sumnode, minimum size=9mm, right=22mm of l2] (s) {$\Sigma$};
-  \node[result, right=of s, text width=12mm] (y) {$\hat y$};
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\small}]
+  \node[data, text width=14mm] (z) at (0,0) {$\bz$};
+  \node[block, text width=26mm] (b) at (3.4,0) {antecedents:\\$\beta_1(\bz),\dots,\beta_c(\bz)$};
+  \node[data, text width=14mm] (x) at (0,-2.2) {$\bx$};
+  \node[mdl, minimum width=26mm] (l1) at (3.4,-1.6) {$y_1=\ba_1\T\bx+b_1$};
+  \node[mdl, minimum width=26mm] (l2) at (3.4,-2.6) {$y_2=\ba_2\T\bx+b_2$};
+  \node at (3.4,-3.3) {$\vdots$};
+  \node[mdl, minimum width=26mm] (lc) at (3.4,-4.0) {$y_c=\ba_c\T\bx+b_c$};
+  \node[sumnode, minimum size=9mm] (s) at (7.6,-2.6) {$\Sigma$};
+  \node[result, text width=12mm] (y) at (9.6,-2.6) {$\hat y$};
   \draw[arrow] (z) -- (b);
-  \draw[arrow] (x) -- (l1);
-  \draw[arrow] (x.south) |- (l2.west);
-  \draw[arrow] (x.south) |- (lc.west);
-  \foreach \n in {l1,l2,lc} \draw[arrow] (\n.east) -- (s);
-  \draw[arrow] (b.east) -| node[pos=0.25,above,lbl]{weights $\beta_i$} (s.north);
+  \draw[arrow] (x.east) -- (1.2,-2.2) -- (1.2,-1.6) -- (l1.west);
+  \draw[arrow] (1.2,-2.2) -- (1.2,-2.6) -- (l2.west);
+  \draw[arrow] (1.2,-2.6) -- (1.2,-4.0) -- (lc.west);
+  \draw[arrow] (l1.east) -- (6.4,-1.6) -- (6.4,-2.45) -- (s.west|-0,-2.45);
+  \draw[arrow] (l2.east) -- (s.west);
+  \draw[arrow] (lc.east) -- (6.4,-4.0) -- (6.4,-2.75) -- (s.west|-0,-2.75);
+  \draw[arrow] (b.east) -- (7.6,0) -- node[pos=0.5,right,lbl]{weights $\beta_i$} (s.north);
   \draw[arrow] (s) -- (y);
-  \node[note, text width=40mm, right=3mm of b] {$\hat y=\sum_i\beta_i(\mathbf z)\,y_i$};
+  \node[note, text width=40mm] at (9.6,-1.2) {$\hat y=\sum_i\beta_i(\bz)\,y_i$};
 \end{tikzpicture}
 \end{adjustbox}
-\caption[The structure of a Takagi--Sugeno model.]{The structure of a Takagi--Sugeno model. The antecedents compute from the scheduling variables $\mathbf z$ how much each rule applies; the local models compute their outputs from $\mathbf x$; the model output is the weighted mean.}
+\caption[The structure of a Takagi--Sugeno model.]{The structure of a Takagi--Sugeno model. The antecedents compute from the scheduling variables $\bz$ how much each rule applies; the local models compute their outputs from $\bx$; the model output is the weighted mean.}
 \label{fig:fz-ts-flow}
 \end{figure}
 
-\paragraph{Zero-order (singleton) models.} If the consequents are constants, $y_i=b_i$, the model is a zero-order TS model. It is identical to a Mamdani model whose consequent sets are singletons (or are represented by their peaks) and which uses product inference and height defuzzification. Zero-order models are simple and easy to interpret; first-order models need far fewer rules for the same accuracy, because each rule carries a slope as well as a level (\cref{fig:fz-ts-rules}).
+\paragraph{Zero-order (singleton) models.} If the consequents are constants, $y_i=b_i$, the model is a zero-order TS model. It is identical to a Mamdani model whose consequent sets are singletons (or are represented by their peaks) and which uses product inference and height defuzzification. Zero-order models are simple and easy to interpret; first-order models need far fewer rules for the same accuracy, because each rule carries a slope as well as a level.
 
-\paragraph{Matrix form.} Collecting the parameters of rule $i$ into $\btheta_i=[\mathbf a_i\T\ b_i]\T$ and extending the input with a one, $\mathbf x_e=[\mathbf x\T\ 1]\T$, the model output is
+\paragraph{Matrix form.} Collecting the parameters of rule $i$ into $\btheta_i=[\ba_i\T\ b_i]\T$ and extending the input with a one, $\bx_e=[\bx\T\ 1]\T$, the model output is
 \begin{equation}
-\hat y=\sum_{i=1}^c\beta_i(\mathbf z)\,\mathbf x_e\T\btheta_i=\bigl[\beta_1\mathbf x_e\T\ \ \beta_2\mathbf x_e\T\ \cdots\ \beta_c\mathbf x_e\T\bigr]
+\hat y=\sum_{i=1}^c\beta_i(\bz)\,\bx_e\T\btheta_i=\bigl[\beta_1\bx_e\T\ \ \beta_2\bx_e\T\ \cdots\ \beta_c\bx_e\T\bigr]
 \begin{bmatrix}\btheta_1\\ \vdots\\ \btheta_c\end{bmatrix}.\label{eq:ts-linear}
 \end{equation}
-For fixed antecedents the output is \emph{linear in the consequent parameters}. This is the property that makes the identification of TS models a least-squares problem and allows prior knowledge to be added as linear constraints (Chapter~\ref{ch:prior}).
+For fixed antecedents the output is \emph{linear in the consequent parameters}. This is the property that makes the identification of TS models a least-squares problem and allows prior knowledge to be added as linear constraints (Chapter~\ref{ch:prior}). A multi-output model has one consequent per output in every rule, $\by_i=\mathbf A_i\bx+\mathbf b_i$; the antecedents and the weights $\beta_i$ are shared.
 
-\paragraph{Several outputs.} A multi-output model has one consequent per output in every rule, $\mathbf y_i=\mathbf A_i\mathbf x+\mathbf b_i$; the antecedents and the weights $\beta_i$ are shared.
+\paragraph{The fuzzy system in \pkg{}.} A \code{FuzzySystem} with \code{Affine} or \code{Constant} consequents is a Takagi--Sugeno system; its kind (\code{"mamdani"}, \code{"ts0"} or \code{"ts1"}) follows from the consequents. \Cref{fig:py-eval} shows how it evaluates an input, and \cref{tab:py-system} lists its methods. Every intermediate result of the inference is available, which is what the figures of this chapter use.
 
-\begin{example}[Crisp and fuzzy rules (first edition, Example 2.1)]\label{ex:crisp-fuzzy-rules}
-Three rules with affine consequents, \emph{if $z$ is small then $y=0.1z+6.4$}, \emph{if $z$ is medium then $y=-0.5z+4$}, \emph{if $z$ is large then $y=z-2$}, are evaluated twice: with crisp, non-overlapping antecedent sets and with overlapping triangular sets (\cref{fig:ex21}). With crisp sets exactly one rule fires at every point, and the model jumps from one line to the next. With fuzzy sets neighboring rules fire together, and the lines are blended into a smooth nonlinear function. The consequents are the same; only the antecedents decide whether the model is a switching collection of lines or one smooth model.
-\end{example}
-\exfig{01_structures/plot_01_siso_ts_1}[Crisp and fuzzy rules of a Takagi--Sugeno model.]{The same three rules with crisp antecedents (a, b) and with overlapping fuzzy antecedents (c, d). Crisp rules give a discontinuous piecewise affine map, fuzzy rules a smooth interpolation of the three local models (thin lines).}{ex21}
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\small}]
+  \node[data, text width=18mm] (X) at (0,0) {\code{X}\\$(N\times n)$};
+  \node[block, text width=26mm] (m) at (3.0,0) {\code{memberships(X)}\\one array per input};
+  \node[block, text width=24mm] (w) at (6.2,0) {\code{degrees(X)}\\$w_i$, $(N\times c)$};
+  \node[block, text width=24mm] (b) at (9.3,0) {\code{firing\_strengths}\\$\beta_i$, $(N\times c)$};
+  \node[result, text width=16mm] (y) at (12.2,0) {\code{predict}\\$\hat y$, $(N)$};
+  \node[mdl, text width=24mm] (l) at (9.3,-2.0) {\code{local\_outputs}\\$y_i$, $(N\times c)$};
+  \node[ctrl, text width=24mm] (mm) at (6.2,-2.0) {Mamdani:\\\code{output\_set},\\\code{defuzzify}};
+  \draw[arrow] (X) -- (m);
+  \draw[arrow] (m) -- (w);
+  \draw[arrow] (w) -- (b);
+  \draw[arrow] (b) -- (y);
+  \draw[arrow] (l.east) -- (11.9,-2.0) -- (11.9,-0.55);
+  \draw[arrow] (w) -- (mm);
+  \draw[arrow] (mm.south) -- (6.2,-3.3) -- (12.5,-3.3) -- (12.5,-0.55);
+  \draw[arrow] (0,-0.55) -- (0,-2.0) -- (l.west);
+  \node[note, text width=40mm] at (9.3,-2.95) {TS: $\hat y=\sum_i\beta_iy_i$};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[How a \code{FuzzySystem} evaluates its input.]{How a \code{FuzzySystem} evaluates its input. A Takagi--Sugeno system combines the normalized degrees of fulfillment with the local model outputs; a Mamdani system builds and defuzzifies an output set.}
+\label{fig:py-eval}
+\end{figure}
 
-\paragraph{Several inputs.} With two inputs and a grid of fuzzy sets on each, the rules form a table, and the normalized firing strengths of the rules tile the input plane: each is a ``hill'' over the region of its rule, and the hills sum to one everywhere when the partitions of the inputs are Ruspini partitions and the product is used for the conjunction (\cref{fig:ex22}).
-\exfig{01_structures/plot_02_ruspini_grid_1}[Normalized firing strengths on a two-dimensional grid.]{A $3\times3$ grid of triangular sets on two inputs: (a) the nine normalized firing strengths, which sum to one at every point; (b) the output of the Takagi--Sugeno model whose consequents were estimated by least squares from data of a smooth function (first edition, Example 2.2).}{ex22}
+\begin{table}[htbp]\centering\small
+\caption{Methods of \code{FuzzySystem}.}\label{tab:py-system}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+method & result\\
+\midrule
+\code{predict(X)} (or \code{fs(X)}) & crisp outputs for the rows of \code{X}\\
+\code{memberships(X)}, \code{degrees(X)}, \code{firing\_strengths(X)} & the inference steps 1 and 2: memberships, degrees of fulfillment $w_i$, normalized $\beta_i$\\
+\code{local\_outputs(X)} & TS: outputs of the rule consequents $y_i$\\
+\code{rule\_outputs(x)}, \code{output\_set(x)} & Mamdani: implied sets of the rules and their aggregation\\
+\code{jacobian(X, method)} & derivative of the output, \code{"taylor"} or \code{"lpv"} (Section~\ref{sec:local-global})\\
+\code{linearize(x0, method)} & slope and offset of the affine approximation at \code{x0}\\
+\code{invert(target, x, index)} & the value of input \code{index} that gives the output \code{target}\\
+\code{local\_models()} & TS: coefficients and offsets of the rules\\
+\code{rule\_table()}, \code{print(fs)} & the rule base as a table or in words\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{examplebox}[label=ex:byhand]{A water heater model written by an engineer}
+The outlet temperature $T$ of a water heater rises with the heating power $Q$, and more steeply at low flow $F$, because the water stays longer in the heater. An engineer expresses this with three rules, with the flow as the scheduling variable and the power in the consequents:
+\begin{itemize}
+\item if $F$ is low then $T=15+0.040\,Q$;
+\item if $F$ is medium then $T=15+0.025\,Q$;
+\item if $F$ is high then $T=15+0.015\,Q$.
+\end{itemize}
+The terms low, medium and high form a Ruspini partition with peaks 40, 70 and 100~l/h. The model is built term by term, exactly as written:
+\pysnippet{examples/00_fuzzy_systems/plot_07_build_by_hand.py}{byhand}
+\code{print(heater)} returns the three rules in words. Calling the model answers the questions a controller asks: what is the temperature at an operating point, how strongly does it react to the power there, and which power gives a desired temperature? At $F=55$~l/h the flow is low to degree $0.5$ and medium to degree $0.5$, so the two first rules are blended with equal weights:
+\begin{equation*}
+T=0.5\,(15+0.040\cdot800)+0.5\,(15+0.025\cdot800)=\res{hand_T}\,^\circ\mathrm{C}\quad\text{at }Q=800\text{ W}.
+\end{equation*}
+The code computes the same, together with the local gain $\res{hand_gain}$~K/W and the power that gives $40\,^\circ$C, $\res{hand_Q40}$~W (\cref{fig:py-byhand}):
+\pysnippet{examples/00_fuzzy_systems/plot_07_build_by_hand.py}{use}
+\exfigbox{00_fuzzy_systems/plot_07_build_by_hand_1}{The water heater model written by hand. (a) The terms of the scheduling variable, the flow. (b) The model output against the flow for three heating powers, and the inverse: the power that gives $40\,^\circ$C at 55~l/h.}{py-byhand}
+\end{examplebox}
+
+\begin{examplebox}[label=ex:crisp-fuzzy-rules]{Crisp and fuzzy rules}
+The difference between sharp and fuzzy antecedents is best seen on one input. Three rules with affine consequents, \emph{if $z$ is small then $y=0.1z+6.4$}, \emph{if $z$ is medium then $y=-0.5z+4$}, \emph{if $z$ is large then $y=z-2$}, are evaluated twice: with crisp, non-overlapping antecedent sets and with overlapping triangular sets (\cref{fig:ex21}; first edition, Example 2.1). With crisp sets exactly one rule fires at every point, and the model jumps from one line to the next. With fuzzy sets neighboring rules fire together, and the lines are blended into a smooth nonlinear function. The consequents are the same; only the antecedents decide whether the model is a switching collection of lines or one smooth model.
+\exfigbox{01_structures/plot_01_siso_ts_1}{The same three rules with crisp antecedents (a, b) and with overlapping fuzzy antecedents (c, d). Crisp rules give a discontinuous piecewise affine map, fuzzy rules a smooth interpolation of the three local models (thin lines).}{ex21}
+\end{examplebox}
+
+\begin{examplebox}[label=ex:ruspini2d]{Two inputs: a rule table and its weights}
+With two inputs and a grid of fuzzy sets on each, the rules form a table, and the normalized degrees of fulfillment of the rules tile the input plane: each is a ``hill'' over the region of its rule, and the hills sum to one everywhere when the partitions of the inputs are Ruspini partitions and the product is used for the conjunction. \Cref{fig:ex22} shows the nine hills of a $3\times3$ grid and the output of a TS model whose consequents were estimated by least squares from data of a smooth function (first edition, Example 2.2).
+\exfigbox{01_structures/plot_02_ruspini_grid_1}{A $3\times3$ grid of triangular sets on two inputs: (a) the nine normalized degrees of fulfillment, which sum to one at every point; (b) the output of the Takagi--Sugeno model identified from data.}{ex22}
+\end{examplebox}
 
 \section{Interpolation of local models}\label{sec:interpolation}
 Equation~\eqref{eq:ts-output} has a simple geometric meaning: the TS model \emph{interpolates} between its local models, and the antecedent membership functions decide how. Consider one input partitioned by a Ruspini partition of triangles with peaks $v_1<v_2<\dots<v_c$. Between two neighboring peaks only two rules are active, with $\beta_i=(v_{i+1}-z)/(v_{i+1}-v_i)$ and $\beta_{i+1}=1-\beta_i$, so
 \begin{equation}
 \hat y=\beta_i\,y_i+(1-\beta_i)\,y_{i+1},\qquad v_i\le z\le v_{i+1}.\label{eq:interp2}
 \end{equation}
-A zero-order model with a Ruspini partition is therefore \emph{piecewise linear interpolation} between the points $(v_i,b_i)$: the rules are the support points of a lookup table. A first-order model interpolates between \emph{lines}. With Gaussian sets every rule contributes everywhere, and the blending is smooth (\cref{fig:fz-ts-interp}).
+A zero-order model with a Ruspini partition is therefore \emph{piecewise linear interpolation} between the points $(v_i,b_i)$: the rules are the support points of a lookup table. A first-order model interpolates between \emph{lines}. With Gaussian sets every rule contributes everywhere, and the blending is smooth.
 
-\exfig{00_fuzzy_systems/plot_03_takagi_sugeno_1}[Takagi--Sugeno models as interpolation of local models.]{Takagi--Sugeno models as interpolation of local models. Top: the normalized degrees of fulfillment of five rules for a Ruspini partition (a) and a Gaussian partition (b). Bottom: the local models (dashed, the tangents of the function at the rule peaks), the first-order model output (black) and, in (c), the zero-order model through the five points.}{fz-ts-interp}
-
-\Cref{fig:fz-ts-interp} also shows a less obvious fact. The local models of panel~(c) are the exact tangents of the function at the rule peaks, yet between the peaks the interpolated model bulges away from the function: blending two tangents is not the same as following the curve. The tangent-based model has an error of $\res{ts_rmse_first}$, hardly better than the zero-order model through the five points ($\res{ts_rmse_zero}$). A first-order model whose consequents are \emph{fitted to the data} with the same five rules reaches $\res{ts_rules_first_5}$, against $\res{ts_rules_zero_5}$ for a fitted zero-order model (\cref{fig:fz-ts-rules}). Accuracy and the local meaning of the rules are thus two different goals; the next section makes this precise.
-
-\exfig[0.6\textwidth]{00_fuzzy_systems/plot_03_takagi_sugeno_2}[Accuracy versus the number of rules.]{Accuracy versus the number of rules for zero-order and first-order TS models identified by least squares (Ruspini partitions). Affine consequents need far fewer rules for the same error.}{fz-ts-rules}
+\begin{examplebox}[label=ex:interpolation]{Five rules for one curve}
+The function $y=\sin x+0.1x^2$ on $[-3,3]$ is described by five rules with peaks at $-3,-1.5,0,1.5,3$. In the zero-order model each rule states the value of the function at its peak; in the first-order model each rule states the tangent of the function at its peak:
+\pysnippet{examples/00_fuzzy_systems/plot_03_takagi_sugeno.py}{ts}
+\Cref{fig:fz-ts-interp} shows the result. The zero-order model connects the five points by straight lines. The first-order model blends the tangents, and here a less obvious fact appears: although its local models are the exact tangents of the function at the peaks, between the peaks the interpolated model bulges away from the function, because blending two tangents is not the same as following the curve. The tangent-based model has an error of $\res{ts_rmse_first}$, hardly better than the zero-order model through the five points ($\res{ts_rmse_zero}$). A first-order model whose consequents are \emph{fitted to data} with the same five rules reaches $\res{ts_rules_first_5}$, against $\res{ts_rules_zero_5}$ for a fitted zero-order model (\cref{fig:fz-ts-rules}). Accuracy and the local meaning of the rules are thus two different goals; the next section makes this precise.
+\exfigbox{00_fuzzy_systems/plot_03_takagi_sugeno_1}{Takagi--Sugeno models as interpolation of local models. Top: the normalized degrees of fulfillment of five rules for a Ruspini partition (a) and a Gaussian partition (b). Bottom: the local models (dashed, the tangents of the function at the rule peaks), the first-order model output (black) and, in (c), the zero-order model through the five points.}{fz-ts-interp}
+\exfigbox[0.6\linewidth]{00_fuzzy_systems/plot_03_takagi_sugeno_2}{Accuracy versus the number of rules for zero-order and first-order TS models identified by least squares (Ruspini partitions). Affine consequents need far fewer rules for the same error.}{fz-ts-rules}
+\end{examplebox}
 
 \section{Local and global interpretation}\label{sec:local-global}
-What does a single rule of a TS model mean? Two answers are possible \cite{abonyi:2000:localglobal,johansen:2000}.
+What does a single rule of a TS model mean? Two answers are possible \cite{abonyi:2000:localglobal,abonyi:2000:intcom,johansen:2000}.
 \begin{itemize}
-\item In the \textbf{local interpretation} each rule is a local model of the system: in the region where its antecedent is fulfilled, $y_i=\mathbf a_i\T\mathbf x+b_i$ approximates the system itself, and $\mathbf a_i$ is close to the local gain (the Jacobian) of the system there. The model is a collection of linearizations, glued together by the membership functions.
+\item In the \textbf{local interpretation} each rule is a local model of the system: in the region where its antecedent is fulfilled, $y_i=\ba_i\T\bx+b_i$ approximates the system itself, and $\ba_i$ is close to the local gain (the Jacobian) of the system there. The model is a collection of linearizations, glued together by the membership functions.
 \item In the \textbf{global interpretation} only the model output \eqref{eq:ts-output} has a meaning. The rules are basis functions of a function approximator; their parameters can be anything, as long as the weighted mean fits the data. A rule may have the wrong slope, even the wrong sign, and still contribute to a good overall fit.
 \end{itemize}
 
-Which interpretation is valid depends on how the consequents were estimated (Chapter~\ref{ch:prior}). \emph{Global} least squares minimizes the error of the model output; it yields the best fit but gives no guarantee about the individual rules. \emph{Local} least squares fits every rule to the data of its own region, weighted by its degree of fulfillment; it yields local models that approximate the local linearizations, at the price of a larger output error. \Cref{fig:fz-local-global} illustrates the trade-off with seven overlapping Gaussian rules: the globally estimated model fits the function almost perfectly (error $\res{lg_rmse_global}$) but its local lines bear little resemblance to the tangents (slope error $\res{lg_slope_global}$); the locally estimated model fits worse ($\res{lg_rmse_local}$), but its local models are close to the tangents ($\res{lg_slope_local}$).
+Which interpretation is valid depends on how the consequents were estimated (Chapter~\ref{ch:prior}). \emph{Global} least squares minimizes the error of the model output; it yields the best fit but gives no guarantee about the individual rules. \emph{Local} least squares fits every rule to the data of its own region, weighted by its degree of fulfillment; it yields local models that approximate the local linearizations, at the price of a larger output error.
 
-\exfig{00_fuzzy_systems/plot_04_local_global_1}[Local and global estimation of the consequents.]{Local and global estimation of the consequents of a TS model with seven overlapping Gaussian rules. Top: local models (solid) and the true tangents at the rule centers (dotted). Bottom: the derivative of the model computed in two ways, by Taylor expansion of the whole model and by interpolating the slopes of the local models (LPV), against the true derivative.}{fz-local-global}
-
-The trade-off matters because control uses the model's gains. Two ways of obtaining the gain of a TS model at a point $\mathbf x_0$ correspond to the two interpretations (here with $\mathbf z=\mathbf x$). Differentiating \eqref{eq:ts-output} gives
+The difference matters because control uses the model's gains. Two ways of obtaining the gain of a TS model at a point $\bx_0$ correspond to the two interpretations (here with $\bz=\bx$). Differentiating \eqref{eq:ts-output} gives
 \begin{equation}
-\frac{\partial\hat y}{\partial x_j}\bigg|_{\mathbf x_0}=\underbrace{\sum_{i=1}^c\beta_i(\mathbf x_0)\,a_{i,j}}_{\text{interpolated local gains}}+\underbrace{\sum_{i=1}^c y_i(\mathbf x_0)\,\frac{\partial\beta_i}{\partial x_j}\bigg|_{\mathbf x_0}}_{\text{effect of moving between rules}}.\label{eq:ts-derivative}
+\frac{\partial\hat y}{\partial x_j}\bigg|_{\bx_0}=\underbrace{\sum_{i=1}^c\beta_i(\bx_0)\,a_{i,j}}_{\text{interpolated local gains}}+\underbrace{\sum_{i=1}^c y_i(\bx_0)\,\frac{\partial\beta_i}{\partial x_j}\bigg|_{\bx_0}}_{\text{effect of moving between rules}}.\label{eq:ts-derivative}
 \end{equation}
-The first term is the gain of the local models, interpolated with the current weights; it is all that remains if the second term is neglected, and it is called the \emph{LPV} (linear parameter-varying) or local linearization. The second term arises because the weights $\beta_i$ change with $\mathbf x$; it is small when the local models agree with each other where they overlap, that is, when they are good local linearizations. The full derivative is the \emph{Taylor} linearization. The lower panels of \cref{fig:fz-local-global} show the consequence: for the globally estimated model only the Taylor derivative is right ($\res{lg_deriv_global_taylor}$ against $\res{lg_deriv_global_lpv}$ for the LPV derivative); for the locally estimated model both are reasonable. The rule for practice is simple: \emph{the local (LPV) reading of a model is allowed only if the model was identified to be read locally}. \pkg{} records the estimation method in the attribute \code{interpretation\_} of every model.
+The first term is the gain of the local models, interpolated with the current weights; it is all that remains if the second term is neglected, and it is called the \emph{LPV} (linear parameter-varying) or local linearization. The second term arises because the weights $\beta_i$ change with $\bx$; it is small when the local models agree with each other where they overlap, that is, when they are good local linearizations. The full derivative is the \emph{Taylor} linearization.
+
+\begin{examplebox}[label=ex:localglobal]{Local and global estimation of the same rules}
+Seven overlapping Gaussian rules are fitted to noisy samples of $y=\sin x+0.1x^2$, once by local and once by global least squares; the slopes of the rules are compared with the true tangents at the rule centers:
+\pysnippet{examples/00_fuzzy_systems/plot_04_local_global.py}{localglobal}
+The globally estimated model fits the function almost perfectly (error $\res{lg_rmse_global}$), but its local lines bear little resemblance to the tangents (slope error $\res{lg_slope_global}$, \cref{fig:fz-local-global}b); the locally estimated model fits worse ($\res{lg_rmse_local}$), but its local models are close to the tangents ($\res{lg_slope_local}$, panel~a). The lower panels show the consequence for the gains. For the globally estimated model only the Taylor derivative is right (error $\res{lg_deriv_global_taylor}$ against $\res{lg_deriv_global_lpv}$ for the LPV derivative); for the locally estimated model both are reasonable.
+\exfigbox{00_fuzzy_systems/plot_04_local_global_1}{Local and global estimation of the consequents of a TS model with seven overlapping Gaussian rules. Top: local models (solid) and the true tangents at the rule centers (dotted). Bottom: the derivative of the model computed in two ways, by Taylor expansion of the whole model and by interpolating the slopes of the local models (LPV), against the true derivative.}{fz-local-global}
+\end{examplebox}
+
+The rule for practice is simple: \emph{the local (LPV) reading of a model is allowed only if the model was identified to be read locally}. \pkg{} records the estimation method in the attribute \code{interpretation\_} of every model, and the controllers use it to choose the linearization.
 
 \section{Linearization}\label{sec:linearization}
-To linearize a model at an operating point $\mathbf x_0$ means to replace it, near $\mathbf x_0$, by an affine function:
+To linearize a model at an operating point $\bx_0$ means to replace it, near $\bx_0$, by an affine function:
 \begin{equation}
-\hat y(\mathbf x)\approx\mathbf g\T\mathbf x+d.\label{eq:linearization}
+\hat y(\bx)\approx\mathbf g\T\bx+d.\label{eq:linearization}
 \end{equation}
-Linearization is the bridge between fuzzy models and linear control: a predictive controller linearizes the model at every sample (Chapter~\ref{ch:mpc}), a stability analysis studies the linearized models (Chapter~\ref{ch:dynamic}). The two readings of the previous section give two linearizations (\cref{fig:fz-linearize}):
+Linearization is the bridge between fuzzy models and linear control: a predictive controller linearizes the model at every sample (Chapter~\ref{ch:mpc}), and the stability of a dynamic model is judged from its linearizations (Chapter~\ref{ch:dynamic}). The two readings of the previous section give two linearizations (\cref{fig:fz-linearize}):
 \begin{itemize}
-\item \textbf{Taylor}: $\mathbf g=\nabla\hat y(\mathbf x_0)$ from \eqref{eq:ts-derivative} and $d=\hat y(\mathbf x_0)-\mathbf g\T\mathbf x_0$: the tangent of the model at $\mathbf x_0$. Exact for small deviations, valid for every identification method.
-\item \textbf{LPV}: $\mathbf g=\sum_i\beta_i(\mathbf x_0)\mathbf a_i$ and $d=\sum_i\beta_i(\mathbf x_0)b_i$: the local models frozen with the weights at $\mathbf x_0$. It coincides with the model output at $\mathbf x_0$, but its slope is the interpolated slope of the rules; meaningful only under the local interpretation.
+\item \textbf{Taylor}: $\mathbf g=\nabla\hat y(\bx_0)$ from \eqref{eq:ts-derivative} and $d=\hat y(\bx_0)-\mathbf g\T\bx_0$: the tangent of the model at $\bx_0$. Exact for small deviations, valid for every identification method.
+\item \textbf{LPV}: $\mathbf g=\sum_i\beta_i(\bx_0)\ba_i$ and $d=\sum_i\beta_i(\bx_0)b_i$: the local models frozen with the weights at $\bx_0$. It coincides with the model output at $\bx_0$, but its slope is the interpolated slope of the rules; meaningful only under the local interpretation.
 \end{itemize}
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
 \begin{tikzpicture}[x=1.25cm,y=1.0cm,
   declare function={bb(\x)=1/(1+exp(-2.2*(\x-3.2))); ya(\x)=0.35*\x+0.4; yb(\x)=0.9*\x-0.6; ts(\x)=(1-bb(\x))*ya(\x)+bb(\x)*yb(\x);}]
-  \draw[->,thick,fcgray] (0,0) -- (7,0) node[below left,lbl]{$x$};
+  \draw[->,thick,fcgray] (0,0) -- (7,0) node[right,lbl]{$x$};
   \draw[->,thick,fcgray] (0,0) -- (0,5.2) node[left,lbl]{$\hat y$};
   \draw[fcgreen!70!black,thick,dashed,domain=0.3:6.4] plot (\x,{ya(\x)}) node[right,lbl]{rule 1: $y_1$};
   \draw[fcpurple!80!black,thick,dashed,domain=1.2:6.4] plot (\x,{yb(\x)}) node[right,lbl]{rule 2: $y_2$};
   \draw[very thick,fcink,domain=0.3:6.4,samples=80,smooth] plot (\x,{ts(\x)}) node[above left,lbl]{TS model};
-  % at x0=3.2: y=1.9, LPV slope 0.625, Taylor slope 1.043
   \draw[fcverm,very thick] (1.9,0.544) -- (4.4,3.152) node[above,lbl]{Taylor: the tangent};
   \draw[fcblue,very thick] (1.4,0.775) -- (5.0,3.025) node[right,lbl]{LPV: $\beta_1y_1+\beta_2y_2$ frozen at $x_0$};
   \fill (3.2,1.9) circle (2.2pt);
   \draw[dotted] (3.2,0) node[below,lbl]{$x_0$} -- (3.2,1.9);
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Taylor and LPV linearization.]{Taylor and LPV linearization of a two-rule TS model at $x_0$. The Taylor linearization is the tangent of the model curve; the LPV linearization blends the slopes of the two rules with the weights at $x_0$ and ignores how the weights change. They agree when the rules are good local models.}
+\caption[Taylor and LPV linearization.]{Taylor and LPV linearization of a two-rule TS model at $x_0=3.2$. The Taylor linearization is the tangent of the model curve (slope 1.04); the LPV linearization blends the slopes of the two rules, 0.35 and 0.9, with the weights at $x_0$ (here 0.5 each, slope 0.625) and ignores how the weights change. They agree when the rules are good local models.}
 \label{fig:fz-linearize}
 \end{figure}
 
-In \pkg{} every static model offers both: the method \code{linearize} with the argument \code{method="taylor"} or \code{method="lpv"} returns the local model at a point, and \code{jacobian} evaluates the derivatives on many points at once.
+\begin{examplebox}[label=ex:linearize]{Two linearizations of one model}
+The two-rule model of \cref{fig:fz-linearize} has the local models $y_1=0.35x+0.4$ and $y_2=0.9x-0.6$ and sigmoid-shaped weights that cross at $x_0=3.2$, where $\beta_1=\beta_2=0.5$. The LPV linearization at $x_0$ blends the slopes: $g=0.5\cdot0.35+0.5\cdot0.9=0.625$. The Taylor linearization adds the second term of \eqref{eq:ts-derivative}: the weights move from rule 1 to rule 2 as $x$ grows, and at $x_0$ rule 2 lies above rule 1 ($y_2(3.2)=2.28$, $y_1(3.2)=1.52$). Moving to the right therefore shifts weight to the higher rule and raises the output by an extra $(y_2-y_1)\,\partial\beta_2/\partial x=0.76\cdot0.55=0.42$ per unit of $x$, where $\partial\beta_2/\partial x=2.2\,\beta_1\beta_2=0.55$ is the slope of the sigmoid weight. The tangent slope is $0.625+0.42=1.04$. The two linearizations differ by two thirds, because the two rules disagree strongly where they overlap: these rules are not good local models of the curve at $x_0$. In \pkg{} both are one call, \code{fs.linearize([3.2], method="taylor")} and \code{method="lpv"}, each returning the slope and the offset; \code{fs.jacobian(X, method)} evaluates the slopes on many points at once.
+\end{examplebox}
 
-\paragraph{Derivatives of grid models.} For triangular Ruspini partitions the memberships are piecewise linear, so a zero-order model is piecewise linear and its derivative piecewise constant, with jumps at the peaks of the sets. A first-order model has a continuous output but its Taylor derivative still jumps where the slopes of the memberships change, while the LPV derivative, the blend of the local slopes, is continuous (\cref{fig:ex24}). For control this means: the derivative of a grid model is only as smooth as its membership functions; Gaussian or B-spline sets give smooth derivatives.
-\exfig[0.8\textwidth]{01_structures/plot_04_derivatives_1}[Derivatives of grid-type fuzzy models.]{A sine approximated by zero-order and first-order grid models with triangular Ruspini sets (top) and their derivatives (bottom): piecewise constant for the zero-order model, Taylor and LPV derivatives for the first-order one (first edition, Example 2.4).}{ex24}
+\paragraph{Derivatives of grid models.} For triangular Ruspini partitions the memberships are piecewise linear, so a zero-order model is piecewise linear and its derivative piecewise constant, with jumps at the peaks of the sets. A first-order model has a continuous output but its Taylor derivative still jumps where the slopes of the memberships change, while the LPV derivative, the blend of the local slopes, is continuous (\cref{fig:ex24}; first edition, Example 2.4). For control this means: the derivative of a grid model is only as smooth as its membership functions; Gaussian or B-spline sets give smooth derivatives.
+\exfig[0.8\textwidth]{01_structures/plot_04_derivatives_1}[Derivatives of grid-type fuzzy models.]{A sine approximated by zero-order and first-order grid models with triangular Ruspini sets (top) and their derivatives (bottom): piecewise constant for the zero-order model, Taylor and LPV derivatives for the first-order one.}{ex24}
 
 \section{Inversion}\label{sec:inversion}
-The inverse of a model answers the question a controller asks: \emph{which input gives the desired output?} For a model $\hat y=f(x_1,\mathbf x_{\text{rest}})$, where $x_1$ is the manipulated input and $\mathbf x_{\text{rest}}$ are the other inputs at their current values, the inverse is the solution $x_1^*$ of
+A model $y=f(x)$ answers the question \emph{what output does this input give?} A controller asks the opposite question: \emph{which input gives the desired output?} The answer is the inverse function. If $f$ is continuous and strictly monotone on an interval $[x_{\min},x_{\max}]$, then for every target $y^*$ between $f(x_{\min})$ and $f(x_{\max})$ there is exactly one input with $f(x^*)=y^*$, and
 \begin{equation}
-f(x_1^*,\mathbf x_{\text{rest}})=y^*.\label{eq:inversion}
+x^*=f^{-1}(y^*).\label{eq:inversion}
 \end{equation}
-A unique solution exists in an interval if $f$ is continuous and \emph{strictly monotone} in $x_1$ there and $y^*$ lies between the values of $f$ at the ends. For a TS model with a Ruspini grid partition and zero-order consequents, the model is monotone in $x_1$ if, for every combination of the other terms, the consequents increase (or decrease) along the terms of $x_1$; then the inverse is again a piecewise linear interpolation and can be written in closed form. For general models the equation is solved numerically: \pkg{} brackets the solution on a grid and refines it with Brent's method. When several solutions exist, the one closest to a preferred value is chosen, in control the current input, which avoids jumps between branches (\cref{fig:fz-inversion}). When $y^*$ is out of reach, the input that comes closest is returned and the caller is told.
+Geometrically, $f^{-1}$ reads the graph of $f$ backwards: from the target on the output axis horizontally to the curve and down to the input axis.
 
-\exfig[0.75\textwidth]{00_fuzzy_systems/plot_05_inversion_1}[Inversion of a two-input fuzzy model.]{Inversion of a two-input fuzzy model with respect to the manipulated input $x_1$. For $x_2=0$ and $x_2=1$ the sections are monotone and the inverse is unique; for $x_2=2$ the target is reached at two values (open circles), and the inverse closest to the current input is used (filled circle).}{fz-inversion}
+A model usually has several inputs, $\hat y=f(x_1,\bx_r)$, of which only one, $x_1$, is manipulated by the controller; the others, $\bx_r$, are given at the moment of the decision (measured disturbances, past outputs and inputs). The inverse is then taken with respect to $x_1$ at the current values of the others:
+\begin{equation}
+x_1^*=f^{-1}(y^*;\bx_r)\quad\text{such that}\quad f\bigl(x_1^*,\bx_r\bigr)=y^*.\label{eq:inversion2}
+\end{equation}
+It exists and is unique where the \emph{section} $x_1\mapsto f(x_1,\bx_r)$ is strictly monotone. For a TS model with a Ruspini grid partition and zero-order consequents the section is monotone in $x_1$ if, for every combination of the other terms, the consequents increase (or decrease) along the terms of $x_1$; then the inverse is again a piecewise linear interpolation and can be written in closed form. For general models \pkg{} solves \eqref{eq:inversion2} numerically: it brackets the solution on a grid of $x_1$ values and refines it with Brent's method. When several solutions exist, the one closest to a preferred value is chosen, in control the current input, which avoids jumps between branches. When $y^*$ is out of reach, the input that comes closest is returned and the caller is told.
 
+\begin{examplebox}[label=ex:inversion]{Inverting a fuzzy model}
+\emph{One input.} Three rules on a Ruspini partition with peaks 0, 2 and 4, ``if $x$ is low then $y=0.3x+1$'', ``if $x$ is medium then $y=1.5x-0.4$'', ``if $x$ is high then $y=0.4x+4$'', define a monotone curve. The input that gives the target $y^*=3$ is
+\pysnippet{examples/00_fuzzy_systems/plot_05_inversion.py}{invert1}
+$x^*=f^{-1}(3)=\res{inv1_x}$, and evaluating the model there returns 3 again (\cref{fig:fz-inversion}a).
+
+\emph{Two inputs.} A zero-order model of $x_1$ and $x_2$ has eight rules; for small $x_2$ its output increases with $x_1$, for large $x_2$ it rises and falls again. The inverse with respect to the manipulated input $x_1$ is computed for three values of $x_2$, preferring solutions close to the current input $x_1=1$:
 \pysnippet{examples/00_fuzzy_systems/plot_05_inversion.py}{invert}
+For $x_2=0$ and $x_2=1$ the sections are monotone and the inverse is unique, $x_1^*=\res{inv_x2_0}$ and $\res{inv_x2_1}$. For $x_2=2$ two inputs give the target, and the one closest to the current input, $x_1^*=\res{inv_x2_2}$, is returned (\cref{fig:fz-inversion}b).
+\exfigbox{00_fuzzy_systems/plot_05_inversion_1}{Inversion of fuzzy models. (a) One input: the inverse reads the curve backwards, $x^*=f^{-1}(y^*)$. (b) Two inputs: sections of the model for three values of $x_2$; open circles mark all solutions of $f(x_1,x_2)=y^*$, filled circles the inverse closest to the current input.}{fz-inversion}
+\end{examplebox}
 
-Monotonicity is a property the identification must deliver: a model fitted to noisy data can be non-monotone where the process is monotone, and its inverse then jumps. Chapter~\ref{ch:prior} shows how to enforce monotonicity by linear constraints on the consequents.
+Monotonicity is a property the identification must deliver: a model fitted to noisy data can be non-monotone where the process is monotone, and its inverse then jumps. Chapter~\ref{ch:prior} shows how to enforce monotonicity by linear constraints on the consequents, and Chapter~\ref{ch:inverse} uses the inverse as a controller.
 
 \section{Multivariate membership functions}\label{sec:mmf-intro}
-Grid partitions treat each input separately; their regions are rectangles aligned with the axes. When the nonlinearity follows a direction that is not aligned with the axes, or when data fill only part of the input space, multivariate membership functions are more economical. A particularly useful construction divides the input space into simplices (triangles in two dimensions) by a Delaunay triangulation of a set of nodes and defines the membership of each node as its barycentric coordinate (\cref{fig:fz-mmf,fig:ex23}). The memberships form a partition of unity, and the model is piecewise linear interpolation between values at the nodes, the multivariate analogue of the zero-order Ruspini model. Chapter~\ref{ch:mmf} develops these models and their identification under prior knowledge.
+Grid partitions treat each input separately; their regions are rectangles aligned with the axes. When the nonlinearity follows a direction that is not aligned with the axes, or when data fill only part of the input space, multivariate membership functions are more economical. A particularly useful construction divides the input space into simplices (triangles in two dimensions) by a Delaunay triangulation of a set of nodes and defines the membership of each node as its barycentric coordinate (\cref{fig:fz-mmf}). Each node is a rule, and a point is described by the nodes of the simplex that contains it. The memberships form a partition of unity, and the model is piecewise linear interpolation between values at the nodes, the multivariate analogue of the zero-order Ruspini model.
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
@@ -367,41 +514,105 @@ Grid partitions treat each input separately; their regions are rectangles aligne
   \coordinate (A) at (0,0); \coordinate (B) at (4,0.3); \coordinate (C) at (1.6,2.8); \coordinate (D) at (5.2,2.6); \coordinate (E) at (3.0,4.2); \coordinate (F) at (-0.4,3.6);
   \fill[fcblue!12] (A) -- (B) -- (C) -- cycle;
   \draw[thick,fcbrand] (A) -- (B) -- (C) -- cycle (B) -- (D) -- (C) (C) -- (D) -- (E) -- cycle (A) -- (C) -- (F) -- cycle (C) -- (E) -- (F);
-  \foreach \p in {A,B,C,D,E,F} \fill[fcbrand] (\p) circle (2pt);
+  \foreach \p/\n in {A/A,B/B,C/C,D/D,E/E,F/F} \fill[fcbrand] (\p) circle (2pt);
+  \node[lbl,anchor=north east] at (A) {$A$}; \node[lbl,anchor=north west] at (B) {$B$}; \node[lbl,anchor=south east] at (C) {$C$};
   \coordinate (P) at (1.9,1.0);
-  \fill[fcverm] (P) circle (2pt) node[right,lbl]{$\mathbf x$};
+  \fill[fcverm] (P) circle (2pt) node[right,lbl]{$\bx$};
   \draw[fcverm,dashed] (P) -- (A) (P) -- (B) (P) -- (C);
-  \node[lbl,fcblue] at (1.9,0.35) {$\mu_C$};
-  \node[note,text width=52mm,anchor=west] at (5.9,1.4) {the memberships of $\mathbf x$ in the three nodes of its simplex are its barycentric coordinates: $\mu_A+\mu_B+\mu_C=1$, all other memberships are zero};
+  \node[note,text width=52mm,anchor=west] at (5.9,1.4) {the memberships of $\bx$ in the three nodes of its simplex are its barycentric coordinates: $\mu_A+\mu_B+\mu_C=1$, all other memberships are zero};
 \end{tikzpicture}
 \end{adjustbox}
 \caption[Multivariate membership functions on a Delaunay triangulation.]{Multivariate membership functions on a Delaunay triangulation. Each node is a rule; a point is described by the three nodes of the triangle that contains it.}
 \label{fig:fz-mmf}
 \end{figure}
 
-\exfig[0.8\textwidth]{01_structures/plot_03_mmf_membership_1}[A two-dimensional membership function.]{(a) The multivariate membership function of the center node of five nodes (the corners of the unit square and its center): a pyramid over the triangles that share the node. (b) The Delaunay partition and the memberships of a point $\bx$ in the three nodes of its triangle, its barycentric coordinates (first edition, Example 2.3).}{ex23}
+\begin{examplebox}[label=ex:mmf]{A pyramid-shaped membership function}
+Five nodes, the corners of the unit square and its center, are triangulated into four triangles. The membership function of the center node is one at the center, zero at the corners and linear on each triangle: a pyramid (\cref{fig:ex23}a; first edition, Example 2.3). A point $\bx$ in one of the triangles belongs to its three vertices with degrees equal to its barycentric coordinates, which sum to one (panel~b). A model with these memberships and a value at every node is a piecewise linear surface through the five node values. Chapter~\ref{ch:mmf} develops such models and their identification under prior knowledge.
+\exfigbox[0.8\linewidth]{01_structures/plot_03_mmf_membership_1}{(a) The multivariate membership function of the center node of five nodes: a pyramid over the triangles that share the node. (b) The Delaunay partition and the memberships of a point $\bx$ in the three nodes of its triangle.}{ex23}
+\end{examplebox}
 
-\section{Fuzzy models as function approximators}\label{sec:approximation}
-Fuzzy systems with Gaussian membership functions, product inference and singleton or affine consequents are \emph{universal approximators}: for every continuous function on a compact set and every tolerance there is a fuzzy system that approximates the function within the tolerance \cite{wang:1992}. The proof uses the fact that the normalized degrees of fulfillment are a family of basis functions; a zero-order TS model is formally a normalized radial basis function network, and a first-order TS model a local model network \cite{nelles:2020}. Universal approximation says nothing about how many rules are needed. With a grid partition the number of rules grows as $p^n$; with $n=4$ scheduling variables and five terms each there are 625 rules, far more than data can determine. Three remedies run through the book: keep the scheduling vector $\mathbf z$ short and put the other variables only in the affine consequents (Chapter~\ref{ch:dynfuzzy}), place rules where the data are by clustering (Chapter~\ref{ch:antecedents}), and select the relevant variables and rules by orthogonal least squares (Chapter~\ref{ch:antecedents}).
+\section{Accuracy and interpretability}\label{sec:approximation}
+Fuzzy systems with Gaussian membership functions, product inference and singleton or affine consequents are \emph{universal approximators}: for every continuous function on a bounded domain and every tolerance there is a fuzzy system that approximates the function within the tolerance \cite{wang:1992}. The proof uses the fact that the normalized degrees of fulfillment are a family of basis functions; a zero-order TS model is formally a normalized radial basis function network, and a first-order TS model a local model network \cite{nelles:2020}.
+
+Universal approximation, however, says nothing about how many rules are needed, and it says nothing about whether the rules still mean something. A model for control has both requirements: it must be accurate, and its rules should remain readable local models, because the controller uses their gains and the engineer checks them. The two requirements pull in different directions, and the estimation method decides which one wins.
+
+\begin{examplebox}[label=ex:accuracy]{How many rules?}
+First-order TS models with 3 to 15 Gaussian rules are fitted to noisy samples of $y=\sin x+0.1x^2$, once by global and once by local least squares; for each model the output error and the error of the rule slopes against the true tangents are recorded:
+\pysnippet{examples/00_fuzzy_systems/plot_08_accuracy_interpretability.py}{howmany}
+The globally estimated model is accurate already with three wide rules (output error $\res{acc_global_3_rmse}$), but the slopes of its rules drift away from the tangents as rules are added: the slope error grows from $\res{acc_global_3_slope}$ with three rules to $\res{acc_global_15_slope}$ with fifteen, because neighboring rules compensate each other (\cref{fig:fz-accuracy}c). The locally estimated model needs more rules for the same accuracy ($\res{acc_local_3_rmse}$ with three rules, $\res{acc_local_15_rmse}$ with fifteen), but with every added rule its local models come closer to the tangents (slope error $\res{acc_local_15_slope}$ with fifteen rules). With enough rules, local estimation gives a model that is both accurate and readable; global estimation with many rules gives an accurate model whose rules mean nothing.
+\exfigbox{00_fuzzy_systems/plot_08_accuracy_interpretability_1}{Accuracy and interpretability. (a) Output error and (b) error of the rule slopes against the number of rules for global and local estimation. (c) Fifteen globally estimated rules: an accurate model whose local lines contradict the curve.}{fz-accuracy}
+\end{examplebox}
+
+The number of rules also has a structural limit. With a grid partition it grows as $p^n$; with $n=4$ variables in the antecedents and five terms each there are 625 rules, far more than data can determine. Three remedies run through the book: keep the antecedent (scheduling) vector $\bz$ short and put the other variables only in the affine consequents (Chapter~\ref{ch:dynamic}), place rules where the data are by clustering (Chapter~\ref{ch:antecedents}), and select the relevant variables and rules by orthogonal least squares (Chapter~\ref{ch:antecedents}).
+
+\section{Identified models in the same representation}\label{sec:py-identified}
+The models of this chapter were written by hand. In practice most fuzzy models are identified from data, and the estimators of \pkg{} return them in the same representation, so that an identified model can be printed, read, edited and evaluated like a model written by an engineer. \Cref{fig:py-layers} shows how the package is organized around this shared core.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\small}]
+  \node[block, minimum width=118mm, text width=114mm] at (0,7.0) {\textbf{fuzzymbc.processes, datasets, plotting, analysis} -- simulators of the case studies, data of the book, figures, stability analysis};
+  \node[ctrl, minimum width=118mm, text width=114mm] at (0,5.6) {\textbf{fuzzymbc.control} -- inverse model and IMC, predictive control (GPC, DMC, fuzzy and nonlinear MPC, multivariable MPC), adaptive MPC, PDC; closed-loop simulation};
+  \node[data, minimum width=118mm, text width=114mm] at (0,4.2) {\textbf{fuzzymbc.identify} -- least squares under constraints, prior knowledge (stability, gain, monotonicity), structure selection, online learning};
+  \node[mdl, minimum width=118mm, text width=114mm] at (0,2.8) {\textbf{fuzzymbc.dynamic} -- the \code{DynamicModel} interface: \code{FuzzyNARX}, \code{FuzzyHammerstein}, \code{HFCM}, \code{ARXModel}; prediction, simulation, forecasting, local linearization, steady states};
+  \node[mdl, minimum width=118mm, text width=114mm] at (0,1.4) {\textbf{static models} -- \code{TSModel} (grid or clustering antecedents, local/global estimation), \code{MMFModel} (Delaunay partition); \code{model.system\_} returns a \code{FuzzySystem}};
+  \node[fz, minimum width=118mm, text width=114mm] at (0,0) {\textbf{fuzzymbc.fuzzy} -- membership functions, linguistic variables, rules, Mamdani and Takagi--Sugeno inference (\code{FuzzySystem})};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The layers of the \pkg{} package.]{The layers of the \pkg{} package. The fuzzy-system core at the bottom is shared by all models; the dynamic models present one interface to identification and control.}
+\label{fig:py-layers}
+\end{figure}
+
+Three design decisions run through the package. (1) \emph{One representation for fuzzy systems}: a fuzzy model is a \code{FuzzySystem}, whether written by hand or identified. (2) \emph{One interface for dynamic models}: every dynamic model answers the same questions (one-step prediction, simulation, multi-step forecast, local linear model, steady state), so any model can be plugged into any controller. (3) \emph{scikit-learn conventions}: estimators are configured in the constructor, fitted with \code{fit}, and keep the fitted quantities in attributes ending with an underscore (\code{theta\_}, \code{system\_}).
+
+\code{TSModel} is the central estimator; its main parameters (\cref{tab:py-tsmodel}) say how the antecedents are found, which variables enter the antecedents and the consequents, and how the consequents are estimated. After fitting, \code{model.system\_} returns the identified model as a \code{FuzzySystem}: grid antecedents become linguistic variables with triangular terms, clustering antecedents become Gaussian terms, one per rule and variable, and the consequents become \code{Constant} or \code{Affine} objects. Conversely, \code{TSModel.from\_system(fs)} turns a Takagi--Sugeno system into an estimator object, so a model written by an expert can be refined with data, constrained, or used in the dynamic models and controllers.
+
+\begin{table}[htbp]\centering\small
+\caption{Main parameters of \code{TSModel}.}\label{tab:py-tsmodel}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+parameter & meaning\\
+\midrule
+\code{antecedent} & \code{None}/\code{"grid"}: Ruspini grid on the data range; \code{"gk"}, \code{"gg"}, \code{"mgg"}: fuzzy clustering (Chapter~\ref{ch:antecedents}); or an antecedent object written by hand\\
+\code{n\_sets}, \code{n\_rules} & terms per variable of a grid; number of clusters (rules)\\
+\code{antecedent\_features} & columns of \code{X} in the antecedents (the scheduling variables $\bz$)\\
+\code{consequent\_features} & columns of \code{X} in the affine consequents ($\bx$)\\
+\code{order} & 0 (constants) or 1 (affine consequents)\\
+\code{estimation} & \code{"local"}, \code{"global"} or \code{"combined"} least squares (Chapter~\ref{ch:prior})\\
+\code{constraints} & prior knowledge as linear constraints on the consequents (Chapter~\ref{ch:prior})\\
+\code{feature\_names} & names of the columns, used in the rules\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{examplebox}[label=ex:py-identified]{Reading and editing an identified model}
+The steady-state characteristic of the pH reactor of the book (the titration curve, Appendix~\ref{sec:ph}) is identified with four rules by Gustafson--Kessel clustering, a method of Chapter~\ref{ch:antecedents}:
+\pysnippet{examples/00_fuzzy_systems/plot_06_python_representation.py}{identify}
+The printed rule base reads ``if $F$ is A1 then pH $=0.0966\,F-39.9$'' and so on: four local lines, one of them steep in the neutralization region. Since the model is an ordinary \code{FuzzySystem}, a rule can be changed by hand, here the slope of the rule of the largest flows is tripled around its center:
+\pysnippet{examples/00_fuzzy_systems/plot_06_python_representation.py}{edit}
+\Cref{fig:py-identified} shows the normalized degrees of fulfillment of the four rules, the local lines and the two models.
+\exfigbox[0.8\linewidth]{00_fuzzy_systems/plot_06_python_representation_1}{An identified model read as a rule base. Top: the normalized degrees of fulfillment of the four rules found by clustering. Bottom: the titration data, the local models of the rules (dotted), the model output and the model after one rule was edited by hand.}{py-identified}
+\end{examplebox}
+
+The arrays of the package follow one convention: inputs are matrices with one row per sample and one column per variable, outputs of single-output models are vectors, and histories of dynamic models are ordered with the oldest sample first. Variables are referred to by name in rules and by column in estimators; \code{feature\_names} connects the two. Data sets carry a flag \code{measured}, and figures made from simulated data are labeled.
 
 \begin{summarybox}{Fuzzy systems}
 \begin{itemize}
-\item A fuzzy set assigns degrees of membership; a linguistic variable is partitioned into terms, ideally a partition of unity.
-\item Rules combine fuzzy antecedents (where) with consequents (what). Mamdani rules have fuzzy consequents and need defuzzification; Takagi--Sugeno rules have constant or affine consequents and compute a weighted mean.
-\item A TS model interpolates local models; with a Ruspini partition and constants it is piecewise linear interpolation. It is linear in the consequent parameters.
+\item Fuzzy sets give words a gradual meaning; a linguistic variable is partitioned into terms, ideally a partition of unity.
+\item Rules combine fuzzy antecedents (where) with consequents (what). Mamdani rules have fuzzy consequents and need defuzzification; Takagi--Sugeno rules have constant or affine consequents and compute a weighted mean that is linear in the consequent parameters.
+\item A TS model interpolates local models; with a Ruspini partition and constants it is piecewise linear interpolation.
 \item Local (LPV) reading and Taylor linearization coincide only when the rules are good local models, which local estimation favors and global estimation does not guarantee.
-\item The inverse exists where the model is monotone in the manipulated input; it is computed analytically for simple models and numerically in general.
+\item The inverse $x^*=f^{-1}(y^*)$ exists where the model is monotone in the manipulated input.
+\item In \pkg{}: membership function classes, \code{LinguisticVariable}, \code{Rule}/\code{RuleBase} with \code{Term}, \code{Constant}, \code{Affine}; \code{FuzzySystem} evaluates, linearizes and inverts; identified models are \code{FuzzySystem}s too.
 \end{itemize}
 \end{summarybox}
-
-\section{Further reading}
-Zadeh's paper \cite{zadeh:1965} introduced fuzzy sets; Mamdani and Assilian \cite{mamdani:1975} built the first fuzzy controller; Takagi and Sugeno \cite{takagi:1985} proposed the model with functional consequents and its identification. Driankov, Hellendoorn and Reinfrank \cite{driankov:1993} is a classical introduction to fuzzy control; Babu\v{s}ka \cite{babuska:1998} treats fuzzy modeling for control in depth. The local and global interpretation of TS models is analyzed in \cite{abonyi:2000:localglobal,abonyi:2000:intcom,johansen:2000}; local model networks and their relation to fuzzy models in \cite{nelles:2020}.
 
 \section*{Questions}
 \begin{enumerate}
 \item Draw a Ruspini partition with peaks $0,1,3$ and compute the memberships of $x=2$.
+\item In \cref{ex:shower}, compute by hand the degrees of fulfillment of the four active rules with the product t-norm. Which rule gains most relative to the minimum?
 \item Why does a TS model with a Ruspini partition and constant consequents reproduce piecewise linear interpolation? What changes with Gaussian sets?
+\item In \cref{ex:byhand}, compute the temperature at $F=85$~l/h and $Q=1000$~W by hand, and the power that gives $40\,^\circ$C there.
 \item A globally identified TS model has a rule with a negative slope in a region where the process gain is positive. Is the model wrong? When does it matter?
-\item Write down the two terms of the derivative \eqref{eq:ts-derivative} for a two-rule model and explain when the second term vanishes.
 \item Under which condition does a zero-order TS model with a Ruspini grid partition have a unique inverse in its first input?
 \end{enumerate}

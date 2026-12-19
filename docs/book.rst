@@ -23,24 +23,26 @@ source.
 Contents
 --------
 
-**Part I, Fuzzy models.** Introduction: fuzzy models and their roles in
-control; fuzzy systems (fuzzy sets, rule bases, Mamdani and Takagi--Sugeno
-inference, local and global interpretation, linearization, inversion); the
-Python representation of fuzzy models; discrete-time dynamic models (ARX,
-OE, NARX, NOE, block-oriented structures); dynamic fuzzy models and
-scheduling variables.
+**Part I, Foundations.** Control tasks, signals, control loops and PID
+control; first-principles, data-driven and fuzzy models; fuzzy sets, rule
+bases, Mamdani and Takagi--Sugeno inference, interpolation, local and global
+interpretation, linearization and inversion, with their Python
+representation; discrete-time dynamic models from impulse and step responses
+to ARX, state-space, MIMO, NARX/NOE, fuzzy NARX and block-oriented models.
 
-**Part II, Identification.** Consequent identification with prior
-knowledge; antecedent identification and structure selection;
-Delaunay-based (MMF) models; block-oriented fuzzy models; multivariable
-models; evolving and gradient-trained models.
+**Part II, Identification.** The identification problem, least squares,
+global and local estimation of fuzzy models, recursive least squares and
+prior knowledge as constraints; antecedents by fuzzy clustering (FCM,
+Gustafson--Kessel, Gath--Geva), operating regimes, RBF interpretation and
+structure selection; Delaunay-based (MMF) models; block-oriented fuzzy
+models; multivariable models; evolving and gradient-trained models.
 
-**Part III, Control.** Inverse-model and internal model control; model
-predictive control explained step by step (receding horizon, prediction
-and control horizons, free and forced response, constraints, local linear
-and nonlinear MPC); multivariable MPC of a distillation column; control
-with block-oriented models; adaptive grey-box control; stability and
-parallel distributed compensation.
+**Part III, Control.** The rule-based fuzzy PI controller, inverse-model and
+internal model control; model predictive control step by step, with the
+framework separated from the DMC and GPC algorithms (CARIMA model,
+Diophantine predictor) and nonlinear MPC; multivariable MPC of a
+distillation column; control with block-oriented models; adaptive grey-box
+control; stability and parallel distributed compensation.
 
 Appendices: process models, migration from the MATLAB programs, catalog of
 the example scripts.

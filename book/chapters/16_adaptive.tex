@@ -1,10 +1,14 @@
 \chapter{Adaptive grey-box predictive control}\label{ch:adaptive}
 \begin{roadmap}
-When the process changes, the model must follow. This chapter combines the recursive identification of the consequents with fuzzy MPC and keeps the prior knowledge of Chapter~\ref{ch:prior} during adaptation by projecting every recursive estimate onto the constraints. The example shows a time-varying tank process under three controllers: with a fixed model, with unconstrained adaptation, and with grey-box adaptation.
+When the process changes, the model must follow. This chapter combines the recursive least squares of Chapter~\ref{ch:prior} with the fuzzy predictive controller of Chapter~\ref{ch:mpc}. It first explains why adaptation in closed loop is delicate: the data a controller produces are poorly exciting, and an adapted model can drift into physically meaningless regions while still predicting the next sample well. The remedy is to keep the prior knowledge of Chapter~\ref{ch:prior} during adaptation, by projecting every recursive estimate onto the constraints. The example compares three controllers on a two-tank process whose outflow valve is partly closed during operation: with a fixed model, with unconstrained adaptation and with grey-box adaptation.
 \end{roadmap}
 
-\section{Problem and idea}
-Recursive least squares adapts the consequents of a TS model from the data of the closed loop. Closed-loop data, however, are poorly exciting: the controller keeps the process near the set point, and the adapted parameters may drift into physically meaningless regions --- unstable local models, gains of the wrong sign --- although the one-step prediction stays good. Projecting the estimate onto the constraints keeps the model physically sound and the controller well behaved.
+\section{Why adaptation needs prior knowledge}\label{sec:adaptive-why}
+\paragraph{Adaptation in closed loop.} Processes change while they run: a valve is throttled, a heat exchanger fouls, a catalyst ages. A model identified once becomes wrong, and a model-based controller built on it performs worse or fails. Recursive least squares with forgetting (Section~\ref{sec:rls}) adapts the consequents of a TS model from the data of the closed loop at every sample, so the model can follow the change; the controller then always works with the current model. This is \emph{indirect} adaptive control: identify, then control with the identified model, at every sample.
+
+\paragraph{Why closed-loop data are poor.} Closed-loop data, however, are poorly exciting. A good controller keeps the process near the set point, the input moves little and in a pattern dictated by the controller, and the output varies mostly with the noise. In the language of Section~\ref{sec:ls-linear}, the matrix $\boldsymbol\Phi\T\boldsymbol\Phi$ is nearly singular, and the directions of the parameter space that the data do not determine are free to drift. With forgetting, old information is discarded continuously, so the covariance $\mathbf P$ grows in these directions (\emph{estimator windup}), and a single disturbance can then move the estimate far. The adapted parameters may describe unstable local models or gains of the wrong sign, although the one-step prediction stays good, because the data do not test these properties. A predictive controller that uses such a model computes wrong moves.
+
+\paragraph{Grey-box adaptation.} Prior knowledge is exactly the information the closed-loop data lack. Projecting the recursive estimate onto the constraints of Chapter~\ref{ch:prior}, stability, gain bounds, sign patterns, in the metric of the RLS covariance \eqref{eq:projection}, keeps the model physically sound: the projection moves the poorly determined directions, which the constraints fix, and keeps the well determined ones, which the data fix. The adaptation is \emph{grey-box}: the data adapt what they can determine, and knowledge holds the rest (\cref{fig:adaptive-loop}).
 
 \begin{figure}[htbp]\centering
 \begin{adjustbox}{max width=\linewidth}
@@ -25,8 +29,12 @@ Recursive least squares adapts the consequents of a TS model from the data of th
 \label{fig:adaptive-loop}
 \end{figure}
 
-\section{Recursive grey-box adaptation}
-After every sample the regression row of the new data point is formed with the current firing strengths (global or local objective, Chapter~\ref{ch:prior}), the parameters are updated by RLS with forgetting \eqref{eq:rls}, and, if the estimate violates the prior knowledge, it is replaced by its projection \eqref{eq:projection} in the metric of the RLS covariance. The projected model is used by the fuzzy MPC of Chapter~\ref{ch:mpc} at the next sample (\cref{fig:adaptive-loop}). The forgetting factor sets the memory of the estimator: with $\lambda_f=0.99$ the last about $1/(1-\lambda_f)=100$ samples dominate the estimate.
+\section{Recursive grey-box adaptation}\label{sec:adaptive-rls}
+After every sample the regression row of the new data point is formed with the current firing strengths: for the global objective it is the row
+\begin{equation*}
+\bigl[\beta_1(k)\bphi_e(k)\T\ \cdots\ \beta_c(k)\bphi_e(k)\T\bigr]
+\end{equation*}
+of \eqref{eq:ts-regression}, for the local objective one weighted row per rule (Chapter~\ref{ch:prior}). the parameters are updated by RLS with forgetting \eqref{eq:rls}, and, if the estimate violates the prior knowledge, it is replaced by its projection \eqref{eq:projection} in the metric of the RLS covariance. The projected model is used by the fuzzy MPC of Chapter~\ref{ch:mpc} at the next sample (\cref{fig:adaptive-loop}). The forgetting factor sets the memory of the estimator: with $\lambda_f=0.99$ the last about $1/(1-\lambda_f)=100$ samples dominate the estimate. A short memory follows fast changes but amplifies the windup of poorly excited directions; with the projection, a shorter memory can be afforded, because the constraints bound what the windup can do.
 
 \begin{algobox}{Adaptive grey-box fuzzy MPC}{adaptive}
 \KwIn{fuzzy NARX model, constraints $\mathcal C$, forgetting factor $\lambda_f$}
@@ -37,21 +45,26 @@ compute $u(k)$ by the fuzzy MPC with the adapted model\;}
 \end{algobox}
 \index{adaptive control}\index{grey-box adaptation}\index{AdaptiveFuzzyMPC@\code{AdaptiveFuzzyMPC}}
 
+\begin{sloppypar}\paragraph{In \pkg{}.} \code{AdaptiveFuzzyMPC(model, forgetting, P0, constraints, estimation, ...)} implements \cref{alg:adaptive}; without \code{constraints} it adapts without projection.\end{sloppypar}
+
+\begin{examplebox}[label=ex:adaptive]{A two-tank process with a changing outflow (first edition, Example 5.9)}
+A TS model of the two-tank process (\cref{fig:adaptive-tanks}; five rules on the level, second-order local models) is identified with stability, gain and sign constraints; after 3000~s the outflow valve of the lower tank is partly closed, which raises the gain and slows the process:
+\par\smallskip{\centering\begin{adjustbox}{max width=0.5\linewidth}\drawtwotank\end{adjustbox}\par}
+\captionof{figure}{The two-tank process: the pump inflow is the input, the level of the lower tank the output.}\label{fig:adaptive-tanks}
+\pysnippet{examples/13_adaptive_control/plot_01_adaptive_grey_box_mpc.py}{adaptive}
+With the fixed model the controller loses the process (integral squared error after the change $\res{ex59_ise_after_0}$); both adaptive controllers recover ($\res{ex59_ise_after_1}$ and $\res{ex59_ise_after_2}$, \cref{fig:ex59}). The difference is in the model: without projection the adapted parameters violate the prior knowledge in $\res{ex59_violation_0}$\,\% of the samples, with projection never. The control performance alone would not reveal this; the next disturbance in a poorly excited direction could. The first edition ran this controller on the laboratory rig in real time; here the rig is simulated.
+\exfigbox{13_adaptive_control/plot_01_adaptive_grey_box_mpc_1}{After the outflow valve is partly closed (dotted line) the controller with the fixed model fails; both adaptive controllers recover, and the grey-box adaptation keeps the model consistent with the prior knowledge.}{ex59}
+\end{examplebox}
+
+Constrained recursive identification of fuzzy models is described in \cite{abonyi:2000:prior}; evolving models, which also adapt the rule base, in Chapter~\ref{ch:online}.
+
 \begin{summarybox}{Adaptive grey-box MPC}
 \begin{itemize}
-\item RLS with forgetting adapts the consequents in closed loop.
-\item Projection onto the prior-knowledge constraints with the RLS covariance keeps the model physically sound.
-\item In \pkg{}: \code{AdaptiveFuzzyMPC(model, forgetting, P0, constraints, estimation, ...)}.
+\item RLS with forgetting adapts the consequents in closed loop; the controller always uses the current model.
+\item Closed-loop data are poorly exciting: unconstrained estimates drift in undetermined directions.
+\item Projection onto the prior-knowledge constraints in the metric of the RLS covariance keeps the model physically sound.
 \end{itemize}
 \end{summarybox}
-
-\section{Example: liquid level process with a changing outflow (Example 5.9)}
-A TS model of the two-tank process (five rules on the level, second-order local models) is identified with stability, gain and sign constraints. After 3000~s the outflow valve of the lower tank is partly closed. With the fixed model the controller loses the process (integral squared error after the change $\res{ex59_ise_after_0}$); both adaptive controllers recover ($\res{ex59_ise_after_1}$ and $\res{ex59_ise_after_2}$, \cref{fig:ex59}). The difference is in the model: without projection the adapted parameters violate the prior knowledge in $\res{ex59_violation_0}$\,\% of the samples, with projection never. The first edition ran this controller on the laboratory rig in real time; here the rig is simulated.
-\pysnippet{examples/13_adaptive_control/plot_01_adaptive_grey_box_mpc.py}{adaptive}
-\exfig{13_adaptive_control/plot_01_adaptive_grey_box_mpc_1}[Adaptive grey-box MPC of a liquid level process.]{After the outflow valve is partly closed (dotted line) the controller with the fixed model fails; both adaptive controllers recover, and the grey-box adaptation keeps the model consistent with the prior knowledge (Example 5.9).}{ex59}
-
-\section{Further reading}
-Constrained recursive identification of fuzzy models is described in \cite{abonyi:2000:prior}; evolving models, which also adapt the rule base, in Chapter~\ref{ch:online}.
 
 \section*{Questions}
 \begin{enumerate}

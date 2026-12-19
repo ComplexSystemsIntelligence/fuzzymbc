@@ -30,7 +30,11 @@ import numpy as np
 
 from fuzzymbc import FuzzyNARX, Partition, RuleAntecedent, TSModel
 from fuzzymbc.analysis import common_lyapunov, pdc_gains
-from fuzzymbc.control import PDCController, rule_state_space, simulate_closed_loop
+from fuzzymbc.control import (
+    PDCController,
+    rule_state_space,
+    simulate_closed_loop,
+)
 from fuzzymbc.plotting import PALETTE, plot_closed_loop
 from fuzzymbc.processes import TwoTankSystem
 
@@ -38,32 +42,58 @@ plant = TwoTankSystem(dt=10.0)
 rng = np.random.default_rng(0)
 u = np.repeat(rng.uniform(4, 16, 150), 6)
 y = plant.simulate(u)[:, 0]
-ant = RuleAntecedent([Partition.ruspini(np.linspace(5, 60, 5), name="h2(k-1)")])
-model = FuzzyNARX(TSModel(antecedent=ant, antecedent_features=[0], estimation="local"), na=2, nb=1).fit(u, y)
+ant = RuleAntecedent(
+    [Partition.ruspini(np.linspace(5, 60, 5), name="h2(k-1)")]
+)
+model = FuzzyNARX(
+    TSModel(antecedent=ant, antecedent_features=[0], estimation="local"),
+    na=2,
+    nb=1,
+).fit(u, y)
 
 # [snippet:lmi]
-ss = rule_state_space(model)                        # (F_i, G_i, H, f_i) per rule
+ss = rule_state_space(model)  # (F_i, G_i, H, f_i) per rule
 F_list = [s[0] for s in ss]
 G_list = [s[1] for s in ss]
 P_open = common_lyapunov(F_list)
 print("open-loop quadratic stability:", P_open is not None)
-K, P = pdc_gains(F_list, G_list, decay=0.97)          # least-norm gains with decay rate 0.97
+# least-norm PDC gains with the decay rate 0.97
+K, P = pdc_gains(F_list, G_list, decay=0.97)
 print("PDC gains:\n", np.round(K[:, 0, :], 3))
-radii = [np.max(np.abs(np.linalg.eigvals(F - G @ Ki))) for F, G, Ki in zip(F_list, G_list, K)]
+rho = lambda M: np.max(np.abs(np.linalg.eigvals(M)))
+radii = [rho(F - G @ Ki) for F, G, Ki in zip(F_list, G_list, K)]
 print("spectral radius of the local closed loops:", np.round(radii, 3))
 # [/snippet:lmi]
 
 r = np.repeat([15.0, 25.0, 40.0, 30.0, 20.0], 60)
 pdc = PDCController(model, K, u_min=0.0, u_max=20.0)
-res = simulate_closed_loop(TwoTankSystem(dt=10.0), pdc, r, x0=plant.steady_state_state([7.0]), u0=[7.0],
-                           label="PDC")
+res = simulate_closed_loop(
+    TwoTankSystem(dt=10.0),
+    pdc,
+    r,
+    x0=plant.steady_state_state([7.0]),
+    u0=[7.0],
+    label="PDC",
+)
 from fuzzymbc.control import FuzzyMPC  # noqa: E402
 
 mpc = FuzzyMPC(model, hp1=1, hp2=12, hc=2, lam=0.5, u_min=0.0, u_max=20.0)
-res_mpc = simulate_closed_loop(TwoTankSystem(dt=10.0), mpc, r, x0=plant.steady_state_state([7.0]), u0=[7.0],
-                               label="fuzzy MPC")
+res_mpc = simulate_closed_loop(
+    TwoTankSystem(dt=10.0),
+    mpc,
+    r,
+    x0=plant.steady_state_state([7.0]),
+    u0=[7.0],
+    label="fuzzy MPC",
+)
 print(f"PDC: ISE = {res.ise[0]:.1f}; fuzzy MPC: ISE = {res_mpc.ise[0]:.1f}")
-axes = plot_closed_loop([res, res_mpc], output_names=["$h_2$ [%]"], input_names=["F"], time_unit="s", u_limits=[0, 20])
+axes = plot_closed_loop(
+    [res, res_mpc],
+    output_names=["$h_2$ [%]"],
+    input_names=["F"],
+    time_unit="s",
+    u_limits=[0, 20],
+)
 axes[0].figure.tight_layout()
 
 fig, ax = plt.subplots(figsize=(4.5, 4))
@@ -80,5 +110,9 @@ ax.set_xlabel("Re")
 ax.set_ylabel("Im")
 ax.set_title("local poles: open loop (x), PDC (o)", fontsize=9)
 fig.tight_layout()
-RESULTS = {"pdc_open_stable": P_open is not None, "pdc_ise": float(res.ise[0]), "pdc_mpc_ise": float(res_mpc.ise[0]),
-           "pdc_radii": np.round(radii, 4).tolist()}
+RESULTS = {
+    "pdc_open_stable": P_open is not None,
+    "pdc_ise": float(res.ise[0]),
+    "pdc_mpc_ise": float(res_mpc.ise[0]),
+    "pdc_radii": np.round(radii, 4).tolist(),
+}

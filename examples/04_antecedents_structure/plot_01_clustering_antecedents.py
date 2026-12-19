@@ -35,21 +35,35 @@ candidates = {
     "grid 4x6, zero order": TSModel(n_sets=[4, 6], order=0),
     "GK, 6 rules": TSModel(antecedent="gk", n_rules=6, random_state=0),
     "GG, 6 rules": TSModel(antecedent="gg", n_rules=6, random_state=0),
-    "modified GG, 6 rules": TSModel(antecedent="mgg", n_rules=6, random_state=0),
+    "modified GG, 6 rules": TSModel(
+        antecedent="mgg", n_rules=6, random_state=0
+    ),
 }
 results = {}
 for name, ts in candidates.items():
-    m = FuzzyNARX(ts, na=1, nb=1, output_names=["pH"], input_names=["F"]).fit(u_id, y_id)
+    m = FuzzyNARX(ts, na=1, nb=1, output_names=["pH"], input_names=["F"]).fit(
+        u_id, y_id
+    )
     y_sim = m.simulate(u_val, y_val[:1], clip=True)
     results[name] = (m, y_sim, float(np.sqrt(np.mean((y_sim - y_val) ** 2))))
-    print(f"{name:24s} rules = {m.model_.n_rules_:2d}  free-run RMSE = {results[name][2]:.3f}")
+    print(
+        f"{name:22s} rules = {m.model_.n_rules_:2d}, "
+        f"free-run RMSE = {results[name][2]:.3f}"
+    )
 # [/snippet:cluster]
 
 t = np.arange(len(u_val)) * plant.dt
 fig, axes = plt.subplots(2, 1, figsize=(8, 4.6), sharex=True)
 axes[0].plot(t, y_val, color="black", lw=1.0, label="process")
 for j, (name, (_, ys, r)) in enumerate(results.items()):
-    axes[0].plot(t, ys, color=PALETTE[j], lw=0.9, ls=["--", "-.", ":", "-"][j], label=f"{name} ({r:.3f})")
+    axes[0].plot(
+        t,
+        ys,
+        color=PALETTE[j],
+        lw=0.9,
+        ls=["--", "-.", ":", "-"][j],
+        label=f"{name} ({r:.3f})",
+    )
 axes[0].set_ylabel("pH")
 axes[0].legend(fontsize=7, frameon=False, loc="lower right")
 tag_data_source(axes[0], measured=False)

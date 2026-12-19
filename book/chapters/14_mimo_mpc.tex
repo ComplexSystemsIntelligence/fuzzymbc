@@ -1,10 +1,40 @@
 \chapter{Multivariable fuzzy predictive control}\label{ch:mimompc}
 \begin{roadmap}
-The GPC of Chapter~\ref{ch:mpc} extends to several inputs and outputs without change of principle: the local model is a MIMO ARX model, the step-response coefficients are matrices, and one QP optimizes all inputs together. This chapter applies the controller with the MIMO TS model of Chapter~\ref{ch:mimo} to the distillation column and compares it with the same controller built on a single linear model.
+The predictive controller of Chapter~\ref{ch:mpc} extends to several inputs and outputs without change of principle: the local model is a MIMO ARX model, the step-response coefficients are matrices, and one QP optimizes all inputs together. This chapter first explains why multivariable processes need such a controller, by showing how single-loop controllers fail on an interacting, ill-conditioned process. It then writes out the multivariable predictive controller with local linear models of a MIMO fuzzy model, and applies it to the distillation column with the model of Chapter~\ref{ch:mimo}, comparing it with the same controller built on a single linear model.
 \end{roadmap}
 
-\section{Problem and idea}
-Two single-loop controllers on a high-purity column fight each other: reflux and boilup both act on both purities, and the strong interaction and the directionality make decentralized control slow or unstable. A multivariable controller with a model of the interaction moves both inputs in a coordinated way; with a fuzzy model the interaction model changes with the operating point.
+\section{Why multivariable control}\label{sec:mimo-why}
+\paragraph{Interaction.} The distillation column of Chapter~\ref{ch:mimo} has two inputs, reflux and boilup, and two outputs, the top and bottom impurities, and every input moves both outputs. The simplest controller pairs them, reflux with the top and boilup with the bottom, and closes two single loops with PI controllers. Each controller then sees, besides its own input, the moves of the other controller as a disturbance: when the top controller increases the reflux to purify the distillate, more light component reaches the bottom, the bottom controller increases the boilup, which sends more heavy component to the top, and the top controller has to act again. The two controllers fight each other, and with strong interaction the loops must be detuned to remain stable.
+
+\paragraph{Directionality.} The column is also ill-conditioned (Section~\ref{sec:mimo-directions}): the gain in the low-gain direction, moving both inputs together, is between seventy and several hundred times smaller than in the high-gain direction, depending on the operating point (\cref{ex:mimo-column}). To make both products purer at the same time, a controller must move the inputs in the low-gain direction by large amounts while keeping their difference almost constant; single-loop controllers, each looking at one output, cannot coordinate such moves. A multivariable controller with a model of the interaction moves both inputs together, in the right proportion. With a fuzzy model, the interaction model, and with it the directionality, changes with the operating point, which matters for a column whose gains change by orders of magnitude with the purity (\cref{ex:mimo-column}).
+
+\paragraph{The loop.} The multivariable fuzzy predictive controller (\cref{fig:mimo-loop}) receives the reference trajectories of both outputs and the measurements of both impurities; at every sample it extracts the local MIMO model of the fuzzy model at the current operating point, computes the free response of both outputs with the nonlinear model, and solves one QP for the moves of both inputs.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[ctrl,text width=30mm,minimum height=20mm] (q) at (3.0,0) {QP for the moves of both inputs\\$\Delta L$, $\Delta V$};
+  \node[sys,text width=26mm,minimum height=20mm] (p) at (8.6,0) {distillation column};
+  \node[mdl,text width=40mm] (m) at (5.8,-2.6) {MIMO fuzzy model: free response, local $\mathbf A_i$, $\mathbf B_j$ at $\by(k-1)$};
+  \draw[sig] (-0.6,0.5) node[left]{$r_1$} -- ($(q.west)+(0,0.5)$);
+  \draw[sig] (-0.6,-0.5) node[left]{$r_2$} -- ($(q.west)+(0,-0.5)$);
+  \draw[sig] ($(q.east)+(0,0.5)$) -- node[above,lbl]{$L$} ($(p.west)+(0,0.5)$);
+  \draw[sig] ($(q.east)+(0,-0.5)$) -- node[below,lbl]{$V$} ($(p.west)+(0,-0.5)$);
+  \draw[sig] ($(p.east)+(0,0.5)$) -- (12.0,0.5) node[right]{$y_1$};
+  \draw[sig] ($(p.east)+(0,-0.5)$) -- (12.0,-0.5) node[right]{$y_2$};
+  \draw[sig] (11.2,-0.5) -- (11.2,-2.6) -- (m.east);
+  \fill (11.2,-0.5) circle (1.2pt);
+  \draw[sig] (11.6,0.5) -- (11.6,-2.9) -- ($(m.east)+(0,-0.3)$);
+  \fill (11.6,0.5) circle (1.2pt);
+  \draw[sig] (m.west) -| node[pos=0.75,left,lbl]{$\mathbf p$, $\bTheta$} (q.south);
+  \draw[sig] (6.0,-0.5) -- (6.0,-1.9);
+  \fill (6.0,-0.5) circle (1.2pt);
+  \node[lbl,anchor=west] at (6.05,-1.2) {past inputs};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Multivariable fuzzy predictive control of the column.]{Multivariable fuzzy predictive control of the distillation column. The MIMO fuzzy model supplies the free response and the block dynamic matrix of the local model at the measured impurities; one QP computes the moves of reflux and boilup together.}
+\label{fig:mimo-loop}
+\end{figure}
 
 \section{MIMO GPC with local linear models}\label{sec:mimo-gpc}
 For $m$ inputs and $q$ outputs the elements of Chapter~\ref{ch:mpc} keep their meaning; only their sizes change (\cref{fig:mimo-dynmat}). The step-response coefficients become $q\times m$ matrices whose entry $(o,l)$ is the response of output $o$ to a unit step of input $l$; the dynamic matrix collects them in blocks; the move vector stacks the moves of all inputs, and one QP chooses all of them together. The off-diagonal blocks are the model of the interaction: it is through them that the controller knows that moving the reflux also changes the bottom purity.
@@ -30,21 +60,23 @@ For $m$ inputs and $q$ outputs the elements of Chapter~\ref{ch:mpc} keep their m
 \end{figure}
 
 
+The cost of the multivariable controller weights the outputs and the moves separately,
+\begin{equation}
+J=\sum_{j=H_{p1}}^{H_p}\bigl(\mathbf w(k+j)-\hat\by(k+j)\bigr)\T\mathbf Q\bigl(\mathbf w(k+j)-\hat\by(k+j)\bigr)+\sum_{j=0}^{H_c-1}\Delta\bu(k+j)\T\boldsymbol\Lambda\,\Delta\bu(k+j),\label{eq:mimo-cost}
+\end{equation}
+so that the output weights $\mathbf Q$ set the relative importance of the products and the move suppression $\boldsymbol\Lambda=\mathrm{diag}(\lambda_1,\lambda_2)$ the willingness to move each input. Because the impurities are small numbers, of the order of $10^{-3}$, the move suppression must be small too; its scale is set by the ratio of the squared output errors to the squared moves.
+
 At sample $k$ the local MIMO ARX model at the current regressor is extracted from the TS model (LPV interpretation of the locally identified rules). Its state-space realization (Section~\ref{sec:state-space}) gives the $q\times m$ step-response matrices $\mathbf S_j$, which form the block dynamic matrix $\bTheta$ of \eqref{eq:freeforced}; the free response is the nonlinear multi-step prediction of the fuzzy model. The output weights $\mathbf Q$ and the move suppression $\boldsymbol\Lambda=\mathrm{diag}(\lambda_1,\lambda_2)$ balance the two loops; bounds on the inputs and on their moves enter the QP. Nothing in \code{FuzzyMPC} is specific to one input or output.
 
-\begin{summarybox}{Multivariable fuzzy MPC}
-\begin{itemize}
-\item MIMO local models from shared rules; matrix step responses; one QP for all inputs.
-\item The interaction model changes with the operating point.
-\item In \pkg{}: \code{FuzzyMPC} with a multi-output \code{FuzzyNARX} model; vector-valued \code{Q}, \code{lam}, \code{u\_min}, \code{u\_max}, \code{du\_max}.
-\end{itemize}
-\end{summarybox}
 
-\section{Example: distillation column (Example 5.5)}
+
+\begin{sloppypar}\paragraph{In \pkg{}.} \code{FuzzyMPC} with a multi-output \code{FuzzyNARX} model; the weights \code{Q} and \code{lam} and the limits \code{u\_min}, \code{u\_max} and \code{du\_max} take one value per output or input.\end{sloppypar}
+
+\begin{examplebox}[label=ex:mimo-mpc]{Multivariable MPC of the distillation column (first edition, Example 5.5)}
 The controller uses the horizons of the first edition, $H_{p1}=2$, $H_p=8$, $H_c=2$. With the move suppression $\boldsymbol\Lambda=\mathrm{diag}(0.002,0.003)$ it follows the reference sequence of the first edition with RMSE $\res{ex55_rmse_0_0}$ and $\res{ex55_rmse_0_1}$ on the top and bottom impurities; the same controller with a linear model reaches $\res{ex55_rmse_1_0}$ and $\res{ex55_rmse_1_1}$; the ten times larger move suppression of the first edition gives a slower response ($\res{ex55_rmse_2_0}$ and $\res{ex55_rmse_2_1}$). \Cref{tab:ex55} lists all experiments. On random set points over a wider range of impurities the fuzzy controller keeps its advantage ($\res{ex55_rmse_5_0}$, $\res{ex55_rmse_5_1}$ against $\res{ex55_rmse_6_0}$, $\res{ex55_rmse_6_1}$, \cref{fig:ex55b}). Under unmeasured feed disturbances of $\pm10\%$, which the identification experiment did not contain, the linear controller is slightly better: a fuzzy model is only as good as the operating conditions it has seen.
 
 \begin{table}[htbp]\centering\small
-\caption{Multivariable MPC of the distillation column (Example 5.5): RMSE of the top ($y_1$) and bottom ($y_2$) impurities.}\label{tab:ex55}
+\caption{Multivariable MPC of the distillation column: RMSE of the top ($y_1$) and bottom ($y_2$) impurities.}\label{tab:ex55}
 \begin{tabular}{lll}
 \toprule
 Experiment & $y_1$ & $y_2$\\
@@ -60,11 +92,20 @@ linear MPC, wide range of set points & \res{ex55_rmse_6_0} & \res{ex55_rmse_6_1}
 \end{tabular}
 \end{table}
 \pysnippet{examples/11_multivariable_mpc/plot_01_distillation_mpc.py}{mimo_mpc}
-\exfig{11_multivariable_mpc/plot_01_distillation_mpc_1}[Multivariable fuzzy MPC of the distillation column.]{The multivariable fuzzy MPC and the linear MPC on the reference sequence of the first edition (Example 5.5).}{ex55a}
-\exfig{11_multivariable_mpc/plot_01_distillation_mpc_2}[Multivariable MPC over a wide range of set points.]{Random set points over a wide range of impurities: the operating-point-dependent model of the fuzzy MPC pays off (Example 5.5).}{ex55b}
+\exfigbox{11_multivariable_mpc/plot_01_distillation_mpc_1}{The multivariable fuzzy MPC and the linear MPC on the reference sequence of the first edition.}{ex55a}
+\exfigbox{11_multivariable_mpc/plot_01_distillation_mpc_2}{Random set points over a wide range of impurities: the operating-point-dependent model of the fuzzy MPC pays off.}{ex55b}
+\end{examplebox}
 
-\section{Further reading}
-Multivariable GPC is described in \cite{clarke:1987}; control of the column in Skogestad's tutorial \cite{skogestad:1997}.
+The control of distillation columns, including the failure of decentralized control on ill-conditioned columns, is discussed in Skogestad's tutorial \cite{skogestad:1997}.
+
+
+\begin{summarybox}{Multivariable fuzzy MPC}
+\begin{itemize}
+\item MIMO local models from shared rules; matrix step responses; one QP for all inputs.
+\item The interaction model changes with the operating point.
+\item Single-loop controllers fight each other on interacting processes and cannot coordinate moves in the low-gain direction.
+\end{itemize}
+\end{summarybox}
 
 \section*{Questions}
 \begin{enumerate}

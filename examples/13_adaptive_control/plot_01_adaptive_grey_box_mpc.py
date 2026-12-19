@@ -22,7 +22,13 @@ Simulated process (the laboratory rig of the book is not available).
 # %%
 import numpy as np
 
-from fuzzymbc import FuzzyNARX, Partition, RuleAntecedent, TSModel, arx_constraints
+from fuzzymbc import (
+    FuzzyNARX,
+    Partition,
+    RuleAntecedent,
+    TSModel,
+    arx_constraints,
+)
 from fuzzymbc.control import AdaptiveFuzzyMPC, FuzzyMPC, simulate_closed_loop
 from fuzzymbc.plotting import plot_closed_loop
 from fuzzymbc.processes import TwoTankSystem
@@ -36,7 +42,9 @@ class ValveChange(TwoTankSystem):
         super().__init__(**kw)
 
     def step(self, u, d=None):
-        self.c2 = self.c2_0 * (self.factor if self.t >= self.t_change else 1.0)
+        self.c2 = self.c2_0 * (
+            self.factor if self.t >= self.t_change else 1.0
+        )
         return super().step(u, d)
 
     def reset(self, x0=None):
@@ -51,40 +59,70 @@ y_id = plant.simulate(u_id)[:, 0]
 cores = np.linspace(5, 60, 5)
 ant = RuleAntecedent([Partition.ruspini(cores, name="h2(k-1)")])
 # [snippet:adaptive]
-prior = arx_constraints(5, na=2, nb=1, stable=True, gain=(0.0, 20.0), sign_pattern=True)
-ts = TSModel(antecedent=ant, antecedent_features=[0], estimation="global", constraints=prior)
+prior = arx_constraints(
+    5, na=2, nb=1, stable=True, gain=(0.0, 20.0), sign_pattern=True
+)
+ts = TSModel(
+    antecedent=ant,
+    antecedent_features=[0],
+    estimation="global",
+    constraints=prior,
+)
 model = FuzzyNARX(ts, na=2, nb=1).fit(u_id, y_id)
-settings = dict(hp1=1, hp2=12, hc=2, lam=0.5, u_min=0.0, u_max=20.0, imc=False)
+settings = dict(
+    hp1=1, hp2=12, hc=2, lam=0.5, u_min=0.0, u_max=20.0, imc=False
+)
+rls = dict(forgetting=0.995, P0=10.0)
+makers = {
+    "fixed model": lambda m: FuzzyMPC(m, **settings),
+    "adaptive": lambda m: AdaptiveFuzzyMPC(m, **rls, **settings),
+    "adaptive + prior knowledge": lambda m: AdaptiveFuzzyMPC(
+        m, **rls, constraints=prior, **settings
+    ),
+}
 r = np.repeat([15.0, 25.0, 40.0, 30.0, 20.0, 35.0, 25.0, 45.0], 75)
+x0 = plant.steady_state_state([7.0])
 runs = []
-for label, make in [
-    ("fixed model", lambda m: FuzzyMPC(m, **settings)),
-    ("adaptive", lambda m: AdaptiveFuzzyMPC(m, forgetting=0.995, P0=10.0, **settings)),
-    ("adaptive + prior knowledge", lambda m: AdaptiveFuzzyMPC(m, forgetting=0.995, P0=10.0, constraints=prior,
-                                                              **settings)),
-]:
-    m = FuzzyNARX(ts, na=2, nb=1).fit(u_id, y_id)          # a fresh copy of the identified model
-    res = simulate_closed_loop(ValveChange(t_change=3000.0, dt=10.0), make(m), r, x0=plant.steady_state_state([7.0]),
-                               u0=[7.0], label=label)
+for label, make in makers.items():
+    # a fresh copy of the identified model for every controller
+    m = FuzzyNARX(ts, na=2, nb=1).fit(u_id, y_id)
+    plant_k = ValveChange(t_change=3000.0, dt=10.0)
+    res = simulate_closed_loop(
+        plant_k, make(m), r, x0=x0, u0=[7.0], label=label
+    )
     runs.append(res)
     res.info["controller"] = make
 # [/snippet:adaptive]
 half = len(r) * 2 // 5
 for res in runs:
-    print(f"{res.label:28s} ISE before / after the change: {np.sum(res.error[:half] ** 2):8.1f} / "
-          f"{np.sum(res.error[half:] ** 2):8.1f}")
+    print(
+        f"{res.label:28s} ISE before / after the change: {np.sum(res.error[:half] ** 2):8.1f} / "
+        f"{np.sum(res.error[half:] ** 2):8.1f}"
+    )
 
 
 def unstable_share(thetas):
     """Share of samples at which at least one adapted local model violates the prior knowledge."""
     bad = [prior.violation(th) > 1e-6 for th in thetas]
-    return 100.0 * float(np.mean(bad)) if bad else 0.0   # percent
+    return 100.0 * float(np.mean(bad)) if bad else 0.0  # percent
 
 
 shares = [unstable_share(res.info.get("theta", [])) for res in runs[1:]]
-print("share of samples with parameters violating the prior knowledge (adaptive, grey-box):", shares)
-axes = plot_closed_loop(runs, output_names=["$h_2$ [%]"], input_names=["F"], time_unit="s", u_limits=[0, 20])
+print(
+    "share of samples with parameters violating the prior knowledge (adaptive, grey-box):",
+    shares,
+)
+axes = plot_closed_loop(
+    runs,
+    output_names=["$h_2$ [%]"],
+    input_names=["F"],
+    time_unit="s",
+    u_limits=[0, 20],
+)
 for ax in axes:
     ax.axvline(3000.0, color="#999999", ls=":", lw=0.8)
 axes[0].figure.tight_layout()
-RESULTS = {"ex59_ise_after": [float(np.sum(res.error[half:] ** 2)) for res in runs], "ex59_violation": shares}
+RESULTS = {
+    "ex59_ise_after": [float(np.sum(res.error[half:] ** 2)) for res in runs],
+    "ex59_violation": shares,
+}

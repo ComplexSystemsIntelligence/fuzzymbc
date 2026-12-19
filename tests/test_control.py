@@ -79,3 +79,31 @@ def test_linear_mpc_and_dmc_and_pi_run():
         p.u_min = p.u_max = None
         res = simulate_closed_loop(p, ctrl, r, x0=[1.0], u0=[1.0])
         assert abs(res.y[-1, 0] - 2.0) < 0.05
+
+
+def test_fuzzy_pi_controller_tracks_like_pi():
+    from fuzzymbc.control import FuzzyPIController
+    from fuzzymbc.fuzzy import FuzzySystem, Inference, LinguisticVariable, RuleBase, Term, Triangular
+
+    labels = ["negative", "zero", "positive"]
+    e = LinguisticVariable.ruspini("e", [-1, 0, 1], labels=labels)
+    de = LinguisticVariable.ruspini("de", [-1, 0, 1], labels=labels)
+    peaks = {"NB": -1, "NS": -0.5, "ZE": 0, "PS": 0.5, "PB": 1}
+    du = LinguisticVariable("du", [Triangular(p - 0.5, p, p + 0.5, label=t) for t, p in peaks.items()])
+    out = {-2: "NB", -1: "NS", 0: "ZE", 1: "PS", 2: "PB"}
+    lev = {"negative": -1, "zero": 0, "positive": 1}
+    rules = RuleBase.grid({"e": labels, "de": labels}, lambda t: Term(out[lev[t["e"]] + lev[t["de"]]]))
+    fis = FuzzySystem([e, de], rules, output=du, inference=Inference())
+    # near the origin the rule base is nearly linear: f(x1, x2) ~ (x1 + x2) / 2
+    assert abs(fis.predict([[0.5, 0.5]])[0] - 0.5) < 0.01
+
+    class Plant(HammersteinSystem):
+        @staticmethod
+        def static(u):
+            return np.asarray(u, float)
+
+    p = Plant()
+    p.u_min = p.u_max = None
+    ctrl = FuzzyPIController(fis, Ke=0.5, Kde=1.0, Kdu=1.0)
+    res = simulate_closed_loop(p, ctrl, np.full(200, 2.0), x0=[1.0], u0=[1.0])
+    assert abs(res.y[-1, 0] - 2.0) < 0.02

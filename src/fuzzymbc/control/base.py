@@ -9,7 +9,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-__all__ = ["Controller", "ClosedLoopResult", "simulate_closed_loop", "PIController", "History"]
+__all__ = ["Controller", "ClosedLoopResult", "simulate_closed_loop", "PIController", "FuzzyPIController",
+           "History"]
 
 
 class History:
@@ -165,5 +166,40 @@ class PIController(Controller):
         e = np.atleast_1d(r) - np.atleast_1d(y)
         q0 = self.K * (1 + self.dt / self.Ti)
         self.u = np.clip(self.u + q0 * e - self.K * self.e1, self.u_min, self.u_max)
+        self.e1 = e
+        return self.u.copy()
+
+
+class FuzzyPIController(Controller):
+    r"""Fuzzy PI-type controller in velocity form (book Chapter 10).
+
+    .. math::
+        u(k)=u(k-1)+K_{\Delta u}\,f\bigl(K_e\,e(k),\ K_{\Delta e}\,\Delta e(k)\bigr),
+
+    where :math:`f` is a fuzzy system with two inputs, the scaled control error
+    and its change, and one output, the scaled change of the manipulated
+    variable (for example a Mamdani rule table built with
+    :mod:`fuzzymbc.fuzzy`). The scaling factors play the role of the gains of a
+    PI controller; input clipping is the anti-windup. Single input, single output.
+    """
+
+    name = "fuzzy PI"
+
+    def __init__(self, fuzzy_system, Ke, Kde, Kdu, u_min=-np.inf, u_max=np.inf):
+        self.fuzzy_system = fuzzy_system
+        self.Ke, self.Kde, self.Kdu = float(Ke), float(Kde), float(Kdu)
+        self.u_min, self.u_max = u_min, u_max
+
+    def reset(self, y0=None, u0=None):
+        self.u = np.atleast_1d(np.asarray(u0, float)).copy() if u0 is not None else np.zeros(1)
+        self.e1 = None
+        return self
+
+    def step(self, r, y, d=None):
+        e = float(np.atleast_1d(r)[0] - np.atleast_1d(y)[0])
+        de = 0.0 if self.e1 is None else e - self.e1
+        x = np.clip([self.Ke * e, self.Kde * de], -1.0, 1.0)
+        du = self.Kdu * float(np.ravel(self.fuzzy_system.predict([x]))[0])
+        self.u = np.clip(self.u + du, self.u_min, self.u_max)
         self.e1 = e
         return self.u.copy()

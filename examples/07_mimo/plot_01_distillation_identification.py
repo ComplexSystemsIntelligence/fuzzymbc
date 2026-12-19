@@ -43,46 +43,101 @@ from fuzzymbc.processes import DistillationColumn
 data = load_distillation_identification()
 # [snippet:mimo]
 cores = [0.0025, 0.005, 0.01, 0.0125]
-ant = RuleAntecedent([Partition.ruspini(cores, name="y1(k-1)"), Partition.ruspini(cores, name="y2(k-1)")])
-ts = TSModel(antecedent=ant, antecedent_features=[0, 1], estimation="local")
+parts = [Partition.ruspini(cores, name=f"y{o}(k-1)") for o in (1, 2)]
+ts = TSModel(
+    RuleAntecedent(parts), antecedent_features=[0, 1], estimation="local"
+)
+names = dict(output_names=["y1", "y2"], input_names=["L", "V"])
 models = {}
 for order in (2, 1):
-    m = FuzzyNARX(ts, na=order, nb=order, nk=1, output_names=["y1", "y2"], input_names=["L", "V"])
+    m = FuzzyNARX(ts, na=order, nb=order, nk=1, **names)
     models[order] = m.fit(data.u, data.y)
-    poles = rule_poles(m)
-    print(f"na = nb = {order}: one-step R2 = {m.score(data.u[:2000], data.y[:2000], mode='prediction'):.6f}, "
-          f"unstable local models: {int((~poles['stable']).sum())} of 16")
+    r2 = m.score(data.u[:2000], data.y[:2000], mode="prediction")
+    n_unstable = int((~rule_poles(m)["stable"]).sum())
+    print(
+        f"na = nb = {order}: one-step R2 = {r2:.6f}, "
+        f"unstable local models: {n_unstable} of 16"
+    )
 model = models[2]
 # [/snippet:mimo]
+
+# [snippet:gains]
+# static gain matrix of every local model: K = (I - A1 - A2)^-1 (B1 + B2)
+stable = rule_poles(model)["stable"].to_numpy()
+cond = []
+for i, C in enumerate(model.model_.coef_):
+    A = C[:, 0:2] + C[:, 2:4]  # y1, y2 at k-1 and k-2
+    B = C[:, 4:6] + C[:, 6:8]  # L, V at k-1 and k-2
+    K = np.linalg.solve(np.eye(2) - A, B)
+    sv = np.linalg.svd(K, compute_uv=False)
+    if stable[i]:
+        cond.append((i, sv[0], sv[1], sv[0] / sv[1]))
+        print(
+            f"rule {i:2d}: singular values {sv[0]:.2e}, {sv[1]:.2e}, "
+            f"condition {sv[0] / sv[1]:6.1f}"
+        )
+# [/snippet:gains]
 
 col = DistillationColumn()
 rng = np.random.default_rng(5)
 T = 400
 du = np.repeat(rng.uniform(-1, 1, (T // 25, 2)), 25, axis=0)
-u_val = col.u0 + 0.02 * du @ np.array([[1.0, 1.0], [0.4, -0.4]])    # both gain directions
+u_val = col.u0 + 0.02 * du @ np.array(
+    [[1.0, 1.0], [0.4, -0.4]]
+)  # both gain directions
 y_val = col.simulate(u_val)
 sims = {order: m.simulate(u_val, y_val[:2]) for order, m in models.items()}
-rmses = {order: np.sqrt(np.mean((ys - y_val) ** 2, axis=0)) for order, ys in sims.items()}
+rmses = {
+    order: np.sqrt(np.mean((ys - y_val) ** 2, axis=0))
+    for order, ys in sims.items()
+}
 y_sim, rmse = sims[2], rmses[2]
-print("free-run RMSE (y1, y2):", {k: v.round(5).tolist() for k, v in rmses.items()})
+print(
+    "free-run RMSE (y1, y2):",
+    {k: v.round(5).tolist() for k, v in rmses.items()},
+)
 
 t = np.arange(T) * col.dt
 fig, axes = plt.subplots(4, 1, figsize=(8, 6.4), sharex=True)
 for o in range(2):
     axes[o].plot(t, y_val[:, o], color="black", lw=1.0, label="process")
-    axes[o].plot(t, sims[1][:, o], color=PALETTE[1], ls=":", lw=1.0, label="$n_a=n_b=1$ (free run)")
-    axes[o].plot(t, sims[2][:, o], color=PALETTE[0], ls="--", lw=1.0, label="$n_a=n_b=2$ (free run)")
+    axes[o].plot(
+        t,
+        sims[1][:, o],
+        color=PALETTE[1],
+        ls=":",
+        lw=1.0,
+        label="$n_a=n_b=1$ (free run)",
+    )
+    axes[o].plot(
+        t,
+        sims[2][:, o],
+        color=PALETTE[0],
+        ls="--",
+        lw=1.0,
+        label="$n_a=n_b=2$ (free run)",
+    )
     axes[o].set_ylabel(["$y_1=1-x_D$", "$y_2=x_B$"][o])
     axes[o].legend(fontsize=7, frameon=False, loc="upper right")
 tag_data_source(axes[0], measured=False, loc="upper left")
 for i in range(2):
-    axes[2 + i].step(t, u_val[:, i], where="post", color=PALETTE[2 + i], lw=0.9)
+    axes[2 + i].step(
+        t, u_val[:, i], where="post", color=PALETTE[2 + i], lw=0.9
+    )
     axes[2 + i].set_ylabel(["L", "V"][i])
 axes[-1].set_xlabel("time [min]")
 fig.tight_layout()
 
 fig2, ax = plt.subplots(figsize=(5, 4))
-ax.plot(data.y[:, 0], data.y[:, 1], ".", ms=1, color=PALETTE[5], alpha=0.4, label="closed-loop experiment")
+ax.plot(
+    data.y[:, 0],
+    data.y[:, 1],
+    ".",
+    ms=1,
+    color=PALETTE[5],
+    alpha=0.4,
+    label="closed-loop experiment",
+)
 for c in cores:
     ax.axvline(c, color="#999999", lw=0.6)
     ax.axhline(c, color="#999999", lw=0.6)
@@ -92,6 +147,13 @@ ax.set_xlim(0, 0.03)
 ax.set_ylim(0, 0.03)
 ax.legend(fontsize=7, frameon=False)
 fig2.tight_layout()
-RESULTS = {"ex43_rmse1": rmses[1].tolist(), "ex43_rmse2": rmses[2].tolist(),
-           "ex43_unstable2": int((~rule_poles(models[2])["stable"]).sum()),
-           "ex43_unstable1": int((~rule_poles(models[1])["stable"]).sum())}
+RESULTS = {
+    "ex43_rmse1": rmses[1].tolist(),
+    "ex43_rmse2": rmses[2].tolist(),
+    "ex43_unstable2": int((~rule_poles(models[2])["stable"]).sum()),
+    "ex43_unstable1": int((~rule_poles(models[1])["stable"]).sum()),
+    "ex43_cond_min": float(min(c[3] for c in cond)),
+    "ex43_cond_max": float(max(c[3] for c in cond)),
+    "ex43_sv1_min": float(min(c[2] for c in cond)),
+    "ex43_sv1_max": float(max(c[2] for c in cond)),
+}
