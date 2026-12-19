@@ -103,6 +103,14 @@ class FuzzySet:
         v, s = self.params
         return -(np.asarray(x, float) - v) / s**2 * gaussian(x, v, s)
 
+    def to_mf(self):
+        """The equivalent :class:`fuzzymbc.fuzzy.MembershipFunction`."""
+        from .fuzzy.sets import Gaussian, Trapezoidal
+
+        if self.kind == "trapezoid":
+            return Trapezoidal(*self.params, label=self.label)
+        return Gaussian(*self.params, label=self.label)
+
     @property
     def core(self) -> float:
         """Center of the core (the most typical value)."""
@@ -196,6 +204,18 @@ class Partition:
     def membership_derivative(self, x) -> np.ndarray:
         x = np.atleast_1d(np.asarray(x, dtype=float))
         return np.column_stack([s.derivative(x) for s in self.sets])
+
+    def to_variable(self, name=None, universe=None):
+        """The equivalent :class:`fuzzymbc.fuzzy.LinguisticVariable`."""
+        from .fuzzy.variables import LinguisticVariable
+
+        labels = [st.label for st in self.sets]
+        if len(set(labels)) != len(labels):
+            labels = [f"A{j + 1}" for j in range(len(self.sets))]
+        terms = [st.to_mf() for st in self.sets]
+        for t, lab in zip(terms, labels, strict=True):
+            t.label = lab
+        return LinguisticVariable(name or self.name or "z", terms, universe=universe)
 
 
 def _default_labels(n: int):

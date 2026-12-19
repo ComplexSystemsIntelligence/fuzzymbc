@@ -25,11 +25,12 @@ from scipy.optimize import fsolve
 from sklearn.base import BaseEstimator, RegressorMixin, clone
 
 from .arx import ARXModel, make_regressors, regressor_names
+from .base import DynamicModel
 
 __all__ = ["FuzzyNARX"]
 
 
-class FuzzyNARX(RegressorMixin, BaseEstimator):
+class FuzzyNARX(DynamicModel, RegressorMixin, BaseEstimator):
     r"""NARX model with a fuzzy (or any) static regressor.
 
     Parameters
@@ -237,6 +238,17 @@ class FuzzyNARX(RegressorMixin, BaseEstimator):
         """
         phi = self.regressor(y_past, u_past)
         return self.local_arx_at(phi, method)
+
+    def local_model(self, y_hist, u_hist, u_op, H: int, method: str = "lpv", d=None):
+        r"""Step response and local ARX model at the current operating point (see :class:`DynamicModel`).
+
+        The regressor is formed from the histories (oldest first) with the
+        input :math:`\mathbf u(k)` held at ``u_op``.
+        """
+        y_past = np.asarray(y_hist, float).reshape(len(y_hist), -1)[::-1]
+        u_past = np.vstack([np.atleast_1d(u_op)[None], np.asarray(u_hist, float).reshape(len(u_hist), -1)[::-1]])
+        arx = self.local_arx(y_past, u_past, method=method)
+        return arx.step_response(H), arx
 
     def local_arx_at(self, phi, method: str = "lpv") -> ARXModel:
         """Local affine ARX model at regressor vector ``phi``."""

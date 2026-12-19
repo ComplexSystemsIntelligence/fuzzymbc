@@ -32,6 +32,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import least_squares
 
+from .base import DynamicModel
+
 __all__ = ["ImpulseResponse", "FirstOrderIRM", "GammaIRM", "TabulatedIRM", "HFCM", "fit_gamma_irm"]
 
 
@@ -101,7 +103,7 @@ def fit_gamma_irm(irm, dt: float, p0: float = 0.05):
     return float(least_squares(res, [p0], bounds=(1e-6, np.inf)).x[0])
 
 
-class HFCM:
+class HFCM(DynamicModel):
     r"""Hybrid fuzzy convolution model.
 
     Parameters
@@ -222,6 +224,17 @@ class HFCM:
             return fs[1:] + (y_k - fs[0])
         us = self.inverse_static(y_k, d, prefer=v[0])
         return y_k + self.steady_state_gain(us, d) * (v[1:] - us)
+
+    def local_model(self, y_hist, u_hist, u_op, H: int, method: str = "taylor", d=None):
+        """Local step response at the steady state that belongs to the current output.
+
+        The operating point of a convolution model is its steady state: the
+        input :math:`u_s=f_s^{-1}(y(k))` that would keep the current output;
+        the local model is the impulse response scaled by the static gain there.
+        """
+        y_k = float(np.asarray(y_hist, float).reshape(-1)[-1])
+        us = self.inverse_static(y_k, d, prefer=float(np.ravel(u_op)[0]))
+        return self.step_response(us, d, n=H)[:, None, None], None
 
     def step_response(self, us, d=None, n=None):
         """Local step-response coefficients :math:`S_j=K_s\\sum_{l\\le j}h_l` at the operating point."""

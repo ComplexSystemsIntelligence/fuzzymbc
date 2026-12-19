@@ -369,6 +369,83 @@ class TSModel(FuzzyModelMixin, RegressorMixin, BaseEstimator):
             rows.append(row)
         return pd.DataFrame(rows).set_index("rule")
 
+    @property
+    def system_(self):
+        """The identified model as a :class:`fuzzymbc.fuzzy.FuzzySystem` (first output).
+
+        The antecedent variables are linguistic variables, the rules carry
+        constant (``order=0``) or affine consequents over the consequent
+        variables; with clustering antecedents every rule has its own
+        Gaussian term on every variable.
+        """
+        return self.to_system()
+
+    def to_system(self, output: int = 0):
+        """The rule base of one output as a :class:`fuzzymbc.fuzzy.FuzzySystem`."""
+        from .fuzzy.rules import Affine, Constant, Rule
+        from .fuzzy.system import FuzzySystem
+        from .fuzzy.variables import LinguisticVariable
+
+        check_is_fitted(self, "theta_")
+        names = self._names()
+        ant_names = [names[j] for j in self.antecedent_features_]
+        cons_names = [names[j] for j in self.consequent_features_]
+        ant = self.antecedent_
+        rng = [(float(self.input_min_[j]), float(self.input_max_[j])) for j in self.antecedent_features_]
+        rng = [r if np.all(np.isfinite(r)) else None for r in rng]
+        if isinstance(ant, GaussianAntecedent):
+            variables = [LinguisticVariable.gaussian(nm, ant.centers[:, j], ant.sigmas[:, j],
+                                                     labels=[f"A{i + 1},{j + 1}" for i in range(ant.n_rules)],
+                                                     universe=rng[j])
+                         for j, nm in enumerate(ant_names)]
+            terms = [{nm: f"A{i + 1},{j + 1}" for j, nm in enumerate(ant_names)} for i in range(ant.n_rules)]
+            weights = ant.weights
+        elif isinstance(ant, RuleAntecedent):
+            variables = [p.to_variable(nm, universe=rng[j]) if hasattr(p, "to_variable") else p
+                         for j, (p, nm) in enumerate(zip(ant.partitions, ant_names, strict=True))]
+            terms = [{ant_names[j]: variables[j][int(k)].label for j, k in enumerate(r) if k >= 0}
+                     for r in ant.rules]
+            weights = np.ones(ant.n_rules)
+        else:
+            raise TypeError("to_system supports grid and clustering antecedents")
+        rules = []
+        for i in range(self.n_rules_):
+            th = self.theta_[i, :, output]
+            if self.order == 0:
+                cons = Constant(float(th[-1]))
+            else:
+                cons = Affine(dict(zip(cons_names, map(float, th[:-1]), strict=True)), float(th[-1]))
+            rules.append(Rule(terms[i], cons, float(weights[i])))
+        out = "y" if self.n_outputs_ == 1 else f"y{output + 1}"
+        return FuzzySystem(variables, rules, output=out, consequent_inputs=cons_names,
+                           interpretation=self.interpretation_)
+
+    @classmethod
+    def from_system(cls, system, input_range=None):
+        """A :class:`TSModel` from a Takagi–Sugeno :class:`fuzzymbc.fuzzy.FuzzySystem` (product t-norm).
+
+        The model columns are the antecedent inputs followed by the consequent
+        inputs that are not antecedent inputs.
+        """
+        if system.kind == "mamdani":
+            raise TypeError("TSModel needs a Takagi–Sugeno system")
+        if system.inference.and_ != "prod":
+            raise ValueError("TSModel uses the product t-norm")
+        names = list(system.input_names) + [n for n in system.consequent_inputs if n not in system.input_names]
+        ant = system.to_antecedent()
+        if not np.allclose(system.weights_, 1.0):
+            raise ValueError("rule weights are not supported by TSModel; use the FuzzySystem directly")
+        order = 0 if system.kind == "ts0" else 1
+        cons_idx = [names.index(n) for n in system.consequent_inputs]
+        theta = system.theta_ if order == 1 else system.theta_[:, -1:]
+        if input_range is None:
+            lo = [v.universe[0] for v in system.inputs] + [-np.inf] * (len(names) - system.n_inputs)
+            hi = [v.universe[1] for v in system.inputs] + [np.inf] * (len(names) - system.n_inputs)
+            input_range = (lo, hi)
+        return cls.from_rules(ant, theta, order=order, antecedent_features=list(range(system.n_inputs)),
+                              consequent_features=cons_idx, n_features=len(names),
+                              interpretation=system.interpretation, feature_names=names, input_range=input_range)
+
     def describe(self, digits: int = 3) -> str:
         """Human-readable rule base."""
         names = self._names()

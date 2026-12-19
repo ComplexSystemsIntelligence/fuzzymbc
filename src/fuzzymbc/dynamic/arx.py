@@ -28,6 +28,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .base import DynamicModel
+
 __all__ = ["ARXModel", "make_regressors", "regressor_names"]
 
 
@@ -69,7 +71,7 @@ def regressor_names(na: int, nb: int, nk: int = 1, n_outputs: int = 1, n_inputs:
 
 
 @dataclass
-class ARXModel:
+class ARXModel(DynamicModel):
     r"""Affine MIMO ARX model (a local linear model of a fuzzy model).
 
     Attributes
@@ -206,6 +208,32 @@ class ARXModel:
             x = F @ x + G
             S[k] = H @ x
         return S
+
+    @property
+    def n_outputs_(self):
+        return self.n_outputs
+
+    @property
+    def n_inputs_(self):
+        return self.n_inputs
+
+    @property
+    def lag_(self):
+        return max(self.na, self.nk + self.nb - 1)
+
+    def forecast(self, y_hist, u_hist, u_future):
+        """Multi-step prediction from the histories (oldest first) over ``u_future``."""
+        F, G, Hm, f = self.to_ss()
+        x = self.state(np.asarray(y_hist, float)[::-1], np.asarray(u_hist, float)[::-1])
+        out = []
+        for u in np.asarray(u_future, float).reshape(len(u_future), -1):
+            x = F @ x + G @ u + f
+            out.append(Hm @ x)
+        return np.array(out)
+
+    def local_model(self, y_hist, u_hist, u_op, H: int, method: str = "taylor", d=None):
+        """A linear model is its own local model."""
+        return self.step_response(H), self
 
     def simulate(self, u, y0=None, u0=None):
         """Simulate from rest at ``y0``/``u0`` (constant initial history)."""

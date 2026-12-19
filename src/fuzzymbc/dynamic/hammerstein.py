@@ -38,11 +38,12 @@ from .._qp import solve_qp
 from ..identify.consequents import LinearConstraints, recursive_least_squares
 from ..membership import Partition
 from .arx import ARXModel
+from .base import DynamicModel
 
 __all__ = ["FuzzyHammerstein"]
 
 
-class FuzzyHammerstein(RegressorMixin, BaseEstimator):
+class FuzzyHammerstein(DynamicModel, RegressorMixin, BaseEstimator):
     """Fuzzy Hammerstein model with a Ruspini input partition.
 
     Parameters
@@ -244,6 +245,11 @@ class FuzzyHammerstein(RegressorMixin, BaseEstimator):
         v0 = float(self.static(u_op)[0])
         c = self.b_.sum() * (v0 - k * float(u_op))
         return ARXModel(self.a_, self.b_ * k, c, self.nk)
+
+    def local_model(self, y_hist, u_hist, u_op, H: int, method: str = "taylor", d=None):
+        """Step response and local ARX model at the input ``u_op`` (see :class:`DynamicModel`)."""
+        arx = self.local_arx(float(np.ravel(u_op)[0]))
+        return arx.step_response(H), arx
 
     def simulate(self, u, y_init):
         u = np.asarray(u, float).ravel()

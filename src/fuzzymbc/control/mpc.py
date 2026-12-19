@@ -183,6 +183,10 @@ class FuzzyMPC(_MPCBase):
         Constraints.
     max_iter, tol : int, float
         Iterations of the NMPC solver.
+    record : bool, default=False
+        Keep, for every sample, the reference trajectory, the free response,
+        the optimal predicted output and the planned inputs over the horizon
+        in ``info["predictions"]`` (for analysis and plots).
     """
 
     name = "fuzzy MPC"
@@ -190,9 +194,10 @@ class FuzzyMPC(_MPCBase):
     def __init__(self, model, hp1=1, hp2=10, hc=2, Q=1.0, lam=0.1, linearization="lpv",
                  free_response="nonlinear", strategy="linearized", imc=True, filter_coef=0.0,
                  u_min=None, u_max=None, du_max=None, y_min=None, y_max=None, max_iter=20, tol=1e-6,
-                 fd_step=1e-4, disturbance="output"):
+                 fd_step=1e-4, disturbance="output", record=False):
         super().__init__(hp1, hp2, hc, Q, lam, u_min, u_max, du_max, y_min, y_max, imc, filter_coef,
                          disturbance)
+        self.record = record
         self.model = model
         self.linearization = linearization
         self.free_response = free_response
@@ -221,25 +226,18 @@ class FuzzyMPC(_MPCBase):
         return np.asarray(out, float).reshape(len(Uf), -1)
 
     def _local(self, u_prev, H, d=None):
-        """Step response (H, q, m) and, when available, the local ARX model."""
-        from ..dynamic import HFCM, FuzzyHammerstein, FuzzyNARX
+        """Local linear model at the current operating point: step response ``(H, q, m)`` and local ARX.
 
+        Every dynamic model of the package implements ``local_model``
+        (:class:`fuzzymbc.dynamic.DynamicModel`); for other models the step
+        response is obtained by differentiating ``forecast`` numerically.
+        """
         m = self.model
-        Yh, Uh = self.hist.Y, self.hist.U
-        if isinstance(m, FuzzyNARX):
-            y_past = Yh[::-1]
-            u_past = np.vstack([u_prev[None], Uh[::-1]])   # u(k) := u(k-1)
-            # local_arx expects u_past[0] = u(k) for predicting y(k+1)
-            arx = m.local_arx(y_past, u_past, method=self.linearization)
-            return arx.step_response(H), arx
-        if isinstance(m, FuzzyHammerstein):
-            arx = m.local_arx(float(u_prev[0]))
-            return arx.step_response(H), arx
-        if isinstance(m, HFCM):
-            us = m.inverse_static(float(Yh[-1, 0]), d, prefer=float(u_prev[0]))
-            S = m.step_response(us, d, n=H)
-            return S[:, None, None], None
-        # generic: finite-difference (Taylor) step response along the free response
+        if hasattr(m, "local_model"):
+            kw = {"method": self.linearization}
+            if d is not None:
+                kw["d"] = d
+            return m.local_model(self.hist.Y, self.hist.U, u_prev, H, **kw)
         q, nu = self._dims()
         base = self._forecast(np.tile(u_prev, (H, 1)), d)
         S = np.zeros((H, q, nu))
@@ -259,7 +257,7 @@ class FuzzyMPC(_MPCBase):
         self.e_f = np.zeros(q)
         self._last_pred = None
         self._dU = None
-        self.info = {"status": [], "iterations": []}
+        self.info = {"status": [], "iterations": [], "predictions": []}
         return self
 
     def step(self, r, y, d=None):
@@ -280,6 +278,7 @@ class FuzzyMPC(_MPCBase):
         elif self.imc:
             Dr = disturbance_response(arx.A, H) if arx is not None and arx.na else np.tile(np.eye(q), (H, 1, 1))
             self._corr = np.einsum("hij,j->hi", Dr, self.e_f)
+        P_free = None
         if self.strategy == "nmpc":
             dU, status, it = self._solve_nmpc(W, Qd, Ld, u_prev, u_min, u_max, du_max, d)
         else:
@@ -293,6 +292,12 @@ class FuzzyMPC(_MPCBase):
             dU, status = solve_gpc_qp(Theta, p, W.ravel(), Qd, Ld, u_prev, self.hc, u_min, u_max, du_max,
                                       self.y_min, self.y_max)
             it = 1
+            P_free = P
+        if self.record:
+            U_plan = self._inputs(u_prev, dU, nu)
+            Y_plan = self._forecast(U_plan, d) + self._corr
+            self.info["predictions"].append({"reference": W, "free": P_free, "predicted": Y_plan,
+                                             "inputs": U_plan, "hp1": self.hp1})
         self.u = u_prev + dU[:nu]
         self.info["status"].append(status)
         self.info["iterations"].append(it)
