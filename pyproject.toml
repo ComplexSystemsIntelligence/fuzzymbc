@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fuzzymbc"
+version = "1.0.0"
+description = "Fuzzy model identification and fuzzy model-based control: Takagi-Sugeno, MMF, HFCM and fuzzy Hammerstein models, prior-knowledge constraints, local/global identification, inverse control, GPC/MPC, nonlinear and multivariable MPC."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+  { name = "János Abonyi", email = "janos@abonyilab.com" },
+]
+keywords = ["fuzzy model", "Takagi-Sugeno", "system identification", "model predictive control", "nonlinear MPC",
+            "fuzzy control", "Hammerstein model", "grey-box model", "process control", "LPV"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Education",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Operating System :: OS Independent",
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "scikit-learn>=1.6",
+  "pandas>=2.0",
+  "matplotlib>=3.7",
+  "osqp>=1.0",
+  "control>=0.10",
+  "fuzzyclust>=1.0",
+]
+
+[project.optional-dependencies]
+lmi = ["cvxpy>=1.4"]
+benchmarks = ["nonlinear-benchmarks>=1.0"]
+docs = ["sphinx>=7", "pydata-sphinx-theme", "sphinx-gallery>=0.15", "numpydoc", "myst-parser", "sphinx-copybutton"]
+test = ["pytest>=7", "pytest-cov", "cvxpy>=1.4"]
+dev = ["fuzzymbc[lmi,docs,test]", "ruff", "build", "twine"]
+
+[project.urls]
+Homepage = "https://github.com/ComplexSystemsIntelligence/fuzzymbc"
+Documentation = "https://complexsystemsintelligence.github.io/fuzzymbc"
+Repository = "https://github.com/ComplexSystemsIntelligence/fuzzymbc"
+Issues = "https://github.com/ComplexSystemsIntelligence/fuzzymbc/issues"
+"Book (PDF)" = "https://complexsystemsintelligence.github.io/fuzzymbc/fuzzymbc-book.pdf"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fuzzymbc"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/fuzzymbc", "tests", "examples", "README.md", "LICENSE", "CITATION.cff", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src/fuzzymbc"]
+addopts = "-q --doctest-modules --ignore=examples --ignore=docs --ignore=book"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "NPY"]
+ignore = ["E741", "B028"]
+
+[tool.ruff.lint.per-file-ignores]
+"examples/**" = ["E402", "E501"]
