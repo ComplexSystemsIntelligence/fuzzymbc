@@ -82,6 +82,7 @@ from sphinx_gallery.sorting import ExplicitOrder  # noqa: E402
 
 sphinx_gallery_conf["subsection_order"] = ExplicitOrder(
     [
+        "../examples/00_fuzzy_systems",
         "../examples/01_structures",
         "../examples/02_dynamic",
         "../examples/03_prior_knowledge",
