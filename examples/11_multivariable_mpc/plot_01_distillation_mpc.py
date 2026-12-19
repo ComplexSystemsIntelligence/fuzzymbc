@@ -3,7 +3,7 @@ Multivariable fuzzy MPC of a distillation column (book Example 5.5)
 ===================================================================
 
 The MIMO TS model of Example 4.3 (16 rules on the two impurities,
-first-order local 2 × 2 ARX models, locally estimated) is used in the
+second-order local 2 × 2 ARX models, locally estimated) is used in the
 multivariable GPC with :math:`H_{p1}=2`, :math:`H_{p2}=8`, :math:`H_c=2`
 (book values); at every sample the local model at the current operating
 point is extracted by the LPV interpretation and the QP is solved for both
@@ -12,10 +12,14 @@ strong interaction and directionality of the column. The move suppression
 :math:`\boldsymbol\Lambda=\mathrm{diag}(0.002,0.003)` is ten times smaller
 than the book's :math:`\mathrm{diag}(0.02,0.03)`, which is also shown.
 The same controller with a single linear MIMO ARX model, identified from
-the same data, is the benchmark. Two experiments follow the book: the
-reference sequence of the book without disturbances, and the same with
-random step disturbances of the feed rate and composition (±10 %). Simulated
-process (Skogestad's column A).
+the same data, is the benchmark. Three experiments: the reference sequence
+of the book without disturbances; the same with unmeasured random step
+disturbances of the feed rate and composition (±10 %); and random set points
+over a wider range of impurities (0.003–0.018). The fuzzy model pays off when
+the operating point moves; under the feed disturbances, which the
+identification experiment did not contain, the linear controller is
+slightly better — the fuzzy model is only as good as the operating
+conditions it has seen. Simulated process (Skogestad's column A).
 """
 
 # %%
@@ -30,15 +34,16 @@ from fuzzymbc.processes import DistillationColumn
 data = load_distillation_identification()
 cores = [0.0025, 0.005, 0.01, 0.0125]
 ant = RuleAntecedent([Partition.ruspini(cores, name="y1(k-1)"), Partition.ruspini(cores, name="y2(k-1)")])
-fuzzy = FuzzyNARX(TSModel(antecedent=ant, antecedent_features=[0, 1], estimation="local"), na=1, nb=1).fit(data.u,
-                                                                                                           data.y)
+fuzzy = FuzzyNARX(TSModel(antecedent=ant, antecedent_features=[0, 1], estimation="local"), na=2, nb=2)
+fuzzy.fit(data.u, data.y)
 always = RuleAntecedent([Partition.trapezoids([(-np.inf, -np.inf, np.inf, np.inf)], labels=["always"])])
-linear = FuzzyNARX(TSModel(antecedent=always, antecedent_features=[0], estimation="global"), na=1, nb=1).fit(data.u,
+linear = FuzzyNARX(TSModel(antecedent=always, antecedent_features=[0], estimation="global"), na=2, nb=2).fit(data.u,
                                                                                                             data.y)
 r = data.setpoint
 rng = np.random.default_rng(4)
 dist = np.column_stack([np.repeat(1.0 + rng.uniform(-0.1, 0.1, 9), 90)[:len(r)],
                         np.repeat(0.5 * (1 + rng.uniform(-0.1, 0.1, 9)), 90)[:len(r)]])
+r_wide = np.repeat(np.column_stack([rng.uniform(0.003, 0.018, 16), rng.uniform(0.003, 0.018, 16)]), 50, axis=0)
 
 # [snippet:mimo_mpc]
 def controller(model, lam=(0.002, 0.003)):
@@ -55,6 +60,10 @@ runs = {
                                                     measured_disturbance=False, label="fuzzy MPC, disturbed"),
     "linear MPC, disturbances": simulate_closed_loop(DistillationColumn(), controller(linear), r, disturbance=dist,
                                                      measured_disturbance=False, label="linear MPC, disturbed"),
+    "fuzzy MPC, wide range": simulate_closed_loop(DistillationColumn(), controller(fuzzy), r_wide,
+                                                  label="fuzzy MPC, wide range"),
+    "linear MPC, wide range": simulate_closed_loop(DistillationColumn(), controller(linear), r_wide,
+                                                   label="linear MPC, wide range"),
 }
 for name, res in runs.items():
     print(f"{name:26s} RMSE y1, y2 = {np.sqrt(res.mse).round(5)}")
@@ -64,7 +73,7 @@ out = ["$y_1=1-x_D$", "$y_2=x_B$"]
 axes = plot_closed_loop([runs["fuzzy MPC"], runs["linear MPC"]], output_names=out, input_names=["L", "V"],
                         time_unit="min")
 axes[0].figure.tight_layout()
-axes = plot_closed_loop([runs["fuzzy MPC, disturbances"], runs["linear MPC, disturbances"]], output_names=out,
+axes = plot_closed_loop([runs["fuzzy MPC, wide range"], runs["linear MPC, wide range"]], output_names=out,
                         input_names=["L", "V"], time_unit="min")
 axes[0].figure.tight_layout()
 RESULTS = {f"ex55_rmse_{i}": np.sqrt(res.mse).round(6).tolist() for i, res in enumerate(runs.values())}

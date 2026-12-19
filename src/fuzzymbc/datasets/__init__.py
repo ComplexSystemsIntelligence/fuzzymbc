@@ -95,15 +95,24 @@ def load_liquid_level_rig() -> Dataset:
 
 
 def load_distillation_identification() -> Dataset:
-    """Closed-loop identification data of the distillation column (10 000 samples, 2 min), Example 4.3.
+    r"""Closed-loop identification data of the distillation column (10 000 samples, 2 min), Example 4.3.
 
     ``u``: reflux and boilup [L, V]; ``y``: top and bottom impurities
     [1 - x_D, x_B]; ``reference``: the randomly generated set points of the
     PI loops used during the experiment; ``setpoint``: the reference
     sequence of the MPC experiment of Example 5.5. Simulated with
     Skogestad's column A model.
+
+    The original file stores :math:`\mathbf y(k+1)` and :math:`\mathbf u(k)`
+    in the same row; the loader shifts the inputs so that ``u[k]`` acts on
+    ``y[k+1]`` (the convention of the package, :math:`n_k=1`). With this
+    alignment the local estimates reproduce the coefficients of the book's
+    MATLAB model (``fmodel.mat``) to five digits (see the test-suite).
     """
-    return Dataset(_load("distillation_identification.npz"), "closed-loop identification experiment, LV column",
+    d = _load("distillation_identification.npz")
+    d["u"], d["y"] = d["u"][1:], d["y"][:-1]
+    d["reference"] = d["reference"][1:]
+    return Dataset(d, "closed-loop identification experiment, LV column",
                    False, "simulated by the MATLAB code of the 2003 book (Appendix A.3 model)", 2.0, "min")
 
 

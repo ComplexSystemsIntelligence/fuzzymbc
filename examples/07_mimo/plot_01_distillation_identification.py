@@ -20,12 +20,14 @@ are estimated by local weighted least squares from these data (simulated
 by the original MATLAB code), and the model is validated in free run on new
 data simulated with :class:`~fuzzymbc.processes.DistillationColumn`.
 
-The second-order local models of the book (:math:`n_a=n_b=2`, 16 × 2 × 9
-parameters) are poorly conditioned on closed-loop data: several local
-models come out unstable, which spoils the free-run prediction. First-order
-local models (:math:`n_a=n_b=1`) are better determined by the same data and
-predict an order of magnitude better; this model is used by the
-multivariable predictive controller of Example 5.5.
+The local estimates reproduce the coefficients of the book's MATLAB model
+(``fmodel.mat``) to five digits (a regression test of the package). The
+second-order local models of the book (:math:`n_a=n_b=2`) predict best in
+free run; three of the sixteen local models are unstable — rules at the
+corners of the grid that the closed-loop experiment hardly visits — which
+the local stability analysis (:func:`~fuzzymbc.analysis.rule_poles`) reveals
+and which prior-knowledge constraints (Chapter 4) would remove. First-order
+local models are shown for comparison.
 """
 
 # %%
@@ -50,7 +52,7 @@ for order in (2, 1):
     poles = rule_poles(m)
     print(f"na = nb = {order}: one-step R2 = {m.score(data.u[:2000], data.y[:2000], mode='prediction'):.6f}, "
           f"unstable local models: {int((~poles['stable']).sum())} of 16")
-model = models[1]
+model = models[2]
 # [/snippet:mimo]
 
 col = DistillationColumn()
@@ -61,15 +63,15 @@ u_val = col.u0 + 0.02 * du @ np.array([[1.0, 1.0], [0.4, -0.4]])    # both gain 
 y_val = col.simulate(u_val)
 sims = {order: m.simulate(u_val, y_val[:2]) for order, m in models.items()}
 rmses = {order: np.sqrt(np.mean((ys - y_val) ** 2, axis=0)) for order, ys in sims.items()}
-y_sim, rmse = sims[1], rmses[1]
+y_sim, rmse = sims[2], rmses[2]
 print("free-run RMSE (y1, y2):", {k: v.round(5).tolist() for k, v in rmses.items()})
 
 t = np.arange(T) * col.dt
 fig, axes = plt.subplots(4, 1, figsize=(8, 6.4), sharex=True)
 for o in range(2):
     axes[o].plot(t, y_val[:, o], color="black", lw=1.0, label="process")
-    axes[o].plot(t, sims[2][:, o], color=PALETTE[1], ls=":", lw=1.0, label="$n_a=n_b=2$ (free run)")
-    axes[o].plot(t, y_sim[:, o], color=PALETTE[0], ls="--", lw=1.0, label="$n_a=n_b=1$ (free run)")
+    axes[o].plot(t, sims[1][:, o], color=PALETTE[1], ls=":", lw=1.0, label="$n_a=n_b=1$ (free run)")
+    axes[o].plot(t, sims[2][:, o], color=PALETTE[0], ls="--", lw=1.0, label="$n_a=n_b=2$ (free run)")
     axes[o].set_ylabel(["$y_1=1-x_D$", "$y_2=x_B$"][o])
     axes[o].legend(fontsize=7, frameon=False, loc="upper right")
 tag_data_source(axes[0], measured=False, loc="upper left")
