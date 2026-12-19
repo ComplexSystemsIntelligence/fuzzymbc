@@ -19,7 +19,7 @@ import numpy as np
 
 from ..identify.consequents import LinearConstraints, project_onto_constraints, regression_matrices
 from .base import Controller, History
-from .mpc import FuzzyMPC, _MPCBase, dynamic_matrix, solve_gpc_qp
+from .mpc import FuzzyMPC, _MPCBase, disturbance_response, dynamic_matrix, solve_gpc_qp
 
 __all__ = ["InverseModelController", "PredictorCorrector", "FuzzyHammersteinMPC", "AdaptiveFuzzyMPC"]
 
@@ -155,8 +155,9 @@ class FuzzyHammersteinMPC(_MPCBase):
     name = "FH-MPC"
 
     def __init__(self, fh, hp1=1, hp2=10, hc=2, lam=0.1, u_min=None, u_max=None, du_max=None, imc=True,
-                 filter_coef=0.0, scale_lambda=False, max_refine=10):
-        super().__init__(hp1, hp2, hc, 1.0, lam, u_min, u_max, du_max, None, None, imc, filter_coef)
+                 filter_coef=0.0, scale_lambda=False, max_refine=10, disturbance="output"):
+        super().__init__(hp1, hp2, hc, 1.0, lam, u_min, u_max, du_max, None, None, imc, filter_coef,
+                         disturbance)
         self.fh = fh
         self.scale_lambda = scale_lambda
         self.max_refine = max_refine
@@ -177,14 +178,16 @@ class FuzzyHammersteinMPC(_MPCBase):
         self.hist.push_y(y)
         H = self.hp2
         W = self._reference(r, 1)
-        if self.imc:
-            W = W - self.e_f
         lin = fh.linear_part()
         S = lin.step_response(H)
         u_prev = float(self.u[0])
         v_prev = float(fh.static(u_prev)[0])
         # free response of the linear part with v held at v_prev
         P = fh.forecast(self.hist.Y, self.hist.U, np.full(H, u_prev))[:, 0]
+        if self.imc and self.disturbance == "output":
+            P = P + self.e_f[0]
+        elif self.imc:                    # constant equation error through the linear dynamics
+            P = P + disturbance_response(lin.A, H)[:, 0, 0] * self.e_f[0]
         Theta = dynamic_matrix(S, self.hp1, H, self.hc)
         p = P[self.hp1 - 1:H]
         lam = self.lam

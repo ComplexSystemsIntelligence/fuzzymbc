@@ -13,6 +13,12 @@ a linear ARX model of the same data is the benchmark: the gain of the
 heater changes threefold over the range of :math:`u`, so one linear model
 is too aggressive in some regions and too slow in others. Simulated
 process (constant flow, 70 l/h).
+
+Both controllers predict with one-step-ahead models, so the filtered model
+error is treated as a constant equation error and propagated through the
+linear dynamics (``disturbance="equation"``); a plain output offset would
+leave a steady-state error. The propagation amplifies measurement-to-measurement
+fluctuations of the error, so it is low-pass filtered (``filter_coef=0.8``).
 """
 
 # %%
@@ -36,8 +42,10 @@ r = np.repeat([16.0, 22.0, 30.0, 34.0, 26.0, 18.0], 80)
 wh = WaterHeater()
 x0 = wh.steady_state_state([0.2])
 # [snippet:fhmpc]
-fhmpc = FuzzyHammersteinMPC(fh, hp1=3, hp2=15, hc=2, lam=0.05, u_min=0.0, u_max=1.0, du_max=0.1, imc=True)
-gpc = LinearMPC(arx, hp1=3, hp2=15, hc=2, lam=50.0, u_min=0.0, u_max=1.0, du_max=0.1, imc=True)
+fhmpc = FuzzyHammersteinMPC(fh, hp1=3, hp2=15, hc=2, lam=0.05, u_min=0.0, u_max=1.0, du_max=0.1, imc=True,
+                           disturbance="equation", filter_coef=0.8)
+gpc = LinearMPC(arx, hp1=3, hp2=15, hc=2, lam=50.0, u_min=0.0, u_max=1.0, du_max=0.1, imc=True,
+                disturbance="equation", filter_coef=0.8)
 runs = [simulate_closed_loop(WaterHeater(), c, r, x0=x0, u0=[0.2], label=lab)
         for c, lab in [(fhmpc, "FH-MPC"), (gpc, "linear GPC")]]
 # [/snippet:fhmpc]

@@ -78,7 +78,7 @@ for res in runs:
 def unstable_share(thetas):
     """Share of samples at which at least one adapted local model violates the prior knowledge."""
     bad = [prior.violation(th) > 1e-6 for th in thetas]
-    return float(np.mean(bad)) if bad else 0.0
+    return 100.0 * float(np.mean(bad)) if bad else 0.0   # percent
 
 
 shares = [unstable_share(res.info.get("theta", [])) for res in runs[1:]]

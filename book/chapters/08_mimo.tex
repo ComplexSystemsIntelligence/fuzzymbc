@@ -1,0 +1,33 @@
+\chapter{Identification of MIMO fuzzy models}\label{ch:mimo}
+\begin{roadmap}
+Multivariable processes add interaction and directionality to nonlinearity. This chapter identifies a MIMO TS model of a high-purity distillation column, the most demanding case study of the book: the rule base is designed from knowledge about the nonlinearity and the purpose of the model, the data come from a closed-loop experiment designed for the purpose, and the local MIMO ARX models are estimated by local least squares. The model is used by the multivariable predictive controller of Chapter~\ref{ch:mimompc}.
+\end{roadmap}
+
+\section{Problem and idea}
+The gain of a high-purity distillation column changes by orders of magnitude with the product purities, and the column is ill-conditioned: moves of reflux and boilup in the same direction (the low-gain direction) change the purities far less than moves in opposite directions (the high-gain direction). Open-loop experiments excite the high-gain direction almost exclusively, so a model identified from them cannot predict the low-gain behavior that a controller needs \cite{skogestad:1997}. Two pieces of knowledge solve the problem: the gain depends on the impurities, so they are the scheduling variables; and a closed-loop experiment with randomly changing set points excites both directions.
+
+\section{MIMO TS model with shared rules}
+The rules are defined on the top and bottom impurities, $y_1=1-x_D$ and $y_2=x_B$, with four triangular sets on each (cores $0.0025$, $0.005$, $0.01$, $0.0125$), which gives 16 rules
+\begin{equation}
+R_{i_1i_2}:\ \text{if } y_1(k-1) \text{ is } A_{1,i_1} \text{ and } y_2(k-1) \text{ is } A_{2,i_2} \text{ then } \mathbf y(k)=\sum_{j=1}^{n_a}\mathbf A_j^{i_1i_2}\mathbf y(k-j)+\sum_{j=1}^{n_b}\mathbf B_j^{i_1i_2}\mathbf u(k-j)+\mathbf c^{i_1i_2}
+\end{equation}
+with inputs $\mathbf u=[L,\ V]\T$. The consequents are estimated by local weighted least squares, which decouples per rule and per output. The local MIMO models are then directly usable by the LPV-type predictive controller.
+
+\paragraph{Reproducing the first edition.} The closed-loop identification data of the first edition (10\,000 samples, 2~min) are distributed with \pkg{}. Their file stores $\mathbf y(k+1)$ and $\mathbf u(k)$ in the same row; with this alignment the local estimates of \pkg{} reproduce the coefficients of the MATLAB model of the first edition to five digits, which the test-suite checks.
+
+\begin{summarybox}{MIMO identification}
+\begin{itemize}
+\item Schedule the rules on the variables that change the gains; share them among the outputs.
+\item Design the experiment for the purpose: closed-loop excitation of all gain directions.
+\item Local least squares gives local MIMO ARX models usable by LPV controllers; check their stability (\code{rule\_poles}).
+\end{itemize}
+\end{summarybox}
+
+\section{Example: distillation column (Example 4.3)}
+The book's second-order local models ($n_a=n_b=2$) predict the column best on new validation data that excite both gain directions (free-run RMSE $\res{ex43_rmse2_0}$ and $\res{ex43_rmse2_1}$; first-order local models: $\res{ex43_rmse1_0}$ and $\res{ex43_rmse1_1}$, \cref{fig:ex43a}). The local stability analysis finds $\res{ex43_unstable2}$ unstable local models among the 16 second-order ones: rules at the corners of the grid that the closed-loop experiment hardly visits (\cref{fig:ex43b}). They do no harm where the column operates, but they are a warning that the model must not be used there --- or that prior knowledge (Chapter~\ref{ch:prior}) should be added.
+\pysnippet{examples/07_mimo/plot_01_distillation_identification.py}{mimo}
+\exfig{07_mimo/plot_01_distillation_identification_1}[Free-run validation of the MIMO distillation model.]{The MIMO TS model predicts both impurities in free run under input moves in both gain directions (Example 4.3).}{ex43a}
+\exfig[0.6\textwidth]{07_mimo/plot_01_distillation_identification_2}[Operating region of the closed-loop identification experiment.]{The closed-loop experiment covers the region of the inner rules; the corners of the grid see few data (Example 4.3).}{ex43b}
+
+\section{Further reading}
+Skogestad's tutorial \cite{skogestad:1997} explains the dynamics and directionality of distillation columns; the column model of Appendix~\ref{sec:column} is his column A. MIMO TS models identified by fuzzy clustering are treated in \cite{abonyi:2007:cluster}.

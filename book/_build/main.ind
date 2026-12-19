@@ -1,0 +1,65 @@
+\begin{theindex}
+
+  \item adaptive control, 85
+  \item \code{AdaptiveFuzzyMPC}, 85
+  \item \code{arx\_constraints}, 29
+
+  \indexspace
+
+  \item constrained identification, 29
+
+  \indexspace
+
+  \item Delaunay triangulation, 44
+
+  \indexspace
+
+  \item fuzzy clustering, 36
+  \item fuzzy Hammerstein model, 50
+  \item fuzzy Hammerstein MPC, 82
+  \item \code{FuzzyHammerstein}, 50
+  \item \code{FuzzyMPC}, 71
+
+  \indexspace
+
+  \item Gath--Geva clustering, 36
+  \item generalized predictive control, 71
+  \item grey-box adaptation, 85
+  \item Gustafson--Kessel clustering, 36
+
+  \indexspace
+
+  \item HFCM, 50
+  \item hybrid fuzzy convolution model, 50
+
+  \indexspace
+
+  \item MMF model, 44
+  \item \code{MMFModel}, 44
+  \item model predictive control, 71
+  \item modified Gath--Geva clustering, 36
+  \item multivariate membership function, 44
+
+  \indexspace
+
+  \item nonlinear MPC, 71
+
+  \indexspace
+
+  \item predictor--corrector controller, 82
+
+  \indexspace
+
+  \item quadratic programming, 29
+
+  \indexspace
+
+  \item Ruspini partition, 10
+
+  \indexspace
+
+  \item Takagi--Sugeno model, 10
+  \item TS model, \see{Takagi--Sugeno model}{10}
+  \item \code{TSModel}, 10
+
+\end{theindex}

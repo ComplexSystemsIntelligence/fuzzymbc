@@ -99,18 +99,20 @@ def plot_closed_loop(results, output_names=None, input_names=None, time_unit="",
         ax.step(results[0].t, results[0].r[:, o], where="post", color=REF, lw=1.0, label="reference")
         for j, res in enumerate(results):
             ax.step(res.t, res.y[:, o], where="post", color=PALETTE[j % len(PALETTE)], lw=1.1,
-                    label=res.label or f"run {j + 1}")
+                    label=res.label or f"run {j + 1}", zorder=3 + len(results) - j)
         ax.set_ylabel(output_names[o] if output_names else f"y{o + 1}")
     for i in range(m):
         ax = axes[q + i]
         for j, res in enumerate(results):
-            ax.step(res.t, res.u[:, i], where="post", color=PALETTE[j % len(PALETTE)], lw=1.0)
+            ax.step(res.t, res.u[:, i], where="post", color=PALETTE[j % len(PALETTE)], lw=1.0,
+                    zorder=3 + len(results) - j)
         if u_limits is not None:
             for v in np.atleast_1d(u_limits[i] if np.ndim(u_limits) > 1 else u_limits):
                 ax.axhline(v, color=REF, ls="--", lw=0.7)
         ax.set_ylabel(input_names[i] if input_names else f"u{i + 1}")
     axes[-1].set_xlabel(f"time [{time_unit}]" if time_unit else "time")
-    axes[0].legend(fontsize=8, frameon=False, ncol=min(len(results) + 1, 4), loc="best")
+    axes[0].legend(fontsize=8, frameon=False, ncol=min(len(results) + 1, 4), loc="lower left",
+                   bbox_to_anchor=(0.0, 1.0), borderaxespad=0.2)
     tag_data_source(axes[0], measured)
     return axes
 

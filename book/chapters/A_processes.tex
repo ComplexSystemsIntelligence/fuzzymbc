@@ -1,0 +1,56 @@
+\chapter{Process models of the case studies}\label{ch:processes}
+The simulators of \pkg{} (\code{fuzzymbc.processes}) implement the first-principles models of the first edition. All share one interface: \code{step(u, d)} applies an input for one sampling period (zero-order hold), \code{simulate(u, d)} runs a sequence, \code{steady\_state(u, d)} returns the equilibrium output, and \code{to\_control()} exports the model as a \texttt{python-control} nonlinear I/O system. The output \texttt{y[k]} of \code{simulate} is measured at the beginning of period $k$, before \texttt{u[k]} acts.
+
+\section{pH neutralization reactor}\label{sec:ph}
+Acetic acid (flow $F_{HAC}$, concentration $[HAC]_{in}$) is neutralized by sodium hydroxide (flow $F_{NaOH}$, $[NaOH]_{in}$) in a continuous stirred tank of volume $V$ \cite{henson:1994}. With the total acetate and sodium balances
+\begin{align}
+V\frac{d[HAC+AC^-]}{dt}&=F_{HAC}[HAC]_{in}-(F_{HAC}+F_{NaOH})[HAC+AC^-],\\
+V\frac{d[Na^+]}{dt}&=F_{NaOH}[NaOH]_{in}-(F_{HAC}+F_{NaOH})[Na^+],
+\end{align}
+and the acid--base equilibria with electroneutrality, the hydrogen ion concentration solves
+\begin{equation}
+[H^+]^3+[H^+]^2(K_a+[Na^+])+[H^+]\big([Na^+]K_a-[HAC+AC^-]K_a-K_w\big)-K_wK_a=0,
+\end{equation}
+and $\mathrm{pH}=-\log_{10}[H^+]$. Parameters (\code{PHProcess}): $V=1000$~l, $F_{HAC}=81$~l/min, nominal $F_{NaOH}=515$~l/min, $[NaOH]_{in}=0.05$~mol/l, $[HAC]_{in}=0.32$~mol/l, $K_a=1.753\cdot10^{-5}$, $K_w=10^{-14}$; time in minutes, sampling time 0.2~min. The simulator reproduces the titration curve distributed with the first edition to $10^{-14}$.
+
+\section{Electrical water heater}\label{sec:heater}
+Water flows through a pipe pair heated by a cartridge. The heat balances of the cartridge ($h$), the water ($w$) and the wall ($p$),
+\begin{align}
+V_h\rho_hC_{ph}\frac{\partial T_h}{\partial t}&=Q(u)-\alpha_1A_1(T_h-T_w),\\
+V_w\rho_wC_{pw}\frac{\partial T_w}{\partial t}+(F\rho C_p)_w\frac{\partial T_w}{\partial z}&=\alpha_1A_1(T_h-T_w)-\alpha_2A_2(T_w-T_p),\\
+V_p\rho_pC_{pp}\frac{\partial T_p}{\partial t}&=\alpha_2A_2(T_w-T_p)-\alpha_eA_e(T_p-T_e),
+\end{align}
+are discretized into eight compartments of equal volume, with the heating power $Q(u)=Q_M[u-\sin(2\pi u)/(2\pi)]$, a static nonlinearity of the heating signal $u\in[0,1]$. Parameters (\code{WaterHeater}, \cref{tab:heater}): the values of the first edition; the maximal power $Q_M=2017$~W, not printed in the first edition, makes the 35 steady states of the simulator coincide with those of the original Simulink model to machine precision. Disturbances: flow rate $F$ (nominal 70~l/h), inlet temperature $T_{in}=11.8$\,°C, ambient temperature $T_e=21.6$\,°C. The model is linear in the state, so it is discretized exactly; time in seconds, sampling time 2~s.
+
+\begin{table}[htbp]\centering\small
+\caption{Parameters of the water-heater model.}\label{tab:heater}
+\begin{tabular}{llll}
+\toprule
+cartridge & & water and wall & \\
+\midrule
+$\rho_h$ & 3650 kg/m$^3$ & $\rho_w$, $C_{pw}$ & 1000 kg/m$^3$, 4186 J/(kg K)\\
+$C_{ph}$ & 1047 J/(kg K) & $V_w$ & $1.16\cdot10^{-4}$ m$^3$\\
+$A_h$ & $2.41\cdot10^{-2}$ m$^2$ & $\alpha_2$ & 1196.1 W/(m$^2$K)\\
+$V_h$ & $4.82\cdot10^{-5}$ m$^3$ & $\rho_p$, $C_{pp}$ & 7850 kg/m$^3$, 502 J/(kg K)\\
+$\alpha_1$ & 316.3 W/(m$^2$K) & $A_p$, $V_p$ & $4.46\cdot10^{-2}$ m$^2$, $7.37\cdot10^{-5}$ m$^3$\\
+$Q_M$ & 2017 W & $A_e$, $\alpha_e$ & $5.36\cdot10^{-2}$ m$^2$, 1015.9 W/(m$^2$K)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Distillation column}\label{sec:column}
+Skogestad's column A \cite{skogestad:1997}: 41 stages including reboiler (stage 1) and total condenser (stage 41), feed at stage 21, relative volatility $\alpha=1.5$, constant molar flows, no vapor holdup, linearized liquid dynamics. For stage $i$ with holdup $M_i$ and liquid composition $x_i$,
+\begin{align}
+\frac{dM_i}{dt}&=L_{i+1}-L_i+V_{i-1}-V_i\ (+F\text{ at the feed stage}),\\
+\frac{d(M_ix_i)}{dt}&=L_{i+1}x_{i+1}-L_ix_i+V_{i-1}y_{i-1}-V_iy_i\ (+Fz_F),\\
+y_i&=\frac{\alpha x_i}{1+(\alpha-1)x_i},\qquad L_i=L_{0i}+\frac{M_i-M_{0i}}{\tau_L},
+\end{align}
+with the reboiler and condenser balances closed by $B$ and $D$. In LV configuration the reflux $L$ and the boilup $V$ are the inputs, the condenser and reboiler levels are controlled by P controllers ($K_c=10$) on $D$ and $B$. Nominal values (\code{DistillationColumn}): $F=1$~kmol/min, $z_F=0.5$, $L=2.70629$, $V=3.20629$~kmol/min, $M_{0i}=0.5$~kmol, $\tau_L=0.063$~min; the nominal impurities are $1-x_D=x_B=0.01$. Outputs $y_1=1-x_D$, $y_2=x_B$; time in minutes, sampling time 2~min.
+
+\section{Liquid level processes}\label{sec:level}
+The single tank of the first edition (\code{LiquidLevelTank}) obeys $A\,dh/dt=F-c\sqrt h$ with $A=10$~cm$^2$, $c=1$, level $0\le h\le100$~cm (overflow at the top) and inflow $0\le F\le15$; its gain $K=2\sqrt h/c$ and time constant $T=2A\sqrt h/c$ grow with the level. Sampling time 10~s.
+
+The laboratory rig of Examples~4.6 and~5.9 consisted of two cascaded tanks; its measured data are distributed with \pkg{} (\code{load\_liquid\_level\_rig}). The simulated counterpart (\code{TwoTankSystem}) is $A_1\dot h_1=F-c_1\sqrt{h_1}$, $A_2\dot h_2=c_1\sqrt{h_1}-c_2\sqrt{h_2}$ with $A_1=A_2=30$, $c_1=c_2=2$; levels in percent.
+
+\section{Hammerstein test system}\label{sec:hammerstein}
+The first-order system of Examples~3.2, 4.2 and 5.3 (\code{HammersteinSystem}): $y(k+1)=0.9\,y(k)+0.1\,f(u(k))$, $f(u)=3u^2-5u+6$, with the input restricted to $[1,2]$, where $f$ is monotone.

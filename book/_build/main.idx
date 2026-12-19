@@ -1,0 +1,28 @@
+\indexentry{Takagi--Sugeno model}{10}
+\indexentry{TS model@TS model|see{Takagi--Sugeno model}}{10}
+\indexentry{TSModel@\code{TSModel}}{10}
+\indexentry{Ruspini partition}{10}
+\indexentry{constrained identification}{29}
+\indexentry{quadratic programming}{29}
+\indexentry{arx_constraints@\code{arx\_constraints}}{29}
+\indexentry{fuzzy clustering}{36}
+\indexentry{Gath--Geva clustering}{36}
+\indexentry{Gustafson--Kessel clustering}{36}
+\indexentry{modified Gath--Geva clustering}{36}
+\indexentry{MMF model}{44}
+\indexentry{multivariate membership function}{44}
+\indexentry{Delaunay triangulation}{44}
+\indexentry{MMFModel@\code{MMFModel}}{44}
+\indexentry{fuzzy Hammerstein model}{50}
+\indexentry{FuzzyHammerstein@\code{FuzzyHammerstein}}{50}
+\indexentry{HFCM}{50}
+\indexentry{hybrid fuzzy convolution model}{50}
+\indexentry{model predictive control}{71}
+\indexentry{generalized predictive control}{71}
+\indexentry{nonlinear MPC}{71}
+\indexentry{FuzzyMPC@\code{FuzzyMPC}}{71}
+\indexentry{predictor--corrector controller}{82}
+\indexentry{fuzzy Hammerstein MPC}{82}
+\indexentry{adaptive control}{85}
+\indexentry{grey-box adaptation}{85}
+\indexentry{AdaptiveFuzzyMPC@\code{AdaptiveFuzzyMPC}}{85}

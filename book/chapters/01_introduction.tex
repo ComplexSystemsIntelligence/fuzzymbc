@@ -1,0 +1,153 @@
+\chapter{Knowledge, data and control-relevant fuzzy models}\label{ch:introduction}
+\begin{roadmap}
+This chapter explains why fuzzy models are built from more than data when they are meant for control, and how the book organizes the task. It reviews the sources of information about a process, the levels of model synthesis from white box to black box, the ways prior knowledge enters identification, and the controllers that exploit the structure of fuzzy models. It ends with a map of the case studies and of the \pkg{} package, which the rest of the book follows.
+\end{roadmap}
+
+\section{Fuzzy modeling with prior knowledge}
+A model-based controller is only as good as its model, and the model of a nonlinear process is hard to obtain \cite{schoukens:2019,nelles:2020}. Information about a process comes from three sources (\cref{fig:sources}):
+\begin{itemize}
+\item mechanistic knowledge from first principles --- mass, energy and momentum balances;
+\item empirical or expert knowledge, often expressed as linguistic rules or as qualitative statements (``the gain grows with the level'', ``the process is stable'');
+\item measurement data from normal operation or from experiments.
+\end{itemize}
+Each source has its own modeling paradigm. Complete mechanistic knowledge yields a \emph{white-box} model of differential equations; data alone yield a \emph{black-box} model; linguistic knowledge yields a \emph{fuzzy rule base}. Real problems rarely fit one of these boxes: the modeler has some mechanistic understanding, some experience and a limited amount of data, and the art is to combine them. ``Do not estimate what you already know'' is the guiding principle of grey-box modeling, and fuzzy models are well suited to it because their structure is transparent: rules, operating regimes and local linear models can be checked against knowledge and constrained by it.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[block, minimum width=24mm] (proc) {process};
+  \node[data, above left=8mm and 2mm of proc] (exp) {expert knowledge};
+  \node[data, above right=8mm and 2mm of proc] (meas) {measured data};
+  \node[data, below=7mm of proc] (mech) {mechanistic knowledge};
+  \node[result, above=7mm of exp] (fuzzy) {fuzzy rule base};
+  \node[result, above=7mm of meas] (bb) {black-box model};
+  \node[result, below=7mm of mech] (wb) {white-box model};
+  \draw[arrow] (proc) -- (exp);
+  \draw[arrow] (proc) -- (meas);
+  \draw[arrow] (proc) -- (mech);
+  \draw[arrow] (exp) -- (fuzzy);
+  \draw[arrow] (meas) -- (bb);
+  \draw[arrow] (mech) -- (wb);
+\end{tikzpicture}
+\caption{Different types of information about a process are handled by different modeling paradigms; a control-relevant fuzzy model should use all of them.}\label{fig:sources}
+\end{figure}
+
+\paragraph{Implicit and explicit use of prior knowledge.} Knowledge enters an identification implicitly through the design of the experiment, the choice of the regressors and of the model structure, and explicitly through constraints on the parameters. Both are used in this book (\cref{fig:framework}):
+\begin{itemize}
+\item the \emph{structure} of the fuzzy model reflects what is known: the scheduling variables of the rules are the variables that change the process behavior (the level in a tank, the impurities of a distillation column), block-oriented structures separate a static nonlinearity from linear dynamics (Chapter~\ref{ch:block}), physically motivated regressors replace raw lagged signals;
+\item \emph{steady-state data or models} determine the static part of the model, so dynamic data are needed only for the dynamics;
+\item \emph{qualitative knowledge} about stability, gains, time constants and monotonicity becomes linear inequality constraints on the parameters (Chapter~\ref{ch:prior});
+\item \emph{local models or local data} --- linearized first-principles models, step tests at operating points --- fix individual rules.
+\end{itemize}
+The parameters are then found by (constrained) optimization: quadratic programs for the consequents, clustering or nonlinear optimization for the antecedents.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[data, minimum width=27mm] (k1) {expert knowledge};
+  \node[data, minimum width=27mm, right=of k1] (k2) {mechanistic knowledge};
+  \node[data, minimum width=27mm, right=of k2] (k3) {measured data};
+  \node[block, minimum width=27mm, below=9mm of k1] (s1) {rule base,\\structure};
+  \node[block, minimum width=27mm, below=9mm of k2] (s2) {constraints,\\steady state};
+  \node[block, minimum width=27mm, below=9mm of k3] (s3) {dynamic data,\\local models};
+  \node[result, minimum width=60mm, below=9mm of s2] (opt) {constrained optimization};
+  \node[block, minimum width=40mm, below=7mm of opt] (model) {control-relevant fuzzy model};
+  \draw[arrow] (k1) -- (s1);
+  \draw[arrow] (k1) -- (s2);
+  \draw[arrow] (k2) -- (s2);
+  \draw[arrow] (k2) -- (s3);
+  \draw[arrow] (k3) -- (s3);
+  \draw[arrow] (s1) |- (opt);
+  \draw[arrow] (s2) -- (opt);
+  \draw[arrow] (s3) |- (opt);
+  \draw[arrow] (opt) -- (model);
+\end{tikzpicture}
+\caption{The modeling framework of the book: each kind of information is turned into a component of the identification problem, which is then solved by constrained optimization.}\label{fig:framework}
+\end{figure}
+
+\section{Fuzzy models in control}
+Fuzzy models are attractive in control because of three properties that the following chapters exploit.
+\begin{description}
+\item[Local linearity.] A Takagi--Sugeno model interpolates local linear models. At every operating point a linear model can be extracted, either by the Taylor expansion of the whole model or by interpolating the rule consequents, and every linear design method --- in particular predictive control --- can use it. The two extractions are not equivalent, and which one is allowed depends on how the model was identified (Section~\ref{sec:localglobal}).
+\item[Invertibility.] Models with triangular or simplicial membership functions are piecewise affine or quadratic in the input, so they can be inverted exactly; inverse-model control and internal model control follow directly (Chapter~\ref{ch:inverse}).
+\item[Transparency.] Rules can be read, checked and constrained, so the model can be trusted on operating regions where data are scarce.
+\end{description}
+The controllers of Part~III are summarized in \cref{tab:controllers}.
+
+\begin{table}[htbp]\centering\small
+\caption{Fuzzy model-based controllers of the book and the model properties they use.}\label{tab:controllers}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{24mm}}
+\toprule
+Controller & Model property used & Chapter\\
+\midrule
+inverse model / IMC & exact inversion of the static map of a NARX model & \ref{ch:inverse}\\
+GPC with instantaneous linearization & local linear model, multi-step prediction & \ref{ch:mpc}\\
+nonlinear MPC (SQP) & multi-step prediction, sensitivities & \ref{ch:mpc}\\
+multivariable fuzzy MPC & MIMO local models & \ref{ch:mimompc}\\
+predictor--corrector (PCC) & invertible static part of the HFCM & \ref{ch:blockcontrol}\\
+fuzzy Hammerstein MPC & separation of static nonlinearity and linear dynamics & \ref{ch:blockcontrol}\\
+adaptive grey-box MPC & linear-in-parameters consequents, constraints & \ref{ch:adaptive}\\
+PDC & rule-wise state-space models & \ref{ch:pdc}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Case studies}
+The examples use six processes; their models are in Appendix~\ref{ch:processes}. \Cref{tab:casestudies} lists them with the examples of the first edition that they illustrate. The real-time experiments of the first edition were carried out on laboratory equipment that no longer exists; they are reproduced here on simulators, and the two measured data sets that survived --- the Box--Jenkins gas furnace and the liquid level rig --- are used as they are.
+
+\begin{table}[htbp]\centering\small
+\caption{Case studies, their relevant effects and the examples of the first edition reproduced in this book.}\label{tab:casestudies}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{30mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{30mm}l}
+\toprule
+Process & Relevant effects & Examples & Data\\
+\midrule
+Hammerstein system & static nonlinearity, linear dynamics & 3.2, 4.2, 5.3 & simulated\\
+pH reactor & strong, time-varying nonlinearity & 3.1, 3.3, 4.10, 5.1, 5.4 & simulated\\
+distillation column & MIMO, directionality, unmeasured states & 4.3, 5.5 & simulated\\
+water heater & nonlinear gain, dead time, flow-dependent dynamics & 4.11, 4.13, 5.6--5.8 & simulated\\
+liquid level & nonlinear gain and time constant & 4.4--4.6, 5.2, 5.9 & measured / simulated\\
+Box--Jenkins furnace & uncertain, noisy & 4.8, 4.9 & measured\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The \pkg{} package}
+The package follows the conventions of the scikit-learn estimator interface and of its companion \texttt{fuzzyclust} \cite{fuzzyclust}: models are configured in the constructor, identified by \code{fit}, and fitted attributes end with an underscore. Its organization (\cref{fig:package}) follows the book: static model structures; dynamic models; identification; analysis; control; simulated processes and data sets. Boundaries are standard objects: local models can be exported as \texttt{python-control} state-space systems \cite{fuller:2021}, quadratic programs are solved by OSQP \cite{stellato:2020}, LMIs by CVXPY \cite{diamond:2016}, and clustering-based antecedents come from \texttt{fuzzyclust}.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={font=\small}]
+  \node[block, minimum width=34mm] (struct) {static models\\\code{TSModel}, \code{MMFModel}};
+  \node[block, minimum width=34mm, right=of struct] (dyn) {dynamic models\\\code{FuzzyNARX}, \code{HFCM},\\\code{FuzzyHammerstein}};
+  \node[block, minimum width=34mm, right=of dyn] (ident) {identification\\constraints, QP, RLS,\\structure, eTS, MBGD};
+  \node[result, minimum width=34mm, below=9mm of struct] (anal) {analysis\\linearization, stability,\\Lyapunov, PDC};
+  \node[result, minimum width=34mm, below=9mm of dyn] (ctrl) {control\\IMC, PCC, GPC, NMPC,\\FH-MPC, adaptive, PDC};
+  \node[data, minimum width=34mm, below=9mm of ident] (proc) {processes, data sets};
+  \draw[arrow] (struct) -- (dyn);
+  \draw[arrow] (ident) -- (dyn);
+  \draw[arrow] (dyn) -- (anal);
+  \draw[arrow] (dyn) -- (ctrl);
+  \draw[arrow] (proc) -- (ctrl);
+  \draw[arrow] (proc) -- (ident);
+  \node[note, below=3mm of ctrl] {\texttt{fuzzyclust}, \texttt{python-control}, OSQP, CVXPY at the boundaries};
+\end{tikzpicture}
+\caption{Organization of the \pkg{} package: every controller works with every dynamic model that offers prediction and local linearization.}\label{fig:package}
+\end{figure}
+
+A first example identifies a fuzzy NARX model of the pH reactor and closes the loop with a predictive controller:
+\begin{lstlisting}
+import numpy as np
+from fuzzymbc import FuzzyNARX, TSModel
+from fuzzymbc.control import FuzzyMPC, simulate_closed_loop
+from fuzzymbc.datasets import load_ph_identification
+from fuzzymbc.processes import PHProcess
+
+data = load_ph_identification()
+model = FuzzyNARX(TSModel(n_sets=[4, 6]), na=1, nb=1).fit(data.f_naoh, data.ph)
+mpc = FuzzyMPC(model, hp2=3, hc=1, lam=0.0, linearization="taylor", u_min=514, u_max=525)
+plant = PHProcess()
+result = simulate_closed_loop(plant, mpc, np.repeat([7.0, 9.0, 8.0], 300),
+                              x0=plant.steady_state_state([515.0]))
+print(result.ise)
+\end{lstlisting}
+Installation: \texttt{pip install fuzzymbc}; the LMI tools need \texttt{pip install fuzzymbc[lmi]}.
+
+\section{Further reading}
+Nonlinear system identification in general is surveyed by Schoukens and Ljung \cite{schoukens:2019} and in the book of Nelles \cite{nelles:2020}, which also covers local model networks. Fuzzy modeling for control is the subject of Babu\v{s}ka's monograph \cite{babuska:1998}; the Takagi--Sugeno model was introduced in \cite{takagi:1985}. The first edition of this book \cite{abonyi:2003} contains a longer survey of the literature up to 2002.

@@ -1,0 +1,40 @@
+\chapter{Stability analysis and parallel distributed compensation}\label{ch:pdc}
+\begin{roadmap}
+Predictive control gives performance and constraint handling but no a priori stability guarantee for the nonlinear closed loop. The linear-matrix-inequality (LMI) approach to TS models, developed by Tanaka and Wang and not covered by the first edition, gives such guarantees. This chapter shows how the rule-wise state-space models of a fuzzy NARX model enter the LMIs of quadratic stability and of parallel distributed compensation, and compares the resulting controller with the fuzzy MPC.
+\end{roadmap}
+
+\section{Problem and idea}
+A TS model whose local models are all stable may still be unstable, because the interpolation between them is time varying. A common quadratic Lyapunov function $V(\mathbf x)=\mathbf x\T\mathbf P\mathbf x$ that decreases along every local model proves stability of the fuzzy model for any interpolation. Searching for $\mathbf P$ is a convex problem, an LMI, and so is the design of a state feedback that makes such a $\mathbf P$ exist.
+
+\section{Quadratic stability}
+For the discrete-time TS model $\mathbf x(k+1)=\sum_ih_i(\mathbf z)\mathbf F_i\mathbf x(k)$ with $h_i\ge0$, $\sum_ih_i=1$, the existence of $\mathbf P\succ0$ with
+\begin{equation}
+\mathbf F_i\T\mathbf P\mathbf F_i-\mathbf P\prec0,\qquad i=1,\dots,c,
+\end{equation}
+is sufficient for global asymptotic stability \cite{tanaka:2001}. The local ARX models of a fuzzy NARX model give the matrices $\mathbf F_i$ through the realization \eqref{eq:arxss} (\code{rule\_state\_space}); the affine terms of the rules are excluded, so the analysis concerns deviations around an equilibrium.
+
+\section{Parallel distributed compensation}
+The PDC controller blends rule-wise state feedback gains with the same weights as the model, $\mathbf u=-\sum_ih_i(\mathbf z)\mathbf K_i\mathbf x$. With $\mathbf X=\mathbf P^{-1}$ and $\mathbf M_i=\mathbf K_i\mathbf X$ the closed-loop conditions become LMIs \cite{tanaka:2001}:
+\begin{equation}
+\begin{bmatrix}\alpha^2\mathbf X&(\mathbf F_i\mathbf X-\mathbf G_i\mathbf M_i)\T\\\mathbf F_i\mathbf X-\mathbf G_i\mathbf M_i&\mathbf X\end{bmatrix}\succ0,\qquad
+\begin{bmatrix}\alpha^2\mathbf X&\mathbf T_{ij}\T\\\mathbf T_{ij}&\mathbf X\end{bmatrix}\succeq0,
+\end{equation}
+with $\mathbf T_{ij}=\tfrac12(\mathbf F_i\mathbf X-\mathbf G_i\mathbf M_j+\mathbf F_j\mathbf X-\mathbf G_j\mathbf M_i)$ for $i<j$, and a decay rate $\alpha\le1$. Among the feasible gains \pkg{} returns those of least norm, the least aggressive controller that achieves the decay rate. Around a set point the controller acts on the deviation from the equilibrium of the fuzzy model, $u=u_r-\sum_ih_i\mathbf K_i(\mathbf x-\mathbf x_r)$. Input saturation and the affine terms of the rules are outside the guarantee; the simulation checks them.
+
+\begin{summarybox}{Lyapunov stability and PDC}
+\begin{itemize}
+\item A common quadratic Lyapunov function of the local models proves stability of the fuzzy model.
+\item PDC gains with a guaranteed decay rate are the solution of LMIs.
+\item The ARX realization with measured states makes PDC applicable to fuzzy NARX models.
+\item In \pkg{}: \code{common\_lyapunov}, \code{pdc\_gains} (need \texttt{cvxpy}), \code{rule\_state\_space}, \code{PDCController}.
+\end{itemize}
+\end{summarybox}
+
+\section{Example: PDC for the two-tank process}
+For a locally identified model of the two-tank process (five rules, second-order local models) no common quadratic Lyapunov function of the open-loop local models is found (\res{pdc_open_stable}), although every local model is stable --- the LMI condition is only sufficient. PDC gains with decay rate $0.97$ exist; the spectral radii of the local closed loops are $\res{pdc_radii_0}$ to $\res{pdc_radii_3}$ (\cref{fig:pdc2}). In closed loop the PDC controller regulates the level to the set points (ISE $\res{pdc_ise}$), but a fuzzy MPC with the same model, which handles the input bounds explicitly, is much better ($\res{pdc_mpc_ise}$, \cref{fig:pdc1}): the LMI design certifies stability, the predictive controller delivers performance.
+\pysnippet{examples/14_stability_pdc/plot_01_pdc_design.py}{lmi}
+\exfig{14_stability_pdc/plot_01_pdc_design_1}[PDC and fuzzy MPC of the two-tank process.]{The PDC controller designed by LMIs and the fuzzy MPC with the same fuzzy model on the two-tank process.}{pdc1}
+\exfig[0.5\textwidth]{14_stability_pdc/plot_01_pdc_design_2}[Local poles under PDC.]{Poles of the local models in open loop (crosses) and under PDC (circles), inside the circle of the decay rate.}{pdc2}
+
+\section{Further reading}
+The LMI approach to TS fuzzy systems is presented in the monograph of Tanaka and Wang \cite{tanaka:2001}; the LMIs are solved here by CVXPY \cite{diamond:2016}.

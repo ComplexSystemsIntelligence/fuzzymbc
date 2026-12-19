@@ -1,0 +1,44 @@
+\chapter{Multivariable fuzzy predictive control}\label{ch:mimompc}
+\begin{roadmap}
+The GPC of Chapter~\ref{ch:mpc} extends to several inputs and outputs without change of principle: the local model is a MIMO ARX model, the step-response coefficients are matrices, and one QP optimizes all inputs together. This chapter applies the controller with the MIMO TS model of Chapter~\ref{ch:mimo} to the distillation column and compares it with the same controller built on a single linear model.
+\end{roadmap}
+
+\section{Problem and idea}
+Two single-loop controllers on a high-purity column fight each other: reflux and boilup both act on both purities, and the strong interaction and the directionality make decentralized control slow or unstable. A multivariable controller with a model of the interaction moves both inputs in a coordinated way; with a fuzzy model the interaction model changes with the operating point.
+
+\section{MIMO GPC with local linear models}
+At sample $k$ the local MIMO ARX model at the current regressor is extracted from the TS model (LPV interpretation of the locally identified rules). Its state-space realization \eqref{eq:arxss} gives the $q\times m$ step-response matrices $\mathbf S_j$, which form the block dynamic matrix $\boldsymbol\Theta$ of \eqref{eq:freeforced}; the free response is the nonlinear multi-step prediction of the fuzzy model. The output weights $\mathbf Q$ and the move suppression $\boldsymbol\Lambda=\mathrm{diag}(\lambda_1,\lambda_2)$ balance the two loops; bounds on the inputs and on their moves enter the QP. Nothing in \code{FuzzyMPC} is specific to one input or output.
+
+\begin{summarybox}{Multivariable fuzzy MPC}
+\begin{itemize}
+\item MIMO local models from shared rules; matrix step responses; one QP for all inputs.
+\item The interaction model changes with the operating point.
+\item In \pkg{}: \code{FuzzyMPC} with a multi-output \code{FuzzyNARX} model; vector-valued \code{Q}, \code{lam}, \code{u\_min}, \code{u\_max}, \code{du\_max}.
+\end{itemize}
+\end{summarybox}
+
+\section{Example: distillation column (Example 5.5)}
+The controller uses the horizons of the first edition, $H_{p1}=2$, $H_{p2}=8$, $H_c=2$. With the move suppression $\boldsymbol\Lambda=\mathrm{diag}(0.002,0.003)$ it follows the reference sequence of the first edition with RMSE $\res{ex55_rmse_0_0}$ and $\res{ex55_rmse_0_1}$ on the top and bottom impurities; the same controller with a linear model reaches $\res{ex55_rmse_1_0}$ and $\res{ex55_rmse_1_1}$; the ten times larger move suppression of the first edition gives a slower response ($\res{ex55_rmse_2_0}$ and $\res{ex55_rmse_2_1}$). \Cref{tab:ex55} lists all experiments. On random set points over a wider range of impurities the fuzzy controller keeps its advantage ($\res{ex55_rmse_5_0}$, $\res{ex55_rmse_5_1}$ against $\res{ex55_rmse_6_0}$, $\res{ex55_rmse_6_1}$, \cref{fig:ex55b}). Under unmeasured feed disturbances of $\pm10\%$, which the identification experiment did not contain, the linear controller is slightly better: a fuzzy model is only as good as the operating conditions it has seen.
+
+\begin{table}[htbp]\centering\small
+\caption{Multivariable MPC of the distillation column (Example 5.5): RMSE of the top ($y_1$) and bottom ($y_2$) impurities.}\label{tab:ex55}
+\begin{tabular}{lll}
+\toprule
+Experiment & $y_1$ & $y_2$\\
+\midrule
+fuzzy MPC, reference of the first edition & \res{ex55_rmse_0_0} & \res{ex55_rmse_0_1}\\
+linear MPC, same reference & \res{ex55_rmse_1_0} & \res{ex55_rmse_1_1}\\
+fuzzy MPC, move suppression of the first edition & \res{ex55_rmse_2_0} & \res{ex55_rmse_2_1}\\
+fuzzy MPC, feed disturbances & \res{ex55_rmse_3_0} & \res{ex55_rmse_3_1}\\
+linear MPC, feed disturbances & \res{ex55_rmse_4_0} & \res{ex55_rmse_4_1}\\
+fuzzy MPC, wide range of set points & \res{ex55_rmse_5_0} & \res{ex55_rmse_5_1}\\
+linear MPC, wide range of set points & \res{ex55_rmse_6_0} & \res{ex55_rmse_6_1}\\
+\bottomrule
+\end{tabular}
+\end{table}
+\pysnippet{examples/11_multivariable_mpc/plot_01_distillation_mpc.py}{mimo_mpc}
+\exfig{11_multivariable_mpc/plot_01_distillation_mpc_1}[Multivariable fuzzy MPC of the distillation column.]{The multivariable fuzzy MPC and the linear MPC on the reference sequence of the first edition (Example 5.5).}{ex55a}
+\exfig{11_multivariable_mpc/plot_01_distillation_mpc_2}[Multivariable MPC over a wide range of set points.]{Random set points over a wide range of impurities: the operating-point-dependent model of the fuzzy MPC pays off (Example 5.5).}{ex55b}
+
+\section{Further reading}
+Multivariable GPC is described in \cite{clarke:1987}; control of the column in Skogestad's tutorial \cite{skogestad:1997}.

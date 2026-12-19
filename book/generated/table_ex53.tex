@@ -1,0 +1,28 @@
+\begin{table}[htbp]\centering\small
+\caption{The sixteen configurations of the fuzzy predictive controller for the Hammerstein system (Example~5.3): mean squared tracking error. The best value is set in bold; the last row is the full nonlinear MPC.}
+\label{tab:ex53}
+\begin{tabular}{llllr}
+\toprule
+identification & linearization & free response & model-error comp. & MSE\\
+\midrule
+global & LPV & linear & no & 0.0862\\
+global & LPV & linear & yes & 0.0862\\
+global & LPV & nonlinear & no & 0.0862\\
+global & LPV & nonlinear & yes & 0.0862\\
+global & taylor & linear & no & 0.0666\\
+global & taylor & linear & yes & 0.0666\\
+global & taylor & nonlinear & no & 0.0666\\
+global & taylor & nonlinear & yes & 0.0666\\
+local & LPV & linear & no & 0.0663\\
+local & LPV & linear & yes & \textbf{0.0658}\\
+local & LPV & nonlinear & no & 0.0663\\
+local & LPV & nonlinear & yes & \textbf{0.0658}\\
+local & taylor & linear & no & 0.0666\\
+local & taylor & linear & yes & 0.0661\\
+local & taylor & nonlinear & no & 0.0666\\
+local & taylor & nonlinear & yes & 0.0661\\
+\midrule
+\multicolumn{4}{l}{nonlinear MPC (Gauss--Newton SQP)} & 0.0646\\
+\bottomrule
+\end{tabular}
+\end{table}

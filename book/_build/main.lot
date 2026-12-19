@@ -1,0 +1,29 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Fuzzy model-based controllers of the book and the model properties they use.}}{6}{table.caption.12}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Case studies, their relevant effects and the examples of the first edition reproduced in this book.}}{6}{table.caption.13}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {11.1}{\ignorespaces The sixteen configurations of the fuzzy predictive controller for the Hammerstein system (Example~5.3): mean squared tracking error. The best value is set in bold; the last row is the full nonlinear MPC.}}{72}{table.caption.76}%
+\contentsline {table}{\numberline {11.2}{\ignorespaces pH control (Example 5.4): integral absolute and squared errors over 480~min.}}{73}{table.caption.78}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {12.1}{\ignorespaces Multivariable MPC of the distillation column (Example 5.5): RMSE of the top ($y_1$) and bottom ($y_2$) impurities.}}{76}{table.caption.81}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Parameters of the water-heater model.}}{94}{table.caption.94}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{\ignorespaces MATLAB example folders and the corresponding gallery scripts of \texttt {fuzzymbc}.}}{97}{table.caption.95}%
+\contentsline {table}{\numberline {B.2}{\ignorespaces MATLAB functions and their \texttt {fuzzymbc}{} counterparts.}}{98}{table.caption.96}%
+\addvspace {10\p@ }
+\contentsfinish 

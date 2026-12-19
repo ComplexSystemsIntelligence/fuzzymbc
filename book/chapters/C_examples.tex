@@ -1,0 +1,163 @@
+\chapter{The example gallery}\label{ch:examples}
+\begin{roadmap}
+Every example of the first edition and every new method of the package has a runnable script. The scripts load the data distributed with the package or simulate it (and say so on the figure), explain the method in their comments and print the numbers quoted in the text. The same scripts produce the gallery of the online documentation, the Jupyter notebooks, and every computed figure and code listing of this book. The tables below list them by folder of \code{examples/}, with the first figure of the book that each script produced.
+\end{roadmap}
+
+\section[Fuzzy model structures]{Fuzzy model structures}
+Folder \code{examples/01\_structures/}. The methods are described in \cref{ch:structures}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_siso\_ts.py} & Crisp and fuzzy rules of a SISO Takagi--Sugeno model (book Example 2.1) & \ref{fig:ex21} \\[2pt]
+\code{plot\_02\_ruspini\_grid.py} & Ruspini partition of a two-dimensional input space (book Example 2.2) & \ref{fig:ex22} \\[2pt]
+\code{plot\_03\_mmf\_membership.py} & A two-dimensional (multivariate) membership function (book Example 2.3) & \ref{fig:ex23} \\[2pt]
+\code{plot\_04\_derivatives.py} & Derivatives of grid-type fuzzy models (book Example 2.4) & \ref{fig:ex24} \\[2pt]
+\end{longtable}}
+
+\section[Fuzzy models of dynamical systems]{Fuzzy models of dynamical systems}
+Folder \code{examples/02\_dynamic/}. The methods are described in \cref{ch:dynamic}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_ph\_zero\_order.py} & Zero-order TS model of a pH process (book Example 3.1) & \ref{fig:ex31a} \\[2pt]
+\code{plot\_02\_hammerstein\_local\_global.py} & Local and global identification of a Hammerstein system (book Examples 3.2 and 4.2) & \ref{fig:ex32} \\[2pt]
+\code{plot\_03\_ph\_hfcm.py} & Hybrid fuzzy convolution model of the pH process (book Example 3.3) & \ref{fig:ex33} \\[2pt]
+\end{longtable}}
+
+\section[Identification with prior knowledge]{Identification with prior knowledge}
+Folder \code{examples/03\_prior\_knowledge/}. The methods are described in \cref{ch:prior}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_arx\_least\_squares.py} & Least-squares estimation of a linear ARX model (book Example 4.1) & \ref{fig:ex41} \\[2pt]
+\code{plot\_02\_hammerstein\_prior.py} & Identification of a Hammerstein system with prior knowledge (book Example 4.2) & \ref{fig:ex42} \\[2pt]
+\code{plot\_03\_stability\_region.py} & Stability of a second-order local model as linear constraints (book Example 4.4) & \ref{fig:ex44} \\[2pt]
+\code{plot\_04\_liquid\_level\_rig.py} & Grey-box identification of a liquid level process from measured data (book Examples 4.5--4.6) & \ref{fig:ex46} \\[2pt]
+\code{plot\_05\_box\_jenkins\_monotone.py} & Monotonicity constraints on a grid-type model: Box--Jenkins furnace (book Example 4.8) & \ref{fig:ex48} \\[2pt]
+\end{longtable}}
+
+\section[Antecedent identification]{Antecedent identification and structure selection}
+Folder \code{examples/04\_antecedents\_structure/}. The methods are described in \cref{ch:antecedents}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_clustering\_antecedents.py} & Antecedents from product-space fuzzy clustering (book Section 4.4) & \ref{fig:excl} \\[2pt]
+\code{plot\_02\_model\_order.py} & Model order selection by false nearest neighbors (Feil, Abonyi \& Szeifert 2004) & \ref{fig:exorder} \\[2pt]
+\code{plot\_03\_ols\_structure.py} & Regressor and rule selection by orthogonal least squares (book Section 4.3) & \ref{fig:exols} \\[2pt]
+\code{plot\_04\_linguistic\_interpretability.py} & Keeping the linguistic meaning of tuned membership functions (book Example 4.7) & \ref{fig:ex47} \\[2pt]
+\end{longtable}}
+
+\section[Delaunay-based (MMF) models]{Delaunay-based (MMF) models}
+Folder \code{examples/05\_mmf/}. The methods are described in \cref{ch:mmf}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_box\_jenkins\_mmf.py} & Step-wise construction of an MMF model: Box--Jenkins furnace (book Example 4.9) & \ref{fig:ex49a} \\[2pt]
+\code{plot\_02\_ph\_mmf\_prior.py} & MMF model of the pH process with prior knowledge (book Example 4.10) & \ref{fig:ex410a} \\[2pt]
+\end{longtable}}
+
+\section[Block-oriented fuzzy models]{Block-oriented fuzzy models}
+Folder \code{examples/06\_block\_oriented/}. The methods are described in \cref{ch:block}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_water\_heater\_hfcm.py} & HFCM of an electrical water heater (book Example 4.11) & \ref{fig:ex411a} \\[2pt]
+\code{plot\_02\_water\_heater\_fh.py} & Fuzzy Hammerstein model of the water heater (book Examples 4.12--4.13) & \ref{fig:ex413} \\[2pt]
+\end{longtable}}
+
+\section[Multivariable fuzzy models]{Multivariable fuzzy models}
+Folder \code{examples/07\_mimo/}. The methods are described in \cref{ch:mimo}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_distillation\_identification.py} & MIMO TS model of a high-purity distillation column (book Example 4.3) & \ref{fig:ex43a} \\[2pt]
+\end{longtable}}
+
+\section[Evolving and gradient-trained models]{Evolving and gradient-trained models}
+Folder \code{examples/08\_online\_learning/}. The methods are described in \cref{ch:online}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_evolving\_ts.py} & Evolving TS model on a drifting process (Angelov \& Filev 2004) & \ref{fig:ets} \\[2pt]
+\code{plot\_02\_gradient\_tsk.py} & Gradient-trained TSK models: MBGD-RDA (Wu et al. 2020) & \ref{fig:mbgd} \\[2pt]
+\end{longtable}}
+
+\section[Inverse-model and internal-model control]{Inverse-model and internal-model control}
+Folder \code{examples/09\_inverse\_control/}. The methods are described in \cref{ch:inverse}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_ph\_mmf\_imc.py} & Inverse MMF-model based IMC of the pH process (book Example 5.1) & \ref{fig:ex51} \\[2pt]
+\code{plot\_02\_liquid\_level\_inverse.py} & Inverse fuzzy model based control of a liquid level process (book Example 5.2) & \ref{fig:ex52} \\[2pt]
+\end{longtable}}
+
+\section[Fuzzy model predictive control]{Fuzzy model predictive control}
+Folder \code{examples/10\_predictive\_control/}. The methods are described in \cref{ch:mpc}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_sixteen\_configurations.py} & Model application versus model identification: 16 fuzzy MPC configurations (book Example 5.3) & \ref{fig:ex53} \\[2pt]
+\code{plot\_02\_ph\_mpc.py} & Fuzzy model based predictive control of the pH process (book Example 5.4) & \ref{fig:ex54} \\[2pt]
+\end{longtable}}
+
+\section[Multivariable predictive control]{Multivariable predictive control}
+Folder \code{examples/11\_multivariable\_mpc/}. The methods are described in \cref{ch:mimompc}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_distillation\_mpc.py} & Multivariable fuzzy MPC of a distillation column (book Example 5.5) & \ref{fig:ex55a} \\[2pt]
+\end{longtable}}
+
+\section[Control with block-oriented models]{Control with block-oriented models}
+Folder \code{examples/12\_block\_oriented\_control/}. The methods are described in \cref{ch:blockcontrol}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_water\_heater\_pcc\_gpc.py} & Predictor--corrector and GPC control with the HFCM: water heater (book Examples 5.6--5.7) & \ref{fig:ex56} \\[2pt]
+\code{plot\_02\_water\_heater\_fh\_mpc.py} & Fuzzy Hammerstein model based predictive control of the water heater (book Example 5.8) & \ref{fig:ex58} \\[2pt]
+\end{longtable}}
+
+\section[Adaptive control with prior knowledge]{Adaptive control with prior knowledge}
+Folder \code{examples/13\_adaptive\_control/}. The methods are described in \cref{ch:adaptive}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_adaptive\_grey\_box\_mpc.py} & Adaptive grey-box fuzzy MPC of a liquid level process (book Example 5.9) & \ref{fig:ex59} \\[2pt]
+\end{longtable}}
+
+\section[Stability]{Stability and parallel distributed compensation}
+Folder \code{examples/14\_stability\_pdc/}. The methods are described in \cref{ch:pdc}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_pdc\_design.py} & Lyapunov stability and PDC design for a fuzzy NARX model (Tanaka \& Wang 2001) & \ref{fig:pdc1} \\[2pt]
+\end{longtable}}
+

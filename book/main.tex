@@ -1,0 +1,54 @@
+\documentclass[11pt,a4paper,twoside,openright]{book}
+\input{preamble}
+\input{generated/results}
+\newcommand{\fcversion}{1.0}
+\newcommand{\fcdate}{December 2026}
+\newcommand{\pkg}{\texttt{fuzzymbc}}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={Fuzzy Model Identification for Control},pdfauthor={J\'anos Abonyi},
+  pdfsubject={Fuzzy model identification and fuzzy model-based control in Python: the fuzzymbc package},
+  pdfkeywords={fuzzy model, Takagi-Sugeno, identification, model predictive control, Python}}
+\begin{document}
+\pagenumbering{alph}
+\includepdf[pages=1,pagecommand={\thispagestyle{empty}}]{cover/cover.pdf}
+\cleardoublepage
+\frontmatter
+\input{titlepage}
+\cleardoublepage
+\input{chapters/00_preface}
+\cleardoublepage
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\cleardoublepage
+\listoftables
+\mainmatter
+\part{Models}
+\input{chapters/01_introduction}
+\input{chapters/02_structures}
+\input{chapters/03_dynamic}
+\part{Identification}
+\input{chapters/04_prior_knowledge}
+\input{chapters/05_antecedents}
+\input{chapters/06_mmf}
+\input{chapters/07_block_oriented}
+\input{chapters/08_mimo}
+\input{chapters/09_online}
+\part{Control}
+\input{chapters/10_inverse}
+\input{chapters/11_mpc}
+\input{chapters/12_mimo_mpc}
+\input{chapters/13_block_control}
+\input{chapters/14_adaptive}
+\input{chapters/15_pdc}
+\appendix
+\input{chapters/A_processes}
+\input{chapters/B_migration}
+\input{chapters/C_examples}
+\backmatter
+\printbibliography[heading=bibintoc]
+\printindex
+\clearpage
+\ifodd\value{page}\null\thispagestyle{empty}\newpage\fi
+\includepdf[pages=2,pagecommand={\thispagestyle{empty}}]{cover/cover.pdf}
+\end{document}

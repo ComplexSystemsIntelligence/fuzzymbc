@@ -58,7 +58,8 @@ print(table.to_string(index=False))
 print(f"nonlinear MPC (global model): MSE = {res_nmpc.mse[0]:.4f}")
 # [/snippet:configs]
 
-axes = plot_closed_loop([runs["global/taylor/nonlinear/-"], runs["global/lpv/nonlinear/-"]], output_names=["y"],
-                        input_names=["u"], u_limits=[1, 2])
+shown = [runs["global/taylor/nonlinear/-"], runs["global/lpv/nonlinear/-"]]
+shown[0].label, shown[1].label = "global model, Taylor linearization", "global model, LPV interpretation"
+axes = plot_closed_loop(shown, output_names=["y"], input_names=["u"], u_limits=[1, 2])
 axes[0].figure.tight_layout()
 RESULTS = {"ex53_table": table.round(4).to_dict("records"), "ex53_nmpc": float(res_nmpc.mse[0])}

@@ -1,0 +1,56 @@
+\chapter{From the MATLAB programs to \pkg}\label{ch:migration}
+The programs of the first edition were MATLAB scripts and Simulink diagrams, one folder per example. \Cref{tab:migration-ex} maps each folder to the script of the example gallery that reproduces it, \cref{tab:migration-fn} maps the reusable functions to the classes and functions of \pkg. The MATLAB sources themselves are kept, unmodified, at \url{https://www.abonyilab.com/books/fmbook}.
+
+\begin{table}[htbp]\centering\small
+\caption{MATLAB example folders and the corresponding gallery scripts of \pkg.}\label{tab:migration-ex}
+\begin{tabular}{lll}
+\toprule
+MATLAB folder & example & \pkg{} gallery script\\
+\midrule
+\texttt{E2\_1\_TS\_Siso} & 2.1 & \texttt{01\_structures/plot\_01\_siso\_ts.py}\\
+\texttt{E2\_2\_Ruspini} & 2.2 & \texttt{01\_structures/plot\_02\_ruspini\_grid.py}\\
+\texttt{E2\_3\_MMF} & 2.3--2.4 & \texttt{01\_structures/plot\_03}, \texttt{plot\_04}\\
+\texttt{E3\_1\_ZO\_PH} & 3.1 & \texttt{02\_dynamic/plot\_01\_ph\_zero\_order.py}\\
+\texttt{E3\_2\_Hamm}, \texttt{E4\_2\_Hamm(cont)} & 3.2, 4.2 & \texttt{02\_dynamic/plot\_02}, \texttt{03\_prior\_knowledge/plot\_02}\\
+\texttt{E3\_3\_HFCM\_PH} & 3.3 & \texttt{02\_dynamic/plot\_03\_ph\_hfcm.py}\\
+\texttt{E4\_3\_Mimodest}, \texttt{A3\_Distill} & 4.3 & \texttt{07\_mimo/plot\_01\_distillation\_identification.py}\\
+\texttt{E4\_6\_PriorLiq} & 4.6 & \texttt{03\_prior\_knowledge/plot\_04\_liquid\_level\_rig.py}\\
+\texttt{E4\_8\_BoxJenkins} & 4.8 & \texttt{03\_prior\_knowledge/plot\_05\_box\_jenkins\_monotone.py}\\
+\texttt{E4\_9\_MMF} & 4.9 & \texttt{05\_mmf/plot\_01\_box\_jenkins\_mmf.py}\\
+\texttt{E4\_10\_MMF\_PH} & 4.10 & \texttt{05\_mmf/plot\_02\_ph\_mmf\_prior.py}\\
+\texttt{E4\_11\_HFCM\_WH} & 4.11 & \texttt{06\_block\_oriented/plot\_01\_water\_heater\_hfcm.py}\\
+\texttt{E4\_13\_FH\_WH} & 4.13 & \texttt{06\_block\_oriented/plot\_02\_water\_heater\_fh.py}\\
+\texttt{E5\_1\_MMF\_PH} & 5.1 & \texttt{09\_inverse\_control/plot\_01\_ph\_mmf\_imc.py}\\
+\texttt{E5\_2\_IMC\_Liq} & 5.2 & \texttt{09\_inverse\_control/plot\_02\_liquid\_level\_inverse.py}\\
+\texttt{E5\_3\_MPC\_Appl} & 5.3--5.9 & \texttt{10\_}\dots\texttt{13\_}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{MATLAB functions and their \pkg{} counterparts.}\label{tab:migration-fn}
+\begin{tabular}{lp{0.55\textwidth}}
+\toprule
+MATLAB & \pkg\\
+\midrule
+\texttt{ftrapezoid}, \texttt{Ruspini}, \texttt{gridinit} & \code{membership.trapezoid}, \code{Partition.ruspini}, \code{RuleAntecedent}\\
+\texttt{fuzeval}, \texttt{simTS}, \texttt{tssiso} & \code{TSModel.predict}, \code{FuzzyNARX.simulate}\\
+\texttt{fuzid}, \texttt{zofuzid}, \texttt{locglobid} & \code{TSModel.fit} with \code{estimation="local"|"global"|"combined"}\\
+\texttt{gener}, \texttt{constrid}, \texttt{unconstrid} & \code{arx\_constraints}, \code{LinearConstraints}, \code{estimate\_consequents}\\
+\texttt{recursive}, \texttt{consproject} & \code{identify.recursive\_least\_squares}, \code{project\_onto\_constraints}\\
+\texttt{polytloc}, \texttt{polytglob}, \texttt{polytsmooth} & \code{FuzzyHammerstein} (\code{method="alternating"|"projection"})\\
+\texttt{gFH}, \texttt{hammstac}, \texttt{stacgen}, \texttt{stationer} & \code{FuzzyHammerstein.static}, \code{steady\_state}, \code{steady\_state\_curve}\\
+\texttt{MMFdemo}, \texttt{delunfun}, \texttt{dels}, \texttt{mmfboxj}, \texttt{mmfph} & \code{MMFModel}, \code{gradient\_constraints}, \code{stability\_gain\_constraints}\\
+\texttt{invdels1}, \texttt{invdelunfun}, \texttt{finverz} & \code{FuzzyModelMixin.invert}, \code{InverseModelController}\\
+\texttt{shfcm}, \texttt{shfcmwh}, \texttt{irgen}, \texttt{irmfun} & \code{HFCM}, \code{FirstOrderIRM}, \code{GammaIRM}, \code{fit\_gamma\_irm}\\
+\texttt{idmfuzdesthl}, \texttt{simmfuzhls} & \code{FuzzyNARX} with multiple outputs\\
+\texttt{lindmc}, \texttt{lindmcS}, \texttt{lindmcc}, \texttt{lingpcS} & \code{DMC}, \code{LinearMPC}, \code{FuzzyMPC}, \code{dynamic\_matrix}, \code{solve\_gpc\_qp}\\
+\texttt{gdcont}, \texttt{iterative} & \code{FuzzyMPC(strategy="nmpc")}, \code{FuzzyHammersteinMPC}\\
+\texttt{runimc}, \texttt{runinverz}, \texttt{runpid}, \texttt{runobjpid} & \code{simulate\_closed\_loop}, \code{PIController}, \code{PredictorCorrector}\\
+\texttt{pHsolve}, \texttt{cola\_lv}, \texttt{colamod} & \code{PHProcess}, \code{DistillationColumn}\\
+\texttt{rajz*}, \texttt{plotres*}, \texttt{stacplot} & \code{fuzzymbc.plotting}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three conventions differ from the MATLAB code. Regressors follow \texttt{fuzzyclust}: the regression vector of a NARX model is $[y(k-1),\dots,y(k-n_a),u(k-n_k),\dots]$, assembled by \code{make\_regressors}. All estimators follow the \texttt{scikit-learn} interface (\code{fit}, \code{predict}, \code{get\_params}), so they can be cloned, cross-validated and placed in pipelines. Quadratic programs are solved by OSQP instead of \texttt{quadprog}; the results agree with the MATLAB coefficients of the first edition to the solver tolerance (the regression test \texttt{tests/data/matlab\_fmodel.npz}).

@@ -1,0 +1,45 @@
+\chapter{Evolving and gradient-trained Takagi--Sugeno models}\label{ch:online}
+\begin{roadmap}
+Two lines of research matured after the first edition and complement its batch, knowledge-driven identification. Evolving TS models grow their rule base from a data stream and follow drifting processes; gradient-trained TSK models optimize all parameters, antecedents included, by mini-batch gradient descent. This chapter presents one representative of each, eTS and MBGD-RDA, implemented in \pkg{} with the same interface as the other models, and discusses how their rules may be interpreted in control.
+\end{roadmap}
+
+\section{Problem and idea}
+Processes change: catalysts age, fouling builds up, products change. A model identified once has to be adapted (Chapter~\ref{ch:adaptive}); if the process moves into regions the rule base does not cover, adapting the consequents is not enough --- new rules are needed. At the other end, when much data are available and the model is only needed for prediction, all parameters can be optimized jointly, as in neural networks, if the training is made robust.
+
+\section{Evolving TS models (eTS)}
+The eTS algorithm of Angelov and Filev \cite{angelov:2004} decides about new rules by the \emph{potential} of a sample, a Cauchy-type density with respect to all past samples in the normalized product space $\mathbf z=[\mathbf x\T\ y]\T$,
+\begin{equation}
+P_k(\mathbf z_k)=\frac{k-1}{(k-1)(\vartheta_k+1)+\sigma_k-2\nu_k},\quad\vartheta_k=\norm{\mathbf z_k}^2,\ \sigma_k=\sum_{l<k}\norm{\mathbf z_l}^2,\ \nu_k=\mathbf z_k\T\sum_{l<k}\mathbf z_l,
+\end{equation}
+which is computed recursively; the potentials of the existing focal points are updated recursively as well. A sample whose potential exceeds that of every focal point becomes a new focal point (or replaces one that describes it well). The eTS+ extension \cite{angelov:2010} also creates a rule when the potential is lower than that of every focal point and the sample is far from all rules, so the model follows a drift into a new region before data accumulate there. Each rule has Gaussian antecedents centered at its focal point and a consequent estimated by fuzzily weighted recursive least squares; the rules therefore remain local models, usable by LPV controllers.
+
+\section{Mini-batch gradient training (MBGD-RDA)}
+A first-order TSK model with Gaussian antecedents is differentiable in all its parameters; the gradients are
+\begin{equation}
+\frac{\partial\hat y}{\partial\boldsymbol\theta_i}=\bar f_i\boldsymbol\varphi_e,\qquad
+\frac{\partial\hat y}{\partial c_{ij}}=(\hat y_i-\hat y)\bar f_i\frac{x_j-c_{ij}}{\sigma_{ij}^2},\qquad
+\frac{\partial\hat y}{\partial\sigma_{ij}}=(\hat y_i-\hat y)\bar f_i\frac{(x_j-c_{ij})^2}{\sigma_{ij}^3}.
+\end{equation}
+Wu et al. \cite{wu:2020} made gradient training reliable by three ingredients: $\ell_2$ regularization of the consequent slopes, \emph{DropRule} (each rule is switched off with a given probability in every mini-batch, which prevents rules from co-adapting) and the AdaBound optimizer, Adam with learning-rate bounds that converge to plain gradient descent. \pkg{} implements the analytic gradients in NumPy, so no deep-learning framework is needed. The rules are trained for the prediction of the whole model, so they are \emph{globally} interpreted (\code{interpretation\_ = "global"}): controllers must use the Taylor linearization.
+
+\begin{summarybox}{Evolving and gradient-trained models}
+\begin{itemize}
+\item eTS: rules created from the potential of the data stream; local RLS consequents; follows drifts.
+\item MBGD-RDA: all parameters by mini-batch gradients with regularization, DropRule and AdaBound; global interpretation.
+\item In \pkg{}: \code{EvolvingTS(radius, input\_range).partial\_fit(x, y)}, \code{GradientTSK(n\_rules, epochs, ...)}; both are \code{TSModel}s with linearization and inversion.
+\end{itemize}
+\end{summarybox}
+
+\section{Examples}
+\subsection{Following a drift with eTS}
+The two-tank process first operates in a low region and then in a high one. A batch TS model identified in the first half extrapolates badly in the second (one-step RMSE $\res{batch_rmse}$), while eTS adds rules when the new region appears and keeps the error small ($\res{ets_rmse}$, $\res{ets_rules}$ rules at the end, \cref{fig:ets}).
+\pysnippet{examples/08_online_learning/plot_01_evolving_ts.py}{ets}
+\exfig{08_online_learning/plot_01_evolving_ts_1}[An evolving TS model on a drifting process.]{eTS predicts the level one step ahead throughout; the batch model trained on the first half fails after the change of operating region; the rule base grows when new data arrive.}{ets}
+
+\subsection{Gradient-trained TSK model of the pH process}
+Six rules trained by MBGD-RDA reach a free-run RMSE of $\res{mbgd_rmse_0}$ on the pH validation data, comparable to six rules from modified Gath--Geva clustering ($\res{mbgd_rmse_1}$) and far better than the 24-rule zero-order grid ($\res{mbgd_rmse_2}$, \cref{fig:mbgd}). Clustering is cheaper and gives local models; gradient training needs no clustering engine and scales to large data sets.
+\pysnippet{examples/08_online_learning/plot_02_gradient_tsk.py}{mbgd}
+\exfig{08_online_learning/plot_02_gradient_tsk_1}[Gradient-trained TSK model of the pH process.]{Training curve of MBGD-RDA (a) and free-run validation of three pH models (b).}{mbgd}
+
+\section{Further reading}
+Evolving TS models: eTS \cite{angelov:2004}, eTS+ \cite{angelov:2010}, FLEXFIS \cite{lughofer:2008}. Gradient training of TSK models: MBGD-RDA \cite{wu:2020}.

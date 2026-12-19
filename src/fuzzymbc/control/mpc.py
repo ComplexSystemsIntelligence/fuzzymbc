@@ -39,7 +39,7 @@ import numpy as np
 from .._qp import solve_qp
 from .base import Controller, History
 
-__all__ = ["dynamic_matrix", "solve_gpc_qp", "FuzzyMPC", "LinearMPC", "DMC"]
+__all__ = ["dynamic_matrix", "solve_gpc_qp", "disturbance_response", "FuzzyMPC", "LinearMPC", "DMC"]
 
 
 def dynamic_matrix(S, hp1: int, hp2: int, hc: int):
@@ -110,8 +110,11 @@ def solve_gpc_qp(Theta, p, w, Qdiag, Ldiag, u_prev, hc, u_min=None, u_max=None, 
 
 class _MPCBase(Controller):
     def __init__(self, hp1=1, hp2=10, hc=2, Q=1.0, lam=0.1, u_min=None, u_max=None, du_max=None,
-                 y_min=None, y_max=None, imc=True, filter_coef=0.0):
+                 y_min=None, y_max=None, imc=True, filter_coef=0.0, disturbance="output"):
         self.hp1, self.hp2, self.hc = hp1, hp2, hc
+        if disturbance not in ("output", "equation"):
+            raise ValueError("disturbance must be 'output' or 'equation'")
+        self.disturbance = disturbance
         self.Q, self.lam = Q, lam
         self.u_min, self.u_max, self.du_max = u_min, u_max, du_max
         self.y_min, self.y_max = y_min, y_max
@@ -163,8 +166,15 @@ class FuzzyMPC(_MPCBase):
         nonlinear multi-step prediction (successive linearization along the
         predicted trajectory).
     imc : bool
-        Correct the prediction with the (filtered) model error, which removes
-        steady-state offset (IMC scheme of the book).
+        Model-error compensation with the filtered one-step prediction error
+        (the IMC scheme of the book).
+    disturbance : {"output", "equation"}
+        How the model error enters the prediction. ``"output"`` (default, the
+        book and DMC): a constant offset of the predicted outputs.
+        ``"equation"``: a constant equation error whose response through the
+        local autoregressive dynamics is added (:func:`disturbance_response`),
+        which removes the steady-state offset left by a one-step-ahead error
+        for slow, well-damped processes; near-integrating processes amplify it.
     filter_coef : float in [0, 1)
         Coefficient of the first-order error filter :math:`K_f`.
     u_min, u_max, du_max, y_min, y_max : array_like, optional
@@ -178,8 +188,9 @@ class FuzzyMPC(_MPCBase):
     def __init__(self, model, hp1=1, hp2=10, hc=2, Q=1.0, lam=0.1, linearization="lpv",
                  free_response="nonlinear", strategy="linearized", imc=True, filter_coef=0.0,
                  u_min=None, u_max=None, du_max=None, y_min=None, y_max=None, max_iter=20, tol=1e-6,
-                 fd_step=1e-4):
-        super().__init__(hp1, hp2, hc, Q, lam, u_min, u_max, du_max, y_min, y_max, imc, filter_coef)
+                 fd_step=1e-4, disturbance="output"):
+        super().__init__(hp1, hp2, hc, Q, lam, u_min, u_max, du_max, y_min, y_max, imc, filter_coef,
+                         disturbance)
         self.model = model
         self.linearization = linearization
         self.free_response = free_response
@@ -256,19 +267,25 @@ class FuzzyMPC(_MPCBase):
         self.hist.push_y(y)
         H = self.hp2
         W = self._reference(r, q)
-        if self.imc:
-            W = W - self.e_f
         Qd, Ld = self._weights(q, nu)
         u_min, u_max, du_max = self._bounds(nu)
         u_prev = self.u.copy()
+        S, arx = self._local(u_prev, H, d)
+        # model-error compensation: the filtered one-step error acts as a constant equation error
+        self._corr = np.zeros((H, q))
+        if self.imc and self.disturbance == "output":
+            self._corr = np.tile(self.e_f, (H, 1))
+        elif self.imc:
+            Dr = disturbance_response(arx.A, H) if arx is not None and arx.na else np.tile(np.eye(q), (H, 1, 1))
+            self._corr = np.einsum("hij,j->hi", Dr, self.e_f)
         if self.strategy == "nmpc":
             dU, status, it = self._solve_nmpc(W, Qd, Ld, u_prev, u_min, u_max, du_max, d)
         else:
-            S, arx = self._local(u_prev, H, d)
             if self.free_response == "linear" and arx is not None:
                 P = _arx_free(arx, self.hist, u_prev, H)
             else:
                 P = self._forecast(np.tile(u_prev, (H, 1)), d)
+            P = P + self._corr
             Theta = dynamic_matrix(S, self.hp1, H, self.hc)
             p = P[self.hp1 - 1:H].ravel()
             dU, status = solve_gpc_qp(Theta, p, W.ravel(), Qd, Ld, u_prev, self.hc, u_min, u_max, du_max,
@@ -293,7 +310,8 @@ class FuzzyMPC(_MPCBase):
         w = W.ravel()
 
         def outputs(dU_):
-            return self._forecast(self._inputs(u_prev, dU_, nu), d)[self.hp1 - 1:self.hp2].ravel()
+            Y = self._forecast(self._inputs(u_prev, dU_, nu), d) + self._corr
+            return Y[self.hp1 - 1:self.hp2].ravel()
 
         def cost(dU_, Y_):
             e = Y_ - w
@@ -329,6 +347,22 @@ class FuzzyMPC(_MPCBase):
                 break
         self._dU = dU
         return dU, status, it
+
+
+def disturbance_response(A, H):
+    r"""Response of :math:`\mathbf y(k+1..k+H)` to a constant unit equation error, ``(H, q, q)``.
+
+    For an ARX model :math:`\mathbf y(k)=\sum_i\mathbf A_i\mathbf y(k-i)+\dots+\mathbf d` a constant
+    one-step error :math:`\mathbf d` accumulates through the autoregressive part; adding its
+    response to the free response makes the predictive controller offset-free (the role of the
+    integrated noise model of GPC).
+    """
+    A = np.asarray(A, float)
+    na, q = A.shape[0], A.shape[1]
+    Y = np.zeros((H + na, q, q))
+    for j in range(na, H + na):
+        Y[j] = np.eye(q) + sum(A[i] @ Y[j - 1 - i] for i in range(na))
+    return Y[na:]
 
 
 def _accepts(fn, name):
