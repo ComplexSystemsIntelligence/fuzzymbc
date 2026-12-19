@@ -256,7 +256,20 @@ class FuzzyNARX(RegressorMixin, BaseEstimator):
             phi = self.regressor(np.tile(ys, (max(self.na, 1), 1)), np.tile(us, (self.nk + self.nb, 1)))
             return self._f(phi[None])[0] - ys
 
-        ys = fsolve(res, y0, xtol=1e-12)
+        # a stable model converges to its (stable) equilibrium when simulated with constant input;
+        # this avoids the spurious roots of piecewise-linear models
+        sim = self.forecast(np.tile(y0, (self.lag_ + 1, 1)), np.tile(us, (self.lag_ + 1, 1)),
+                            np.tile(us, (3000, 1)))
+        if np.all(np.isfinite(sim[-1])) and np.max(np.abs(sim[-1] - sim[-2])) < 1e-9 * (1 + np.max(np.abs(sim[-1]))):
+            ys = sim[-1]
+            if np.max(np.abs(res(ys))) < 1e-8:
+                return ys[0] if self._single_output else ys
+            y0 = ys
+        ys, _, ier, _ = fsolve(res, y0, xtol=1e-12, full_output=True)
+        if ier != 1 and np.max(np.abs(res(ys))) > 1e-8:
+            from scipy.optimize import least_squares
+
+            ys = least_squares(res, ys, xtol=1e-14, ftol=1e-14).x
         return ys[0] if self._single_output else ys
 
     def steady_state_gain(self, us, h: float = 1e-5):

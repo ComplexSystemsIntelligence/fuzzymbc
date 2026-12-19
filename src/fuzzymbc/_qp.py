@@ -123,6 +123,10 @@ def solve_qp(H, f, A=None, b=None, Aeq=None, beq=None, lb=None, ub=None, x0=None
         if keep.any():
             rows.append((np.eye(n)[keep], lo[keep], hi[keep]))
     C, lo, hi = _stack(rows)
+    if C is not None:                      # row equilibration: OSQP is sensitive to badly scaled rows
+        rn = np.linalg.norm(C, axis=1)
+        rn[rn == 0] = 1.0
+        C, lo, hi = C / rn[:, None], lo / rn, hi / rn
     if C is None:
         x = np.linalg.lstsq(H, -f, rcond=None)[0]
         return QPResult(x, "unconstrained", float(0.5 * x @ H @ x + f @ x), 0.0)

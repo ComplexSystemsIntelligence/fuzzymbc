@@ -229,8 +229,7 @@ class MMFModel(FuzzyModelMixin, RegressorMixin, BaseEstimator):
 
     def simplex_maps(self):
         """``(vertices, M)`` per simplex: local parameters are ``M @ values_[vertices]``."""
-        Minv = np.transpose(self.simplex_inverse_, (0, 2, 1))
-        return [(self.simplices_[s], Minv[s]) for s in range(len(self.simplices_))]
+        return [(self.simplices_[s], self.simplex_inverse_[s]) for s in range(len(self.simplices_))]
 
 
 def gradient_constraints(model: MMFModel, lower=None, upper=None, simplices=None) -> LinearConstraints:

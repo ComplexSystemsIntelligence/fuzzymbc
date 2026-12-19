@@ -32,7 +32,8 @@ def tag_data_source(ax, measured: bool, loc="upper right"):
     txt = "measured data" if measured else "simulated data"
     x, ha = (0.99, "right") if "right" in loc else (0.01, "left")
     y, va = (0.97, "top") if "upper" in loc else (0.03, "bottom")
-    ax.text(x, y, txt, transform=ax.transAxes, ha=ha, va=va, fontsize=7, color="#555555",
+    text = ax.text2D if hasattr(ax, "text2D") else ax.text
+    text(x, y, txt, transform=ax.transAxes, ha=ha, va=va, fontsize=7, color="#555555",
             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="#bbbbbb", lw=0.5))
 
 
