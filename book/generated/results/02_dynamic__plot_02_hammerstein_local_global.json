@@ -1,8 +1,0 @@
-{
- "ex32_ss_err_local": 0.30318003020142115,
- "ex32_ss_err_global": 1.2693899265059372e-09,
- "ex32_gain_err_local_lpv": 2.382653291100177,
- "ex32_gain_err_global_lpv": 3.215237493561189,
- "ex32_gain_err_global_taylor": 7.166620186183081e-09,
- "ex32_gain_err_local6_lpv": 0.4386501983304001
-}
