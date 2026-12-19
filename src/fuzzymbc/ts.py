@@ -380,7 +380,7 @@ class TSModel(FuzzyModelMixin, RegressorMixin, BaseEstimator):
         """
         return self.to_system()
 
-    def to_system(self, output: int = 0):
+    def to_system(self, output: int = 0, output_name=None):
         """The rule base of one output as a :class:`fuzzymbc.fuzzy.FuzzySystem`."""
         from .fuzzy.rules import Affine, Constant, Rule
         from .fuzzy.system import FuzzySystem
@@ -394,11 +394,13 @@ class TSModel(FuzzyModelMixin, RegressorMixin, BaseEstimator):
         rng = [(float(self.input_min_[j]), float(self.input_max_[j])) for j in self.antecedent_features_]
         rng = [r if np.all(np.isfinite(r)) else None for r in rng]
         if isinstance(ant, GaussianAntecedent):
+            def lab(i, j):
+                return f"A{i + 1}" if len(ant_names) == 1 else f"A{i + 1},{j + 1}"
+
             variables = [LinguisticVariable.gaussian(nm, ant.centers[:, j], ant.sigmas[:, j],
-                                                     labels=[f"A{i + 1},{j + 1}" for i in range(ant.n_rules)],
-                                                     universe=rng[j])
+                                                     labels=[lab(i, j) for i in range(ant.n_rules)], universe=rng[j])
                          for j, nm in enumerate(ant_names)]
-            terms = [{nm: f"A{i + 1},{j + 1}" for j, nm in enumerate(ant_names)} for i in range(ant.n_rules)]
+            terms = [{nm: lab(i, j) for j, nm in enumerate(ant_names)} for i in range(ant.n_rules)]
             weights = ant.weights
         elif isinstance(ant, RuleAntecedent):
             variables = [p.to_variable(nm, universe=rng[j]) if hasattr(p, "to_variable") else p
@@ -416,7 +418,7 @@ class TSModel(FuzzyModelMixin, RegressorMixin, BaseEstimator):
             else:
                 cons = Affine(dict(zip(cons_names, map(float, th[:-1]), strict=True)), float(th[-1]))
             rules.append(Rule(terms[i], cons, float(weights[i])))
-        out = "y" if self.n_outputs_ == 1 else f"y{output + 1}"
+        out = output_name or ("y" if self.n_outputs_ == 1 else f"y{output + 1}")
         return FuzzySystem(variables, rules, output=out, consequent_inputs=cons_names,
                            interpretation=self.interpretation_)
 

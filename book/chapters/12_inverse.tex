@@ -1,0 +1,133 @@
+\chapter{Inverse-model and internal model control}\label{ch:inverse}
+\begin{roadmap}
+Part~III designs controllers from the models of Part~II. This chapter starts with the most direct use of a model: inverting it, so that the input is computed which brings the predicted output to the desired value. It explains when the inverse is a good controller and when it is not (dead time, unstable inverses, saturation), how a reference trajectory makes it gentle, and how the internal model control (IMC) structure turns it into a robust feedback controller without steady-state offset. The examples control the pH process with the Delaunay models of Chapter~\ref{ch:mmf} and a liquid level with a fuzzy NARX model. Inverse control is also the starting point of predictive control: Chapter~\ref{ch:mpc} replaces the one-step inversion by an optimization over a horizon.
+\end{roadmap}
+
+\section{The model as a controller}\label{sec:mbc-structures}
+Every model-based controller of this part combines the same ingredients (\cref{fig:inv-ingredients}): a \emph{model} that predicts the effect of the inputs, a \emph{reference trajectory} that says how fast the output should approach the set point, a \emph{feedback} mechanism that corrects for model errors and disturbances, and a \emph{computation} that determines the input, either by inversion (this chapter) or by optimization (Chapter~\ref{ch:mpc}). The structures of \cref{fig:intro-mbc} differ in how these ingredients are arranged.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 7mm, every node/.append style={font=\small, text width=27mm}]
+  \node[data] (r) {reference trajectory\\how fast to approach $r$};
+  \node[mdl, right=of r] (m) {model\\prediction of $y$};
+  \node[ctrl, right=of m] (c) {computation\\inversion or optimization};
+  \node[block, right=of c] (f) {feedback\\model error, disturbances};
+  \node[result, below=8mm of m, xshift=17mm, text width=50mm] (u) {input $u(k)$ applied to the process};
+  \draw[arrow] (r) -- (m); \draw[arrow] (m) -- (c); \draw[arrow] (f) -- (c); \draw[arrow] (c) -- (u);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The ingredients of model-based control.]{The ingredients of model-based control. Inverse-model control computes the input by inverting the model one step ahead; predictive control by optimizing over a horizon.}
+\label{fig:inv-ingredients}
+\end{figure}
+
+\section{Inverse-model control}\label{sec:inverse-control}
+\subsection{The one-step inverse}
+Consider a fuzzy NARX model with dead time $n_d=1$, written for the next sample:
+\begin{equation}
+\hat y(k+1)=f\bigl(y(k),\dots,y(k-n_a+1),\,u(k),u(k-1),\dots\bigr).\label{eq:inv-model}
+\end{equation}
+At time $k$ all arguments except $u(k)$ are known. Choosing $u(k)$ so that the predicted output equals a desired value $w(k+1)$,
+\begin{equation}
+u(k)=f^{-1}\bigl(w(k+1);\,y(k),\dots,u(k-1),\dots\bigr),\label{eq:inv-law}
+\end{equation}
+is \emph{inverse-model control}. If the model were exact, the output would be equal to $w(k+1)$ at the next sample: a one-step \emph{deadbeat} controller. The inverse is computed as in Section~\ref{sec:inversion}: exactly for Delaunay (MMF) and Ruspini models, which are piecewise linear in $u(k)$, numerically for others; the solution closest to the current input is chosen when several exist, and the input is limited to its range.
+
+\subsection{The reference trajectory}
+Asking for $w(k+1)=r$ after a set-point change demands an arbitrarily large input move. A \emph{reference trajectory} prescribes instead a smooth approach,
+\begin{equation}
+w(k+1)=\alpha\,w(k)+(1-\alpha)\,r(k),\qquad 0\le\alpha<1,\label{eq:inv-reference}
+\end{equation}
+so that with an exact model the closed loop behaves like a first-order system with the pole $\alpha$: $\alpha=0$ is deadbeat, $\alpha$ close to one is slow and gentle. The filter coefficient is the main tuning knob of inverse-model control, a direct specification of the closed-loop speed.
+
+\subsection{Limits of the inverse}
+The inverse is a good controller only if three conditions hold.
+\begin{itemize}
+\item \textbf{Dead time.} With a dead time of $n_d$ samples the input $u(k)$ first affects $y(k+n_d)$, so the model must be inverted for $y(k+n_d)$, which requires a prediction of the outputs up to $k+n_d-1$ by the model. Long dead times make the controller rely on long open-loop predictions.
+\item \textbf{Stable inverse.} The inverse of a linear model has the zeros of the model as its poles; a model with zeros outside the unit circle (a non-minimum-phase model, for example with an inverse response) has an unstable inverse, and the input grows without bound. Fuzzy models of such processes need predictive control, which does not invert the model one step ahead.
+\item \textbf{Invertibility.} The model must be monotone in $u(k)$ over the operating range, a property prior knowledge should enforce (Chapters~\ref{ch:prior} and~\ref{ch:mmf}). Where the process gain is very small, the inverse demands very large inputs and saturates.
+\end{itemize}
+
+\section{Internal model control}\label{sec:imc}
+The inverse of \eqref{eq:inv-law} uses measured outputs in the regressor, so it is already a feedback controller, but it does not correct for model errors: if the model gain is 10\% too high, the output stays 10\% away from the set point. Internal model control \cite{garcia:1982} adds a parallel model and uses the \emph{model error} as feedback (\cref{fig:imc}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[block] (flt) {reference\\filter};
+  \node[sumnode, right=6mm of flt] (sum) {};
+  \node[ctrl, right=of sum] (inv) {inverse\\model $f^{-1}$};
+  \node[sys, right=of inv] (proc) {process};
+  \node[mdl, below=9mm of proc] (mod) {model $f$};
+  \node[sumnode, right=9mm of mod] (d) {};
+  \node[block, below=9mm of inv] (ef) {error\\filter};
+  \draw[sig] ([xshift=-9mm]flt.west) node[left, lbl] {$r$} -- (flt);
+  \draw[sig] (flt) -- node[above,lbl]{$w$} (sum);
+  \draw[sig] (sum) -- (inv);
+  \draw[sig] (inv) -- node[above, lbl] {$u$} (proc);
+  \draw[sig] ($(inv.east)!0.5!(proc.west)$) |- (mod);
+  \draw[sig] (proc.east) -- ++(9mm,0) node[right, lbl] {$y$} -- (d);
+  \draw[sig] (mod) -- node[below,lbl]{$\hat y$} node[pos=0.85,below,lbl]{$-$} (d);
+  \draw[sig] (d) |- ++(0,-12mm) -| node[pos=0.25,below,lbl]{$y-\hat y$} (ef);
+  \draw[sig] (ef) -| node[pos=0.8,left,lbl]{$-e_f$} (sum);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Inverse-model control in the internal model control structure.]{Inverse-model control in the internal model control structure. The model runs in parallel with the process; the filtered difference between their outputs corrects the target of the inversion.}\label{fig:imc}
+\end{figure}
+
+For a first-order model the IMC law reads
+\begin{align}
+w(k+1)&=\alpha\,w(k)+(1-\alpha)\,r(k),\label{eq:imc-w}\\
+e_f(k)&=\gamma\,e_f(k-1)+(1-\gamma)\bigl(y(k)-\hat y(k)\bigr),\label{eq:imc-e}\\
+u(k)&=f^{-1}\bigl(w(k+1)-e_f(k);\ \hat y(k),\dots\bigr),\label{eq:imc-u}
+\end{align}
+where $\hat y$ is the output of the internal model driven by the same input, and $\alpha$, $\gamma$ are the coefficients of the reference and the error filter.
+
+\paragraph{Properties.} For linear systems, IMC has three properties that explain its success \cite{garcia:1982}, and they carry over to fuzzy models in the following sense.
+\begin{itemize}
+\item \textbf{Exact model, no disturbance:} the model error is zero, the feedback path is inactive, and the closed loop is the inverse in open loop: the output follows the reference trajectory. Stability then requires a stable process and a stable inverse.
+\item \textbf{Zero offset:} for a constant disturbance or a constant model error, the filtered error $e_f$ converges to the steady-state error, and the target is shifted until the output equals the set point. The controller has integral action without an integrator.
+\item \textbf{Robustness:} the error filter limits how fast model errors are fed back; a slower filter makes the loop more robust against model errors, at the price of slower disturbance rejection.
+\end{itemize}
+With a linear first-order model the IMC law is a PI controller; with a nonlinear model it is a nonlinear controller whose gain follows the process gain. When the model error grows large, as at the limits of the identified range, it is the error feedback that keeps the loop working, which is why IMC is a natural companion of models built with prior knowledge.
+
+\begin{algobox}{Inverse fuzzy model control in the IMC structure}{imc}
+\KwIn{model $f$, filter coefficients $\alpha$, $\gamma$, input bounds}
+\For{every sample $k$}{
+measure $y(k)$; model error $e(k)=y(k)-\hat y(k)$; filter: $e_f(k)$ by \eqref{eq:imc-e}\;
+reference trajectory $w(k+1)$ by \eqref{eq:imc-w}\;
+solve $f(\dots,u(k),\dots)=w(k+1)-e_f(k)$ for $u(k)$ (closest solution, within the bounds)\;
+apply $u(k)$; update the internal model: $\hat y(k+1)=f(\dots,u(k),\dots)$\;}
+\end{algobox}
+\index{inverse model control}\index{internal model control}\index{InverseModelController@\code{InverseModelController}}
+
+\begin{summarybox}{Inverse-model and internal model control}
+\begin{itemize}
+\item One-step inversion of the model gives a deadbeat controller; a reference trajectory sets the closed-loop speed.
+\item The inverse must exist and be stable: monotone model, short dead time, minimum-phase behavior.
+\item IMC feeds back the filtered model error: no offset for constant disturbances and model errors, robustness set by the error filter.
+\item In \pkg{}: \code{InverseModelController(model, reference\_filter, error\_filter, u\_min, u\_max)}.
+\end{itemize}
+\end{summarybox}
+
+\section{Examples}
+\subsection{MMF-model based IMC of the pH process (Example 5.1)}
+The three Delaunay models of Example~4.10, refitted with the regressor order of the NARX models, and a linear ARX model are inverted in the IMC structure. The integral squared errors over 250~min of set-point changes are $\res{ex51_ise_0}$ for the data-only model, $\res{ex51_ise_1}$ with monotonicity and stability, $\res{ex51_ise_2}$ with the additional gain constraints, and $\res{ex51_ise_3}$ for the linear model (\cref{fig:ex51}). Both models with prior knowledge control better than the data-only model, and every fuzzy model is far better than the linear one, whose single gain is wrong almost everywhere on the titration curve. (In the first edition the third model was slightly the best; here the second and the third are practically equal.) The control performance is the most relevant validation of a model built for control.
+\pysnippet{examples/09_inverse_control/plot_01_ph_mmf_imc.py}{imc}
+\exfig{09_inverse_control/plot_01_ph_mmf_imc_1}[MMF-model based IMC of the pH process.]{IMC with the inverse of the MMF model with prior knowledge follows the pH set points; the IMC with a linear model (a PID-type controller) oscillates where the process gain is high and is slow where it is low (Example 5.1).}{ex51}
+
+\subsection{Liquid level control (Example 5.2)}
+The level of the tank of Appendix~\ref{sec:level} is controlled by the inverse of a $5\times5$ fuzzy NARX model in two regions where the process gain and time constant differ by a factor of three. In the low region the inverse-model controller (ISE $\res{ex52_ise_inv_low}$) matches a PI controller tuned for that region ($\res{ex52_ise_pi_low}$); in the high region the PI controller is somewhat slower ($\res{ex52_ise_pi_high}$), while the inverse model adapts its gain automatically ($\res{ex52_ise_inv_high}$, \cref{fig:ex52}). The difference is moderate because the large set-point change drives the inflow to its bound, where both controllers act alike. First-order consequents were used: with the zero-order rules of the first edition the same 25 rules describe the square-root nonlinearity much worse.
+\pysnippet{examples/09_inverse_control/plot_02_liquid_level_inverse.py}{inverse}
+\exfig{09_inverse_control/plot_02_liquid_level_inverse_1}[Inverse fuzzy model control of a liquid level.]{The inverse-model controller keeps its performance in both operating regions; the PI controller tuned in the low region is slightly slower in the high one (Example 5.2).}{ex52}
+
+\section{Further reading}
+IMC is reviewed by Garcia and Morari \cite{garcia:1982}. Inverse-model based control with Delaunay models is developed in \cite{abonyi:2001:mmf}; adaptive versions of inverse fuzzy model control in the first edition \cite{abonyi:2003}.
+
+\section*{Questions}
+\begin{enumerate}
+\item With an exact model and $\alpha=0.8$, how many samples does the output need to reach 95\% of a set-point step?
+\item Why does IMC remove the offset caused by a 10\% gain error of the model? Follow the signals in \cref{fig:imc} at steady state.
+\item A process has a dead time of five samples. What must the inverse-model controller predict, and what happens to its robustness?
+\item Why is a non-monotone model a problem for inverse control but not necessarily for predictive control?
+\end{enumerate}

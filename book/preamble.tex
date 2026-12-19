@@ -19,6 +19,7 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{booktabs,tabularx,array,multirow,longtable,float}
+\usepackage{adjustbox}
 \usepackage{enumitem}
 \usepackage{caption,subcaption}
 \usepackage{tikz}
@@ -145,6 +146,18 @@
 \newcommand{\Dsq}{D^2_{ik}}
 \newcommand{\J}{J}
 \newcommand{\R}{\mathbb{R}}
+% notation of the book (no subscripts inside, so that tex4ht can use them in scripts)
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bw}{\mathbf{w}}
+\newcommand{\ba}{\mathbf{a}}
+\newcommand{\bphi}{\boldsymbol{\varphi}}
+\newcommand{\btheta}{\boldsymbol{\theta}}
+\newcommand{\bTheta}{\boldsymbol{\Theta}}
+\newcommand{\bbeta}{\boldsymbol{\beta}}
+\newcommand{\yhat}{\hat{y}}
 \newcommand{\T}{^{\mathsf{T}}}
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
 \newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
@@ -198,6 +211,7 @@
   rangeendsuffix=],
   includerangemarker=false,
   morekeywords={self,None,True,False},
+  literate={Δ}{{$\Delta$}}1 {°}{{\textdegree}}1 {–}{{--}}1 {—}{{---}}1 {β}{{$\beta$}}1 {μ}{{$\mu$}}1 {λ}{{$\lambda$}}1 {θ}{{$\theta$}}1 {φ}{{$\varphi$}}1 {é}{{\'e}}1 {á}{{\'a}}1 {ő}{{\H{o}}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {·}{{$\cdot$}}1 {≤}{{$\le$}}1 {≥}{{$\ge$}}1 {→}{{$\to$}}1,
 }
 \lstset{style=fcpython}
 
@@ -267,6 +281,16 @@
   result/.style={draw=fcverm!70!black, fill=fcverm!8, rounded corners=2pt, thick, minimum height=8mm, align=center, font=\small},
   note/.style={font=\footnotesize\itshape, text=fcgray, align=center},
   arrow/.style={-{Latex[length=2mm]}, thick, fcgray!80!black},
+  % control-loop diagrams
+  sys/.style={draw=fcbrand, fill=fcbrand!7, thick, minimum height=9mm, minimum width=18mm, align=center, font=\small},
+  ctrl/.style={draw=fcverm!80!black, fill=fcverm!8, thick, minimum height=9mm, minimum width=18mm, align=center, font=\small},
+  mdl/.style={draw=fcgreen!70!black, fill=fcgreen!8, thick, minimum height=9mm, minimum width=18mm, align=center, font=\small},
+  fz/.style={draw=fcpurple!80!black, fill=fcpurple!10, thick, minimum height=9mm, minimum width=18mm, align=center, font=\small},
+  dly/.style={draw=fcgray, fill=fcpaper, thick, minimum size=8mm, font=\small},
+  sumnode/.style={circle, draw=fcgray!80!black, thick, inner sep=0pt, minimum size=5mm},
+  sig/.style={-{Latex[length=2mm]}, thick, fcink},
+  sigd/.style={-{Latex[length=2mm]}, thick, fcink, dashed},
+  lbl/.style={font=\footnotesize, inner sep=1.5pt},
   every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
 }
 

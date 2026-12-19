@@ -1,0 +1,124 @@
+\chapter{Fuzzy models with multivariate membership functions}\label{ch:mmf}
+\begin{roadmap}
+Fuzzy models with multivariate membership functions (MMF models, Section~\ref{sec:mmf-intro}) partition the input space into simplices, triangles in two dimensions, and every simplex is an exact local linear model. This chapter shows how such a model is built incrementally from data, how the number of rules is chosen, and how prior knowledge on monotonicity, stability and steady-state gains enters as linear constraints on the node values. The pH model built here is inverted for control in Chapter~\ref{ch:inverse}.
+\end{roadmap}
+
+\section{Problem and idea}
+A grid places rules on lines parallel to the axes; the important behavior of a dynamic process, however, lies along its steady-state curve, which is curved in the space of $(u(k),y(k))$. Simplicial partitions can follow any curve, and their nodes can be placed where the model error is large. Because the model is piecewise affine, gradients, stability of local models and steady-state gains are linear in the node values, so prior knowledge about them keeps the identification a quadratic program.
+
+\section{The model}\label{sec:mmf}
+Let $\mathbf n_1,\dots,\mathbf n_M$ be nodes in the input space and consider their Delaunay triangulation. A point $\mathbf x$ inside a simplex with the vertices $\mathbf n_{v_0},\dots,\mathbf n_{v_n}$ is written uniquely as a convex combination of the vertices,
+\begin{equation}\label{eq:mmfbary}
+\mathbf x=\sum_{l=0}^n\mu_{v_l}(\mathbf x)\,\mathbf n_{v_l},\qquad \sum_{l=0}^n\mu_{v_l}(\mathbf x)=1,\quad\mu_{v_l}\ge0,
+\end{equation}
+and the barycentric coordinates $\mu_{v_l}(\mathbf x)$ are the memberships of $\mathbf x$ in the rules attached to the vertices; all other memberships are zero. Every node carries a value $p_v$, and the model is
+\begin{equation}
+\hat y(\mathbf x)=\sum_{v=1}^M\mu_v(\mathbf x)\,p_v,\label{eq:mmf}
+\end{equation}
+a zero-order TS model with multivariate membership functions. Inside a simplex $s$ it is affine, $\hat y=\mathbf g_s\T\mathbf x+h_s$, and the coefficients follow from the node values by a linear map, $[\mathbf g_s\T\ h_s]\T=\mathbf P_s^{-1}\mathbf p_s$, where $\mathbf P_s$ holds the extended vertex coordinates. The model is continuous, piecewise affine, and every simplex is an exact local linear model, so the local and the global interpretation of Section~\ref{sec:local-global} coincide.
+
+\section{Step-wise rule construction}
+The construction starts from a coarse partition --- the corners of the data box, in two dimensions also the edge midpoints --- and adds one node at a time (\cref{alg:mmfbuild}). The new node is placed at the error-weighted center of the simplex with the largest sum of squared errors,
+\begin{equation}
+\mathbf n_{\text{new}}=\frac{\sum_{k\in S^*}e_k^2\,\mathbf x_k}{\sum_{k\in S^*}e_k^2},
+\end{equation}
+so the partition is refined where the model is worst (\cref{fig:mmf-insert}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \begin{scope}
+    \node[lbl] at (1.6,3.2) {(a) current partition};
+    \coordinate (A) at (0,0); \coordinate (B) at (3.2,0); \coordinate (C) at (3.2,2.8); \coordinate (D) at (0,2.8);
+    \fill[fcverm!18] (A) -- (B) -- (C) -- cycle;
+    \draw[thick,fcbrand] (A) -- (B) -- (C) -- (D) -- cycle (A) -- (C);
+    \foreach \p in {A,B,C,D} \fill[fcbrand] (\p) circle (2pt);
+    \node[lbl,fcverm] at (2.3,0.8) {largest error};
+    \fill[fcverm] (2.15,1.1) circle (2pt);
+  \end{scope}
+  \draw[arrow] (3.7,1.4) -- (4.6,1.4);
+  \begin{scope}[xshift=5.2cm]
+    \node[lbl] at (1.6,3.2) {(b) new node, new triangulation};
+    \coordinate (A) at (0,0); \coordinate (B) at (3.2,0); \coordinate (C) at (3.2,2.8); \coordinate (D) at (0,2.8); \coordinate (E) at (2.15,1.1);
+    \draw[thick,fcbrand] (A) -- (B) -- (C) -- (D) -- cycle (A) -- (C) (A) -- (E) -- (B) (E) -- (C);
+    \foreach \p in {A,B,C,D} \fill[fcbrand] (\p) circle (2pt);
+    \fill[fcverm] (E) circle (2.2pt);
+  \end{scope}
+  \node[note,text width=40mm,anchor=west] at (9.0,1.4) {the node values are re-estimated after every insertion; BIC decides when to stop};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Step-wise construction of a Delaunay model.]{Step-wise construction of a Delaunay (MMF) model. The error-weighted center of the simplex with the largest squared error becomes a new node, and the triangulation is updated.}
+\label{fig:mmf-insert}
+\end{figure} After every insertion the node values are re-estimated, and the mean squared error and an information criterion are recorded; the Bayesian information criterion $\mathrm{BIC}=N\ln\mathrm{MSE}+M\ln N$ with $M$ nodes chooses the size of the model.
+
+\begin{algobox}{Step-wise construction of an MMF model}{mmfbuild}
+\KwIn{data $(\mathbf x_k,y_k)$, initial nodes, final number of nodes $M_{\max}$, constraints $\mathcal C(\cdot)$}
+\Repeat{$M=M_{\max}$}{
+Delaunay triangulation of the nodes; memberships $\mu_v(\mathbf x_k)$ by \eqref{eq:mmfbary}\;
+node values $\mathbf p\leftarrow\arg\min\norm{\mathbf y-\mathbf W\mathbf p}^2$ s.t. $\mathcal C(\text{triangulation})$\;
+record MSE and BIC; find the simplex $S^*$ with the largest squared error\;
+add the error-weighted center of $S^*$ as a new node\;}
+\KwOut{nodes, triangulation, node values}
+\end{algobox}
+\index{MMF model}\index{multivariate membership function}\index{Delaunay triangulation}\index{MMFModel@\code{MMFModel}}
+
+\section{Prior knowledge as constraints on the node values}
+Because the coefficients of every local model are linear functions of the node values, every property of Section~\ref{sec:local-dynamics} that is linear in the local coefficients is linear in the node values too. In simplex $s$ the local model is $\hat y=\mathbf g_s\T\mathbf x+h_s$ with $[\mathbf g_s\T\ h_s]\T=\mathbf P_s^{-1}\mathbf p_s$, a linear function of the node values. For a first-order dynamic model $y(k+1)=f(u(k),y(k))$ the local model is $y(k+1)=g_{s,u}u(k)+g_{s,y}y(k)+h_s$, and \cite{abonyi:2001:mmf}:
+\begin{itemize}
+\item \textbf{monotonicity}: $g_{s,u}>0$ and $g_{s,y}>0$ in every simplex;
+\item \textbf{stability} of the local models along the steady-state curve: $g_{s,y}\le a_{\max}<1$ in the simplices that the curve crosses;
+\item \textbf{steady-state gain}: in these simplices $K_s=g_{s,u}/(1-g_{s,y})$ lies within the range of slopes of the known steady-state curve; with $1-g_{s,y}>0$ this is $g_{s,u}-K_{\min}(1-g_{s,y})\ge0$, $g_{s,u}-K_{\max}(1-g_{s,y})\le0$.
+\end{itemize}
+Because the constraints depend on the triangulation, they are passed to \code{MMFModel} as a function of the model and re-evaluated at every step (\code{stability\_gain\_constraints}, \code{gradient\_constraints}).
+
+\paragraph{Inversion.} Along the line $\{(u,y(k))\}$ with fixed $y(k)$ the model is piecewise linear in $u$, so the equation $f(u,y(k))=y^*$ is solved exactly segment by segment; monotonicity guarantees a unique solution.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[->,fcgray] (0,0) -- (7.2,0) node[below left,lbl]{$u(k)$};
+  \draw[->,fcgray] (0,0) -- (0,4.2) node[left,lbl]{$y(k)$};
+  \coordinate (n1) at (0.2,0.2); \coordinate (n2) at (3.4,0.3); \coordinate (n3) at (6.8,0.4); \coordinate (n4) at (0.3,3.9); \coordinate (n5) at (3.5,3.8); \coordinate (n6) at (6.8,3.9); \coordinate (n7) at (2.6,1.6); \coordinate (n8) at (4.6,2.6);
+  \fill[fcgreen!18] (n1) -- (n2) -- (n7) -- cycle; \fill[fcgreen!18] (n2) -- (n8) -- (n7) -- cycle; \fill[fcgreen!18] (n7) -- (n8) -- (n5) -- cycle; \fill[fcgreen!18] (n8) -- (n6) -- (n5) -- cycle;
+  \draw[fcbrand,thick] (n1) -- (n2) -- (n3) -- (n6) -- (n5) -- (n4) -- cycle (n1) -- (n7) -- (n2) (n7) -- (n4) (n7) -- (n5) (n7) -- (n8) -- (n2) (n8) -- (n3) (n8) -- (n6) (n8) -- (n5);
+  \foreach \p in {n1,n2,n3,n4,n5,n6,n7,n8} \fill[fcbrand] (\p) circle (1.8pt);
+  \draw[fcverm,very thick,smooth] plot coordinates {(0.4,0.35) (1.8,0.9) (2.9,1.6) (3.7,2.5) (4.6,3.1) (6.6,3.7)};
+  \node[lbl,fcverm,anchor=west] at (6.7,3.3) {steady-state curve};
+  \node[note,text width=46mm,anchor=west] at (7.4,1.6) {shaded simplices are crossed by the steady-state curve: their local models must be stable and have gains within the slopes of the curve};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Prior knowledge on a Delaunay partition.]{Prior knowledge on a Delaunay partition of a first-order dynamic model $y(k+1)=f(u(k),y(k))$. The steady-state curve crosses some simplices; stability and gain constraints are imposed on their local models, monotonicity on all.}
+\label{fig:mmf-constraints}
+\end{figure}
+
+\begin{summarybox}{MMF models}
+\begin{itemize}
+\item Delaunay partition; every simplex an exact local linear model; local and global interpretation coincide.
+\item Nodes are inserted where the error is largest; BIC chooses the size.
+\item Monotonicity, stability and steady-state gains are linear constraints on the node values.
+\item In \pkg{}: \code{MMFModel(n\_nodes, nodes, constraints)}, \code{stability\_gain\_constraints}, \code{gradient\_constraints}.
+\end{itemize}
+\end{summarybox}
+
+\section{Examples}
+\subsection{Box--Jenkins furnace (Example 4.9)}
+The step-wise construction for the first-order furnace model $y(k+1)=f(u(k-2),y(k))$ records MSE and BIC (\cref{fig:ex49a}); the BIC is minimal with $\res{ex49_best_nodes}$ nodes, where the one-step MSE on the measured data is $\res{ex49_mse}$ (\cref{fig:ex49b}).
+\pysnippet{examples/05_mmf/plot_01_box_jenkins_mmf.py}{build}
+\exfig{05_mmf/plot_01_box_jenkins_mmf_1}[Step-wise construction of an MMF model of the gas furnace.]{MSE and BIC during the step-wise construction (a) and the selected Delaunay partition over the measured data (b) (Example 4.9).}{ex49a}
+\exfig{05_mmf/plot_01_box_jenkins_mmf_2}[One-step prediction of the MMF furnace model.]{One-step-ahead prediction of the selected MMF model on the measured gas furnace data (Example 4.9).}{ex49b}
+
+\subsection{pH process with prior knowledge (Example 4.10)}
+Three models with 25 nodes are built from the same data: from data only; with monotonicity and local stability; and additionally with the steady-state gains of the titration curve. The prior knowledge improves both the free-run prediction (RMSE $\res{ex410_rmse_0}$, $\res{ex410_rmse_1}$ and $\res{ex410_rmse_2}$) and, above all, the steady state (RMS error $\res{ex410_ss_err_0}$, $\res{ex410_ss_err_1}$ and $\res{ex410_ss_err_2}$), which matters most in control (\cref{fig:ex410a,fig:ex410b}).
+\pysnippet{examples/05_mmf/plot_02_ph_mmf_prior.py}{prior}
+\exfig{05_mmf/plot_02_ph_mmf_prior_1}[Partitions of the three MMF pH models.]{Delaunay partitions of the three pH models with the steady-state curve; shaded simplices carry stable local models on the curve (Example 4.10).}{ex410a}
+\exfig{05_mmf/plot_02_ph_mmf_prior_2}[Free-run prediction of the MMF pH models.]{Free-run validation of the three MMF models: the model with steady-state gain constraints follows the process best (Example 4.10).}{ex410b}
+
+\section{Further reading}
+The MMF model, its constrained identification and its use in control are introduced in \cite{abonyi:2001:mmf}; piecewise-affine models obtained by clustering, a related class, in \cite{kenesei:2013}.
+
+\section*{Questions}
+\begin{enumerate}
+\item Show that the MMF model \eqref{eq:mmf} is affine inside every simplex.
+\item Why are the local and the global interpretation of an MMF model the same?
+\item Which simplices must satisfy the stability constraint in \cref{fig:mmf-constraints}, and why only those?
+\end{enumerate}

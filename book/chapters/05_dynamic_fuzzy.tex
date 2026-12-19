@@ -1,0 +1,212 @@
+\chapter{Dynamic fuzzy models}\label{ch:dynfuzzy}
+\begin{roadmap}
+This chapter joins the two previous ones: a static fuzzy model (Chapter~\ref{ch:fuzzy}) fed with the regressors of a discrete-time model (Chapter~\ref{ch:dynamic}) becomes a dynamic fuzzy model. The central design question is which variables describe the nonlinearity of the process; they form the antecedents of the rules and are called scheduling variables. The chapter shows that every rule of a fuzzy NARX model is a local ARX model, how the local linear dynamics of the fuzzy model are obtained at any operating point, and what they tell about stability. It then presents the block-oriented fuzzy models of the book, the fuzzy Hammerstein model and the hybrid fuzzy convolution model, and closes with multivariable models. The examples reproduce Examples~3.1--3.3 of the first edition.
+\end{roadmap}
+
+\section{From static to dynamic fuzzy models}\label{sec:fnarx}
+A NARX model \eqref{eq:narx} needs a static function $f$ of the regressor $\bphi(k)$. Taking a Takagi--Sugeno model for $f$ gives the \emph{fuzzy NARX model} (\cref{fig:dfz-narx}):
+\begin{equation}
+\hat y(k)=\sum_{i=1}^c\beta_i\bigl(\bz(k)\bigr)\Bigl(\sum_{j=1}^{n_a}a_{i,j}\,y(k-j)+\sum_{j=1}^{n_b}b_{i,j}\,u(k-n_d-j+1)+c_i\Bigr).\label{eq:fnarx}
+\end{equation}
+The rule consequents are linear in the whole regressor; the antecedents depend on the \emph{scheduling vector} $\bz(k)$, a few chosen components of $\bphi(k)$ or other measured variables. The model is the weighted mean of $c$ affine ARX models, with weights that change with the operating point.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 8mm, every node/.append style={font=\small}]
+  \node (u) {$u(k)$};
+  \node[dly, right=of u] (du) {delays};
+  \node (y) at (0,-2.0) {$y(k)$};
+  \node[dly, right=of y] (dy) {delays};
+  \draw[sig] (u) -- (du); \draw[sig] (y) -- (dy);
+  \node[data, minimum height=34mm, minimum width=10mm, text width=8mm] (phi) at (3.9,-1.0) {$\bphi(k)$};
+  \draw[sig] (du.east) -- ($(phi.west)+(0,1.0)$);
+  \draw[sig] (dy.east) -- ($(phi.west)+(0,-1.0)$);
+  \node[block, text width=30mm] (ant) at (7.4,0.15) {antecedents on $\bz(k)\subseteq\bphi(k)$:\\ $\beta_1,\dots,\beta_c$};
+  \node[mdl, text width=30mm] (con) at (7.4,-2.15) {local ARX models\\$y_i=\bphi\T\btheta_i+c_i$};
+  \draw[sig] (phi.east |- ant.west) -- node[above,lbl]{$\bz(k)$} (ant.west);
+  \draw[sig] (phi.east |- con.west) -- node[above,lbl]{$\bphi(k)$} (con.west);
+  \node[sumnode, minimum size=9mm] (s) at (10.6,-1.0) {$\Sigma$};
+  \draw[sig] (ant.east) -| node[pos=0.3,above,lbl]{$\beta_i$} (s.north);
+  \draw[sig] (con.east) -| node[pos=0.3,below,lbl]{$y_i$} (s.south);
+  \draw[sig] (s) -- ++(1.2,0) node[right,lbl]{$\hat y(k)$};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The structure of a fuzzy NARX model.]{The structure of a fuzzy NARX model. The regressor feeds the local ARX models; the scheduling vector, a part of it, decides how the local models are weighted.}
+\label{fig:dfz-narx}
+\end{figure}
+
+\section{Scheduling variables}\label{sec:scheduling}
+In the control literature the variables that select the active local model are called \emph{scheduling variables}, after gain scheduling, where the parameters of a linear controller are scheduled according to the operating point \cite{rugh:2000}. The name can mislead: nothing is scheduled in time. The scheduling variables are \emph{the variables along which the nonlinearity of the process is described}: the coordinates in which the operating range is divided into regions, each with its own local model.
+
+\begin{definition}[Scheduling vector]
+The scheduling vector $\bz(k)$ of a fuzzy model is the vector of the variables in the rule antecedents. The model is linear in all other variables for fixed $\bz$, and its local models change only when $\bz$ changes.
+\end{definition}
+
+\Cref{fig:dfz-scheduling} shows why the distinction between the two roles of the regressors matters. A regressor can appear
+\begin{itemize}
+\item in the \emph{consequents} only: the model is linear in it, with a coefficient that depends on the operating point;
+\item in the \emph{antecedents} (and usually also in the consequents): it determines the operating point.
+\end{itemize}
+If the variable $y(k-1)$ is the only scheduling variable, the model says: ``the local dynamics depend on the current level of the output, and nothing else''. With a grid of five terms on one scheduling variable the model has five rules; with all four regressors of a second-order model as scheduling variables it would have $5^4=625$.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.append style={font=\small}]
+  \node[lbl,anchor=west] at (0,3.3) {$\bphi(k)=[\,y(k-1),\ y(k-2),\ u(k-1),\ u(k-2)\,]\T$};
+  \draw[thick,fcbrand,fill=fcbrand!8,rounded corners] (0.2,1.7) rectangle (5.6,2.9);
+  \node[anchor=west,text width=52mm] at (0.3,2.3) {antecedents: $\bz(k)=y(k-1)$\\ \footnotesize ``where is the process?''};
+  \draw[thick,fcgreen!70!black,fill=fcgreen!8,rounded corners] (6.0,1.7) rectangle (12.4,2.9);
+  \node[anchor=west,text width=62mm] at (6.1,2.3) {consequents: all of $\bphi(k)$\\ \footnotesize ``how does it respond there?''};
+  \node[anchor=west,text width=120mm] at (0,1.0) {$R_i$: if $y(k-1)$ is $A_i$ then $\hat y(k)=a_{i,1}y(k-1)+a_{i,2}y(k-2)+b_{i,1}u(k-1)+b_{i,2}u(k-2)+c_i$};
+  % a sketch: operating range of y divided into regions, each with a local step response
+  \draw[->,thick,fcgray] (0.3,-2.3) -- (12.2,-2.3) node[below left,lbl]{scheduling variable $z=y(k-1)$};
+  \foreach \cc/\cl/\tc in {2.0/fcblue/0.45,6.2/fcverm/0.75,10.3/fcgreen/0.92}{
+    \draw[\cl,thick] ({\cc-2.2},-2.3) -- (\cc,-0.75) -- ({\cc+2.2},-2.3);
+    \begin{scope}[shift={({\cc-0.9},-1.95)},x=0.12cm,y=0.75cm]
+      \draw[\cl,very thick,domain=0:15,samples=16] plot (\x,{1-\tc^\x});
+    \end{scope}
+  }
+  \node[lbl,fcblue] at (2.0,-0.5) {fast, low gain};
+  \node[lbl,fcverm] at (6.2,-0.5) {medium};
+  \node[lbl,fcgreen!60!black] at (10.3,-0.5) {slow, high gain};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Scheduling variables and consequent variables.]{The two roles of the regressors. The scheduling variable divides the operating range into fuzzy regions (top of the sketch); in each region the rule holds a complete local ARX model with its own dynamics (the small step responses). Between the regions the local models are interpolated.}
+\label{fig:dfz-scheduling}
+\end{figure}
+
+\paragraph{How to choose them.} The scheduling variables should be the variables that \emph{determine the operating point} of the process, and as few as possible.
+\begin{itemize}
+\item \textbf{From physical knowledge.} In most processes the operating point is fixed by a few quantities: the level of a tank, the throughput of a unit, the pH of a reactor, the position of a valve. If the nonlinearity is a static input nonlinearity (a valve), the input is the scheduling variable; if the dynamics depend on the state (a level, a temperature), the last output is.
+\item \textbf{From the steady state.} At equilibrium all lagged outputs are equal, and so are all lagged inputs. Scheduling on several lags of the same signal adds rules that differ only during transients; usually one lag of each signal suffices.
+\item \textbf{From data.} When knowledge is missing, the scheduling variables can be selected from candidates by comparing models with different choices on validation data, by orthogonal least squares, or by clustering in the product space, which finds the directions of the nonlinearity automatically (Chapter~\ref{ch:antecedents}).
+\end{itemize}
+
+\begin{table}[htbp]\centering\small
+\caption{Scheduling variables of the case studies of the book.}\label{tab:dfz-scheduling}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+process & scheduling variables & reason\\
+\midrule
+liquid-level tank & level $h(k-1)$ & outflow $\propto\sqrt h$: gain and speed depend on the level\\
+pH reactor & pH$(k-1)$, base flow $F(k-1)$ & the titration curve: gain depends on the pH\\
+water heater & heating signal $u(k-1)$, flow & static power nonlinearity, residence time\\
+Hammerstein system & input $u(k-1)$ & static input nonlinearity\\
+distillation column & product impurities $y_1(k-1)$, $y_2(k-1)$ & high purity: gains depend on the compositions\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In \pkg{} the scheduling variables of a \code{FuzzyNARX} model are named by their regressors, \code{scheduling=["y(k-1)"]}, or given as antecedent columns of the static model, \code{TSModel(antecedent\_features=[0])}.
+
+\section{Rules as local ARX models}\label{sec:rules-local-arx}
+Every rule of \eqref{eq:fnarx} is an affine ARX model:
+\begin{equation}
+R_i:\ \text{if } \bz(k) \text{ is } A_i \text{ then } \hat y(k)=\sum_{j=1}^{n_a}a_{i,j}\,y(k-j)+\sum_{j=1}^{n_b}b_{i,j}\,u(k-n_d-j+1)+c_i.\label{eq:rule-arx}
+\end{equation}
+Collecting the weighted coefficients, the fuzzy NARX model can be written as an ARX model whose parameters depend on the scheduling vector:
+\begin{equation}
+\hat y(k)=\sum_{j=1}^{n_a}\tilde a_j(\bz)\,y(k-j)+\sum_{j=1}^{n_b}\tilde b_j(\bz)\,u(k-n_d-j+1)+\tilde c(\bz),\qquad \tilde a_j(\bz)=\sum_{i=1}^c\beta_i(\bz)\,a_{i,j},\ \dots\label{eq:quasi-lpv}
+\end{equation}
+This is a \emph{quasi-LPV} model: a linear model with parameters varying with $\bz$, which itself depends on the state. The form \eqref{eq:quasi-lpv} is the LPV linearization of Section~\ref{sec:linearization} applied at the current regressor; it gives the local dynamics of the model directly from its rules.
+
+\paragraph{Local models at any operating point.} At a regressor value $\bphi_0$ the local linear model of the fuzzy NARX model is obtained in one of two ways.
+\begin{itemize}
+\item \textbf{LPV}: the interpolated rules \eqref{eq:quasi-lpv}, with the weights at $\bz_0$. Fast, smooth in $\bz$, and meaningful when the consequents were identified locally.
+\item \textbf{Taylor}: the Jacobian of \eqref{eq:fnarx} at $\bphi_0$, which adds to the LPV coefficients of the scheduling variables the terms $\sum_iy_i\,\partial\beta_i/\partial z$ \eqref{eq:ts-derivative}. Always the exact tangent of the model.
+\end{itemize}
+\code{FuzzyNARX.local\_arx(y\_past, u\_past, method)} returns the local model at the operating point given by past values, \code{local\_arx\_at(phi, method)} at a regressor; both return an \code{ARXModel} with its poles, static gain, step response and state-space form. This is how the gains and poles of \cref{fig:dyn-op} were computed.
+
+\paragraph{Stability.} The local model of a rule is stable if its poles \eqref{eq:poles} lie inside the unit circle. The relation between the stability of the rules and of the fuzzy model is subtle. Stability of every rule does not guarantee stability of the fuzzy model, because switching between stable local models can destabilize, and an unstable rule does not imply an unstable model, because the rule may never act alone. Two practical consequences follow. First, an unstable or oscillating rule in a locally identified model of a stable, overdamped process is a warning: the data were not informative in that region, or the scheduling variables are wrong; it is corrected by constraints (Chapter~\ref{ch:prior}). Second, a guarantee for the fuzzy model needs a common Lyapunov function for all rules, which Chapter~\ref{ch:pdc} computes with linear matrix inequalities.
+
+\section{Examples}
+\subsection{Zero-order TS model of the pH process (Example 3.1)}
+The pH of the neutralization reactor of Appendix~\ref{sec:ph} is modeled by 24 zero-order rules on a $4\times6$ grid of the scheduling variables $\mathrm{pH}(k)$ and $F_{NaOH}(k)$ (\cref{fig:ex31a}), identified by least squares from the data of the first edition. The one-step prediction error is small (MSE $\res{ex31_mse}$ on the identification data, RMSE $\res{ex31_rmse_one}$ on new validation data), but the free-run simulation drifts (RMSE $\res{ex31_rmse_free}$): around the equivalence point a zero-order grid is too coarse to describe the process gain (\cref{fig:ex31b}). This is the lesson of Section~\ref{sec:one-step-vs-sim} on a real model.
+\pysnippet{examples/02_dynamic/plot_01_ph_zero_order.py}{identify}
+\exfig{02_dynamic/plot_01_ph_zero_order_1}[Antecedents of the zero-order pH model.]{The 24-rule pH model uses four Ruspini sets on $\mathrm{pH}(k)$ and six on $F_{NaOH}(k)$ (Example 3.1).}{ex31a}
+\exfig{02_dynamic/plot_01_ph_zero_order_2}[Validation of the zero-order pH model.]{The zero-order grid model predicts the pH one step ahead well but drifts in free run, where the coarse grid cannot follow the steep titration curve (Example 3.1).}{ex31b}
+
+\subsection{Local and global identification of a Hammerstein system (Examples 3.2 and 4.2)}
+The Hammerstein system of Appendix~\ref{sec:hammerstein}, $y(k+1)=0.9y(k)+0.1f(u(k))$ with $f(u)=3u^2-5u+6$, is modeled with the input as scheduling variable. \Cref{fig:ex32} compares the steady-state characteristic and the gain of models identified locally and globally (Section~\ref{sec:local-global}). The global model is exact in steady state (error $\res{ex32_ss_err_global}$) and its Taylor gain is exact (error $\res{ex32_gain_err_global_taylor}$), but the gain read from its interpolated rules is off by up to $\res{ex32_gain_err_global_lpv}$. The local two-rule model has a biased steady state (error $\res{ex32_ss_err_local}$); with six rules the local models approach the tangents and the LPV gain error falls to $\res{ex32_gain_err_local6_lpv}$.
+\pysnippet{examples/02_dynamic/plot_02_hammerstein_local_global.py}{identify}
+\exfig{02_dynamic/plot_02_hammerstein_local_global_1}[Local versus global identification of a Hammerstein system.]{The globally identified model reproduces the steady state exactly, but its rules read as local models give the wrong gain (b); locally identified rules give a meaningful gain that improves with the number of rules, at the price of a steady-state bias between the rules (a) (Examples 3.2 and 4.2).}{ex32}
+
+\section{Fuzzy block-oriented models}\label{sec:fuzzy-block}
+The block-oriented structures of Section~\ref{sec:block-oriented} separate the static nonlinearity from the linear dynamics. With a fuzzy model as the static block, prior knowledge about the steady state (a titration curve, a heat balance) and about the dynamics (a residence time, a time constant) can be used separately (\cref{fig:dfz-blocks}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 9mm, every node/.append style={font=\small}]
+  \node[lbl,anchor=west] at (-0.6,0.9) {(a) fuzzy Hammerstein model};
+  \node[fz, text width=26mm] (f1) at (1.9,0) {static fuzzy model\\$v=\sum_l\mu_l(u)\,d_l$};
+  \node[sys, text width=22mm, right=of f1] (g1) {linear ARX\\$A(q)y=B(q)v$};
+  \draw[sig] (-0.6,0) node[left,lbl]{$u$} -- (f1); \draw[sig] (f1) -- node[above,lbl]{$v$} (g1); \draw[sig] (g1) -- ++(1.1,0) node[right,lbl]{$y$};
+  \node[note, text width=54mm, below=2mm of g1, xshift=-14mm] {steady state from $d_l$, dynamics shared by all rules};
+  \node[lbl,anchor=west] at (-0.6,-2.0) {(b) hybrid fuzzy convolution model (Wiener type)};
+  \node[sys, text width=26mm] (g2) at (1.9,-2.9) {unit-gain impulse response $v=\sum_j h_j u(k-j)$};
+  \node[fz, text width=22mm, right=of g2] (f2) {steady-state fuzzy model $y=f_s(v)$};
+  \draw[sig] (-0.6,-2.9) node[left,lbl]{$u$} -- (g2); \draw[sig] (g2) -- node[above,lbl]{$v$} (f2); \draw[sig] (f2) -- ++(1.1,0) node[right,lbl]{$y$};
+  \node[note, text width=58mm, below=2mm of f2, xshift=-14mm] {$h_j$ from the residence time, $f_s$ from steady-state data or balances};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Fuzzy block-oriented models.]{Fuzzy block-oriented models. (a) The fuzzy Hammerstein model puts a static fuzzy model before linear dynamics. (b) The hybrid fuzzy convolution model filters the input with a unit-gain impulse response and maps the result through a fuzzy model of the steady state.}
+\label{fig:dfz-blocks}
+\end{figure}
+
+\paragraph{Fuzzy Hammerstein model.} When the nonlinearity is a static function of the input, as the heating power of an electrical heater, the fuzzy Hammerstein (FH) model \cite{abonyi:2000:fh} places a static fuzzy model before linear dynamics:
+\begin{equation}\label{eq:fh}
+v(k)=\sum_{l=1}^L\mu_l(u(k))\,d_l,\qquad y(k)=\sum_{i=1}^{n_a}a_iy(k-i)+\sum_{j=1}^{n_b}b_jv(k-n_d-j+1).
+\end{equation}
+With a Ruspini partition of the input and the linear part normalized to unit gain, $d_l$ are the steady-state outputs at the peaks of the input terms, and the steady-state characteristic is their piecewise linear interpolation. The FH model is a fuzzy NARX model with the input as scheduling variable and with autoregressive parameters shared by all rules. It has $L+n_a+n_b$ parameters instead of $L(n_a+n_b+1)$, and its local poles do not depend on the operating point, which is right for a process whose nonlinearity is only in the input. Its identification is bilinear in the static and the dynamic parameters (Chapter~\ref{ch:block}); its control uses the inverse of the static part (Chapter~\ref{ch:blockcontrol}).
+
+\paragraph{Hybrid fuzzy convolution model.} Many process units have a strongly nonlinear steady-state behavior and simpler dynamics: the dynamics of a stirred tank follow its residence-time distribution, which depends on the flow but not on the composition. The hybrid fuzzy convolution model (HFCM) of the first edition \cite{abonyi:2000:hfcm} uses this structure. A gain-independent, normalized impulse response filters the input,
+\begin{equation}\label{eq:hfcmv}
+v(k)=\sum_{j=1}^{N}h_j(\mathbf d)\,u(k-j),\qquad\sum_jh_j=1,
+\end{equation}
+and a static fuzzy model gives the output, $\hat y(k)=f_s(v(k),\mathbf d)$, where $\mathbf d$ are measured disturbances (a flow that changes the residence time). Because the impulse response has unit gain, $f_s$ is the steady-state characteristic of the process, which can come from steady-state data or a first-principles model, while the shape of $h_j$ comes from residence-time knowledge: a first-order stirred tank has $h_j\propto e^{-jT_s/\tau}$ with $\tau=V/F$; two tanks in series or a heat exchanger $h_j\propto t_je^{-pt_j}$ (a gamma-type distribution). The model needs little or no dynamic data.
+
+Two predictors are available. The Wiener-type (parallel) prediction uses \eqref{eq:hfcmv} as it stands. The \emph{hybrid}, series-parallel prediction corrects with the measured output through the inverse of the static map,
+\begin{equation}\label{eq:hfcmhybrid}
+u_s(k)=f_s^{-1}(y(k)),\qquad\hat y(k+1)=y(k)+K_s(u_s)\Bigl(\sum_jh_ju(k+1-j)-u_s(k)\Bigr),
+\end{equation}
+where $K_s$ is the local gain of $f_s$: the model asks which steady input would keep the current output, and predicts the change from the difference between the filtered actual input and that steady input. The hybrid form is the basis of the predictor--corrector controller (Chapter~\ref{ch:blockcontrol}).
+
+\subsection{HFCM of the pH process (Example 3.3)}
+The HFCM of the pH reactor uses nine points of the titration curve as its static map and the residence-time distribution of the reactor as its impulse response; no dynamic data are used. Its free-run prediction (RMSE $\res{ex33_rmse_0}$) is an order of magnitude better than that of the data-driven zero-order model ($\res{ex33_rmse_1}$), and its hybrid one-step prediction ($\res{ex33_rmse_2}$) is better than the one-step prediction of the data-driven model ($\res{ex33_rmse_3}$) (\cref{fig:ex33}). Knowledge of the steady state and of the residence time is worth more than a large data set here.
+\pysnippet{examples/02_dynamic/plot_03_ph_hfcm.py}{hfcm}
+\exfig{02_dynamic/plot_03_ph_hfcm_1}[HFCM of the pH process.]{The HFCM, built from the titration curve and the residence-time distribution without dynamic data, follows the process in free run; the data-driven zero-order model drifts (Example 3.3).}{ex33}
+
+\section{Multivariable fuzzy models}\label{sec:mimo-fuzzy}
+For several outputs every rule carries a local MIMO ARX model \eqref{eq:mimo-arx}, and all outputs share the antecedents:
+\begin{equation}
+R_i:\ \text{if } \bz(k) \text{ is } A_i \text{ then } \hat{\mathbf y}(k)=\sum_{j=1}^{n_a}\mathbf A_{i,j}\,\mathbf y(k-j)+\sum_{j=1}^{n_b}\mathbf B_{i,j}\,\mathbf u(k-n_d-j+1)+\mathbf c_i.\label{eq:mimo-rule}
+\end{equation}
+The scheduling variables are chosen where the nonlinearity lives; for a high-purity distillation column these are the two product impurities (\cref{tab:dfz-scheduling}). Local estimation decouples into independent weighted least-squares problems, one per output; \code{FuzzyNARX} handles the case with a multi-output \code{TSModel}. Chapter~\ref{ch:mimo} identifies the model of the distillation column.
+
+\section{Using it in \pkg{}}
+\begin{apibox}{fuzzymbc.FuzzyNARX}
+\code{model}: the static model (\code{TSModel}, \code{MMFModel} or any regressor); \code{na}, \code{nb}, \code{nk}: the orders and the dead time $n_d$; \code{scheduling}: names of the regressors in the antecedents (\code{"y(k-1)"}, \code{"u(k-1)"}, \code{"y2(k-1)"}).
+Methods (the \code{DynamicModel} interface): \code{fit(u, y)}; \code{predict(u, y)}, one step ahead; \code{simulate(u, y\_init)}, free run; \code{forecast(y\_hist, u\_hist, u\_future)}, multi-step prediction from the present; \code{local\_model(y\_hist, u\_hist, u\_op, H)}, step response and local ARX model for a controller; \code{local\_arx(y\_past, u\_past, method)} and \code{local\_arx\_at(phi, method)}; \code{steady\_state(us)}, \code{steady\_state\_gain(us)}.
+\end{apibox}
+The other dynamic models of the package, \code{FuzzyHammerstein}, \code{HFCM} and the linear \code{ARXModel}, implement the same interface, so every controller of Part~III accepts every model.
+
+\begin{summarybox}{Dynamic fuzzy models}
+\begin{itemize}
+\item A fuzzy NARX model is a TS model on the regressor; each rule is an affine local ARX model.
+\item The scheduling variables are the variables along which the nonlinearity is described; choose them from process knowledge, few and meaningful.
+\item The local dynamics at any operating point follow from the rules (LPV) or from the Jacobian (Taylor); their poles and gains can be checked against knowledge.
+\item Fuzzy Hammerstein and hybrid fuzzy convolution models separate steady-state and dynamic knowledge.
+\item MIMO fuzzy models share the antecedents among the outputs.
+\end{itemize}
+\end{summarybox}
+
+\section{Further reading}
+Dynamic TS models and their local interpretation are analyzed in \cite{johansen:2000,abonyi:2000:localglobal}; gain scheduling and LPV models in \cite{rugh:2000}; HFCMs and their use in predictive control in \cite{abonyi:2000:hfcm,abonyi:2000:hfcmpc}; fuzzy Hammerstein models in \cite{abonyi:2000:fh}. Nelles \cite{nelles:2020} treats local model networks for dynamic systems, including the choice of the scheduling variables.
+
+\section*{Questions}
+\begin{enumerate}
+\item A tank has a level-dependent outflow and a constant-speed inflow pump. Which scheduling variable would you choose, and what would the rules say?
+\item How many rules has a grid fuzzy NARX model with $n_a=2$, $n_b=2$, five terms per scheduling variable, if (a) only $y(k-1)$, (b) all regressors are scheduling variables?
+\item Show that the steady-state characteristic of the fuzzy Hammerstein model with a Ruspini partition and unit-gain linear part is the piecewise linear interpolation of the $d_l$.
+\item Why does the HFCM need no dynamic data? What knowledge replaces them?
+\end{enumerate}

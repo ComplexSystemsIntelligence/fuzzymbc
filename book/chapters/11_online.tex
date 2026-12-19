@@ -6,19 +6,34 @@ Two lines of research matured after the first edition and complement its batch, 
 \section{Problem and idea}
 Processes change: catalysts age, fouling builds up, products change. A model identified once has to be adapted (Chapter~\ref{ch:adaptive}); if the process moves into regions the rule base does not cover, adapting the consequents is not enough --- new rules are needed. At the other end, when much data are available and the model is only needed for prediction, all parameters can be optimized jointly, as in neural networks, if the training is made robust.
 
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 7mm, every node/.append style={font=\small, text width=27mm}]
+  \node[data] (x) {new sample $(\bx_k,y_k)$};
+  \node[block, right=of x] (p) {potential $P_k$ of the sample, update of the focal points};
+  \node[block, right=of p] (d) {new rule? replace a rule? no change?};
+  \node[mdl, right=of d] (c) {weighted RLS update of the consequents};
+  \draw[arrow] (x) -- (p); \draw[arrow] (p) -- (d); \draw[arrow] (d) -- (c);
+  \draw[arrow] (c.south) -- ++(0,-0.5) -| node[pos=0.25,below,lbl,text width=40mm]{next sample} (x.south);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[One step of an evolving TS model.]{One step of an evolving TS model: the density (potential) of the new sample decides about the rule base, recursive least squares updates the consequents.}
+\label{fig:online-ets}
+\end{figure}
+
 \section{Evolving TS models (eTS)}
-The eTS algorithm of Angelov and Filev \cite{angelov:2004} decides about new rules by the \emph{potential} of a sample, a Cauchy-type density with respect to all past samples in the normalized product space $\mathbf z=[\mathbf x\T\ y]\T$,
+The eTS algorithm of Angelov and Filev \cite{angelov:2004} decides about new rules by the \emph{potential} of a sample, a Cauchy-type density with respect to all past samples in the normalized product space $\boldsymbol\xi=[\bx\T\ y]\T$,
 \begin{equation}
-P_k(\mathbf z_k)=\frac{k-1}{(k-1)(\vartheta_k+1)+\sigma_k-2\nu_k},\quad\vartheta_k=\norm{\mathbf z_k}^2,\ \sigma_k=\sum_{l<k}\norm{\mathbf z_l}^2,\ \nu_k=\mathbf z_k\T\sum_{l<k}\mathbf z_l,
+P_k(\boldsymbol\xi_k)=\frac{k-1}{(k-1)(\vartheta_k+1)+\sigma_k-2\nu_k},\quad\vartheta_k=\norm{\boldsymbol\xi_k}^2,\ \sigma_k=\sum_{l<k}\norm{\boldsymbol\xi_l}^2,\ \nu_k=\boldsymbol\xi_k\T\sum_{l<k}\boldsymbol\xi_l,
 \end{equation}
-which is computed recursively; the potentials of the existing focal points are updated recursively as well. A sample whose potential exceeds that of every focal point becomes a new focal point (or replaces one that describes it well). The eTS+ extension \cite{angelov:2010} also creates a rule when the potential is lower than that of every focal point and the sample is far from all rules, so the model follows a drift into a new region before data accumulate there. Each rule has Gaussian antecedents centered at its focal point and a consequent estimated by fuzzily weighted recursive least squares; the rules therefore remain local models, usable by LPV controllers.
+which is computed recursively (\cref{fig:online-ets}); the potentials of the existing focal points are updated recursively as well. A sample whose potential exceeds that of every focal point becomes a new focal point (or replaces one that describes it well). The eTS+ extension \cite{angelov:2010} also creates a rule when the potential is lower than that of every focal point and the sample is far from all rules, so the model follows a drift into a new region before data accumulate there. Each rule has Gaussian antecedents centered at its focal point and a consequent estimated by fuzzily weighted recursive least squares; the rules therefore remain local models, usable by LPV controllers.
 
 \section{Mini-batch gradient training (MBGD-RDA)}
 A first-order TSK model with Gaussian antecedents is differentiable in all its parameters; the gradients are
 \begin{equation}
-\frac{\partial\hat y}{\partial\boldsymbol\theta_i}=\bar f_i\boldsymbol\varphi_e,\qquad
-\frac{\partial\hat y}{\partial c_{ij}}=(\hat y_i-\hat y)\bar f_i\frac{x_j-c_{ij}}{\sigma_{ij}^2},\qquad
-\frac{\partial\hat y}{\partial\sigma_{ij}}=(\hat y_i-\hat y)\bar f_i\frac{(x_j-c_{ij})^2}{\sigma_{ij}^3}.
+\frac{\partial\hat y}{\partial\btheta_i}=\beta_i\bphi_e,\qquad
+\frac{\partial\hat y}{\partial v_{i,j}}=(y_i-\hat y)\beta_i\frac{x_j-v_{i,j}}{\sigma_{i,j}^2},\qquad
+\frac{\partial\hat y}{\partial\sigma_{i,j}}=(y_i-\hat y)\beta_i\frac{(x_j-v_{i,j})^2}{\sigma_{i,j}^3}.
 \end{equation}
 Wu et al. \cite{wu:2020} made gradient training reliable by three ingredients: $\ell_2$ regularization of the consequent slopes, \emph{DropRule} (each rule is switched off with a given probability in every mini-batch, which prevents rules from co-adapting) and the AdaBound optimizer, Adam with learning-rate bounds that converge to plain gradient descent. \pkg{} implements the analytic gradients in NumPy, so no deep-learning framework is needed. The rules are trained for the prediction of the whole model, so they are \emph{globally} interpreted (\code{interpretation\_ = "global"}): controllers must use the Taylor linearization.
 
@@ -43,3 +58,10 @@ Six rules trained by MBGD-RDA reach a free-run RMSE of $\res{mbgd_rmse_0}$ on th
 
 \section{Further reading}
 Evolving TS models: eTS \cite{angelov:2004}, eTS+ \cite{angelov:2010}, FLEXFIS \cite{lughofer:2008}. Gradient training of TSK models: MBGD-RDA \cite{wu:2020}.
+
+\section*{Questions}
+\begin{enumerate}
+\item When does eTS create a new rule, and why does eTS+ also create rules from samples of low potential?
+\item Why are the rules of a gradient-trained TSK model globally interpreted?
+\item Which of the two models would you use in an adaptive predictive controller, and with which linearization?
+\end{enumerate}

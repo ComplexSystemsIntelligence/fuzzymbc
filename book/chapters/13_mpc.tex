@@ -1,0 +1,273 @@
+\chapter{Model predictive control with fuzzy models}\label{ch:mpc}
+\begin{roadmap}
+Model predictive control (MPC) is the most widely used advanced control method in the process industries. Its idea is simple: at every sample, use a model to predict the output over a future horizon, choose the future input moves that keep the prediction close to the reference without moving the inputs too much and without violating the limits of the process, apply the first move, and repeat at the next sample with the new measurement. This chapter develops MPC step by step: the receding-horizon principle, the prediction equations of a linear model (free and forced response, the dynamic matrix), the cost function and the meaning of its tuning parameters (prediction horizon, control horizon, move suppression), constraints and the resulting quadratic program, and offset-free control. It then extends MPC to fuzzy models, first by instantaneous linearization at every sample, then as full nonlinear MPC, and shows how the controllers are organized in \pkg{}.
+\end{roadmap}
+
+\section{The receding-horizon principle}\label{sec:receding}
+An inverse-model controller (Chapter~\ref{ch:inverse}) looks one step ahead. A predictive controller looks further: it considers the whole future response of the process to a sequence of input moves and chooses the sequence that is best over a horizon (\cref{fig:mpc-horizon}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=0.55cm,y=1.0cm]
+  \fill[fcsky!10] (10,-2.6) rectangle (22.6,3.6);
+  \draw[fcgray] (10,-2.6) -- (10,3.6);
+  \node[lbl,anchor=south] at (10,3.6) {now: $k$};
+  \node[lbl] at (5,3.35) {past};
+  \node[lbl] at (16.3,3.35) {future (predicted)};
+  % output axis
+  \draw[->,fcgray] (0,0.4) -- (23,0.4) node[right,lbl]{time};
+  \draw[fcgray!80,thick] (0,1.0) -- (8,1.0) -- (8,2.6) -- (22.5,2.6);
+  \node[lbl,fcgray,anchor=west] at (0.2,2.75) {reference $r$};
+  \draw[fcblue!60!black,thick,dashed,domain=10:22.5,samples=40] plot (\x,{1.5+1.1*(1-0.78^(\x-10))});
+  \node[lbl,fcblue!60!black,anchor=west] at (16.2,2.15) {reference trajectory $w$};
+  \foreach \t/\v in {0/1.0,1/1.0,2/1.0,3/1.0,4/1.0,5/1.0,6/1.0,7/1.0,8/1.03,9/1.25,10/1.5} \fill[black] (\t,\v) circle (2pt);
+  \node[lbl,anchor=west] at (2.2,1.32) {measured $y$};
+  \draw[fcverm,thick,dashed] (10,1.5) -- (12,1.55) -- (16,1.58) -- (22.5,1.6);
+  \node[lbl,fcverm,anchor=west] at (16.5,1.3) {free response $\mathbf p$};
+  \foreach \t in {11,...,22} \fill[fcblue] (\t,{1.5+1.08*(1-0.72^(\t-10))}) circle (1.8pt);
+  \node[lbl,fcblue,anchor=south] at (18,2.75) {optimal prediction $\hat y$ (dots)};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},fcgray] (11,0.25) -- node[below=3pt,lbl]{prediction horizon $H_{p1}\dots H_p$} (22,0.25);
+  % input axis
+  \draw[->,fcgray] (0,-2.4) -- (23,-2.4) node[right,lbl]{time};
+  \draw[black,thick] (0,-2.0) -- (8,-2.0) -- (8,-1.4) -- (9,-1.4) -- (9,-1.1) -- (10,-1.1);
+  \draw[fcblue,thick] (10,-1.1) -- (10,-0.5) -- (11,-0.5) -- (11,-0.75) -- (12,-0.75) -- (12,-0.95) -- (22.5,-0.95);
+  \foreach \t/\v in {10/-0.5,11/-0.75,12/-0.95} \fill[fcblue] (\t,\v) circle (1.8pt);
+  \node[lbl,anchor=west] at (1.0,-1.75) {past inputs $u$};
+  \node[lbl,fcblue,anchor=west] at (14,-0.7) {planned moves, then held};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},fcgreen!60!black] (10,-2.55) -- node[below=3pt,lbl]{control horizon $H_c$} (12.4,-2.55);
+  \node[lbl,fcverm] at (10.6,-0.25) {applied};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The receding-horizon principle.]{The receding-horizon principle. At time $k$ the controller predicts the output for a sequence of $H_c$ future input moves (held constant afterwards) and chooses the moves that bring the prediction close to the reference trajectory over the prediction horizon. Only the first move is applied; at $k+1$ the computation is repeated with the new measurement.}
+\label{fig:mpc-horizon}
+\end{figure}
+
+Three features distinguish MPC from the controllers of the previous chapter:
+\begin{itemize}
+\item \textbf{It anticipates.} The controller sees the predicted consequences of its moves over a horizon; future reference changes and dead times are handled naturally.
+\item \textbf{It optimizes.} The moves are the solution of an optimization problem, so conflicting goals (accuracy against input effort, several outputs against each other) are traded off explicitly.
+\item \textbf{It respects constraints.} Limits on inputs, input moves and outputs are part of the optimization problem, not an afterthought.
+\end{itemize}
+Repeating the optimization at every sample with a new measurement makes MPC a feedback controller: model errors and disturbances are corrected because every prediction starts from the measured present.
+
+\Cref{fig:mpc-snapshot} shows this on the Hammerstein system of the book. The controller has been frozen at one sample shortly after a set-point change; the figure shows what it ``sees'': the measured past, the reference over the horizon, the free response (what would happen if the input stayed where it is), the optimal predicted output and the planned input sequence.
+
+\exfig{10_predictive_control/plot_00_receding_horizon_1}[A predictive controller frozen at one sample.]{A predictive controller frozen at one sample. Top: the measured output, the reference, the free response if the input were held, and the optimal prediction over the horizon $H_p=12$. Bottom: the past inputs and the planned moves ($H_c=3$), the input limits dashed. Only the first planned move is applied.}{mpc-snapshot}
+
+\section{The elements of a predictive controller}\label{sec:mpc-elements}
+Every MPC algorithm consists of the same elements (\cref{fig:mpc-elements}): a \emph{prediction model}, a \emph{reference trajectory}, a \emph{cost function}, \emph{constraints}, an \emph{optimizer}, and the \emph{receding-horizon} implementation with feedback of the measurement. The algorithms in the literature (DMC, GPC, MPC with state-space models, nonlinear MPC) differ in the kind of model and in how the optimization is solved, not in this structure \cite{camacho:2007}.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[every node/.append style={font=\small}]
+  \node[ctrl, text width=30mm] (opt) at (0,0) {optimizer\\$\min J(\Delta\mathbf U)$\\subject to constraints};
+  \node[data, text width=26mm] (ref) at (-4.6,0) {reference trajectory\\$w(k+j)$};
+  \node[block, text width=24mm] (con) at (0,2.0) {constraints\\on $u$, $\Delta u$, $y$};
+  \node[mdl, text width=30mm] (pm) at (0,-2.4) {prediction model\\free + forced response};
+  \node[sys] (p) at (4.8,0) {process};
+  \draw[arrow] (ref) -- (opt);
+  \draw[arrow] (con) -- (opt);
+  \draw[arrow] (pm) -- node[right,lbl]{$\mathbf p$, $\bTheta$} (opt);
+  \draw[arrow] (opt) -- node[above,lbl]{first move $u(k)$} (p);
+  \draw[arrow] (p.east) -- ++(0.8,0) node[right,lbl]{$y(k)$} |- (pm.east);
+  \draw[arrow] (2.2,0) |- ($(pm.east)+(0,0.35)$);
+  \node[lbl,anchor=west] at (6.3,-1.0) {measurement};
+  \node[lbl,anchor=south west] at (2.25,-1.2) {past inputs};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The elements of a predictive controller.]{The elements of a predictive controller. At every sample the prediction model computes from the measured past the free response $\mathbf p$ and the effect $\bTheta$ of future moves; the optimizer chooses the moves under the constraints; the first move is applied.}
+\label{fig:mpc-elements}
+\end{figure}
+
+\section{Prediction with a linear model}\label{sec:mpc-prediction}
+\subsection{Free and forced response}
+Consider first a linear model with step-response coefficients $S_1,S_2,\dots$ ($S_j$ is the output $j$ samples after a unit input step; $S_j=0$ for $j\le0$). Write the future inputs as the input held at its last value plus moves: $u(k+l)=u(k-1)+\sum_{m=0}^{l}\Delta u(k+m)$, with $\Delta u(k+l)=0$ for $l\ge H_c$, so the input is held after the control horizon. By superposition, the predicted output is the sum of two parts:
+\begin{equation}
+\hat y(k+j)=\underbrace{p(k+j)}_{\text{free response}}+\underbrace{\sum_{l=0}^{H_c-1}S_{j-l}\,\Delta u(k+l)}_{\text{forced response}},\qquad j=1,\dots,H_p.\label{eq:mpc-superposition}
+\end{equation}
+The \emph{free response} $p(k+j)$ is what the output would do if no further move were made: the consequence of the past inputs, the current state and the current disturbance estimate. The \emph{forced response} is the effect of the future moves; each move $\Delta u(k+l)$ acts like a step that starts $l$ samples later (\cref{fig:mpc-superposition}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=0.5cm,y=0.9cm]
+  \draw[->,fcgray] (0,0) -- (21,0) node[below left,lbl]{$j$};
+  \draw[->,fcgray] (0,0) -- (0,3.4) node[above,lbl]{$\hat y(k+j)$};
+  \draw[fcverm,thick,dashed,domain=0:20,samples=41] plot (\x,{0.6+0.25*(1-0.8^\x)}) node[right,lbl]{free response};
+  \draw[fcgreen!70!black,thick,domain=0:20,samples=41] plot (\x,{0.6+0.25*(1-0.8^\x)+1.2*(1-0.8^\x)}) node[right,lbl]{+ effect of $\Delta u(k)$};
+  \draw[fcblue,very thick,domain=0:20,samples=81] plot (\x,{0.6+0.25*(1-0.8^\x)+1.2*(1-0.8^\x)+(\x>=2)*0.8*(1-0.8^(\x-2))}) node[right,lbl,align=left]{+ effect of $\Delta u(k+2)$\\= predicted output};
+  \draw[fcgray,dashed] (2,0) -- (2,3.0) node[above right,lbl]{move $\Delta u(k+2)$ starts};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Superposition of the free and the forced response.]{Superposition of the free and the forced response. Each future move adds a step response, shifted to the sample where the move is made and scaled by its size; the predicted output is the sum of the free response and these contributions (shown schematically for two moves).}
+\label{fig:mpc-superposition}
+\end{figure}
+
+\subsection{The dynamic matrix}
+Collecting the predictions from $j=H_{p1}$ to $H_p$ and the moves into vectors, $\hat{\mathbf Y}=[\hat y(k+H_{p1}),\dots,\hat y(k+H_p)]\T$ and $\Delta\mathbf U=[\Delta u(k),\dots,\Delta u(k+H_c-1)]\T$, gives
+\begin{equation}\label{eq:freeforced}
+\hat{\mathbf Y}=\mathbf p+\bTheta\,\Delta\mathbf U,\qquad
+\bTheta=\begin{bmatrix}S_{H_{p1}}&S_{H_{p1}-1}&\cdots&S_{H_{p1}-H_c+1}\\ \vdots&&&\vdots\\ S_{H_p}&S_{H_p-1}&\cdots&S_{H_p-H_c+1}\end{bmatrix}.
+\end{equation}
+$\bTheta$ is the \emph{dynamic matrix}; its column $l$ is the step response delayed by $l$ samples. For $H_{p1}=1$, $H_p=3$, $H_c=2$ it is
+\begin{equation*}
+\bTheta=\begin{bmatrix}S_1&0\\S_2&S_1\\S_3&S_2\end{bmatrix}.
+\end{equation*}
+The minimum prediction horizon $H_{p1}$ is chosen larger than one when the process has a dead time $n_d$: the outputs before $k+n_d$ cannot be influenced and need not be penalized. For MIMO processes the $S_j$ are $q\times m$ matrices and $\bTheta$ is a block matrix (\code{dynamic\_matrix}).
+
+\section{The cost function and the tuning parameters}\label{sec:mpc-cost}
+The generalized predictive controller (GPC) \cite{clarke:1987} minimizes
+\begin{equation}\label{eq:gpc}
+J=\sum_{j=H_{p1}}^{H_p}\bigl(w(k+j)-\hat y(k+j)\bigr)^2+\lambda\sum_{j=0}^{H_c-1}\Delta u(k+j)^2=\norm{\mathbf w-\mathbf p-\bTheta\Delta\mathbf U}^2+\lambda\norm{\Delta\mathbf U}^2.
+\end{equation}
+The first term penalizes the deviation of the prediction from the reference trajectory, the second the input moves. For several outputs and inputs the squares become weighted norms with weight matrices $\mathbf Q$ and $\boldsymbol\Lambda$. Without constraints, setting the gradient to zero gives the explicit solution
+\begin{equation}
+\Delta\mathbf U^*=\bigl(\bTheta\T\bTheta+\lambda\mathbf I\bigr)^{-1}\bTheta\T(\mathbf w-\mathbf p),\qquad u(k)=u(k-1)+\Delta u^*(k).\label{eq:gpc-solution}
+\end{equation}
+Only the first element is applied. Since $\mathbf p$ depends linearly on past inputs and outputs, the unconstrained GPC with a linear model is a linear controller with integral action; its gain is fixed by the tuning parameters (\cref{tab:mpc-tuning}).
+
+\begin{table}[htbp]\centering\small
+\caption{The tuning parameters of a predictive controller.}\label{tab:mpc-tuning}
+\begin{tabular}{p{0.22\textwidth}p{0.36\textwidth}p{0.32\textwidth}}
+\toprule
+parameter & meaning & typical choice\\
+\midrule
+minimum horizon $H_{p1}$ & first predicted sample in the cost & dead time $n_d$\\
+prediction horizon $H_p$ & how far the controller looks ahead & about the settling time of the process\\
+control horizon $H_c$ & number of free future moves & 1--3; more only for difficult dynamics\\
+move suppression $\lambda$ & penalty on input moves & increased until the input is smooth enough\\
+reference filter $\alpha$ & speed of the reference trajectory & desired closed-loop speed\\
+weights $\mathbf Q$ & relative importance of outputs (MIMO) & scaled to comparable ranges\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The effect of the parameters.} A short prediction horizon makes the controller aggressive: it tries to correct the next few samples at any price, which can make the input chatter on processes with slow or inverse-response dynamics. A long horizon makes it consider the slow part of the response, which usually calms it; with reference preview it also starts moving earlier before a known set-point change. A control horizon of one move means the controller plans a single step of the input, a robust and cautious choice; more moves allow faster responses. Move suppression trades speed against input effort directly. \Cref{fig:mpc-tuning} shows these effects on the Hammerstein system, with the integral squared error (ISE) of the output and the total variation (TV, the sum of the absolute input moves) as measures. Here $H_p=3$ and $H_p=8$ give practically the same response (ISE $\res{tune_hp2_3}$ and $\res{tune_hp2_8}$): the process settles within a few samples. $H_p=20$ starts moving the input long before the set-point change, and since the linearization made at the current operating point is not accurate that far ahead, the response overshoots (ISE $\res{tune_hp2_20}$, TV $\res{tv_hp2_20}$). A single move ($H_c=1$) is slow (ISE $\res{tune_hc_1}$); five moves are hardly better than two ($\res{tune_hc_5}$ against $\res{tune_hc_2}$). The move suppression has the clearest effect: $\lambda=0.05$ lets the input chatter (TV $\res{tv_lam_0p05}$ against $\res{tv_lam_0p5}$ for $\lambda=0.5$), while $\lambda=5$ gives a smooth but slower response (TV $\res{tv_lam_5p0}$, ISE $\res{tune_lam_5p0}$).
+
+\exfig{10_predictive_control/plot_00_receding_horizon_2}[The effect of the tuning parameters.]{The effect of the tuning parameters of a fuzzy predictive controller on the Hammerstein system: (a) prediction horizon, (b) control horizon, (c) move suppression; output (top) and input (bottom). The base setting is $H_p=10$, $H_c=2$, $\lambda=0.5$.}{mpc-tuning}
+
+\section{Constraints and the quadratic program}\label{sec:mpc-constraints}
+The inputs of a process are limited (a valve between closed and open), their rate of change is limited (actuator speed, mechanical stress), and outputs may have to stay within safety or quality limits. With $\mathbf L$ the lower triangular matrix of ones, the future inputs are $\mathbf U=u(k-1)\mathbf 1+\mathbf L\Delta\mathbf U$, and all such limits are linear in $\Delta\mathbf U$:
+\begin{equation}
+u_{\min}\mathbf 1\le u(k-1)\mathbf 1+\mathbf L\Delta\mathbf U\le u_{\max}\mathbf 1,\qquad |\Delta\mathbf U|\le\Delta u_{\max}\mathbf 1,\qquad y_{\min}\mathbf 1\le\mathbf p+\bTheta\Delta\mathbf U\le y_{\max}\mathbf 1.\label{eq:mpc-constraints}
+\end{equation}
+Minimizing \eqref{eq:gpc} subject to \eqref{eq:mpc-constraints} is a convex quadratic program,
+\begin{equation}
+\min_{\Delta\mathbf U}\ \Delta\mathbf U\T\bigl(\bTheta\T\mathbf Q\bTheta+\boldsymbol\Lambda\bigr)\Delta\mathbf U+2(\mathbf p-\mathbf w)\T\mathbf Q\bTheta\,\Delta\mathbf U\quad\text{subject to \eqref{eq:mpc-constraints}},\label{eq:mpc-qp}
+\end{equation}
+which \pkg{} solves with OSQP \cite{stellato:2020} at every sample. Input constraints can always be satisfied; output constraints may be infeasible after a large disturbance, because no admissible input can keep the predicted output within its limits. The controller then drops the output constraints for this sample and reports it; industrial MPC uses soft constraints with slack variables for the same purpose \cite{rawlings:2017}. Note that clipping the solution of the unconstrained problem \eqref{eq:gpc-solution} to the limits is \emph{not} the same as solving the QP: the QP redistributes the effort among the moves when one of them hits a limit.
+
+\section{Offset-free predictive control}\label{sec:mpc-offset}
+A prediction that starts from the measured present but uses an imperfect model will be biased, and the controller would leave a steady-state offset. The remedy is the same as in IMC: estimate the model error and add it to the prediction. With the filtered one-step prediction error
+\begin{equation}
+e_f(k)=\gamma\,e_f(k-1)+(1-\gamma)\bigl(y(k)-\hat y(k|k-1)\bigr),\label{eq:mpc-error}
+\end{equation}
+two assumptions on how the error continues are available in \pkg{} (\code{disturbance=}):
+\begin{itemize}
+\item \code{"output"}: the error is a constant offset of the output, $\hat y(k+j)\leftarrow\hat y(k+j)+e_f(k)$; this is the classical DMC and IMC choice, robust and simple.
+\item \code{"equation"}: the error is a constant error of the model equation, which propagates through the autoregressive dynamics of the local model; the correction grows over the horizon. It removes the offset when the model is used one step ahead, as with fuzzy Hammerstein models (Chapter~\ref{ch:blockcontrol}); the error should then be filtered, because the propagation amplifies its fluctuations.
+\end{itemize}
+
+\section{Predictive control with fuzzy models}\label{sec:fuzzy-mpc}
+With a nonlinear model, the prediction is no longer a linear function of the moves, and \eqref{eq:freeforced} does not hold. The fuzzy model offers a way out that keeps the QP: \emph{instantaneous linearization} \cite{abonyi:2001:instlin}. At every sample (\cref{fig:mpc-instlin}):
+\begin{enumerate}
+\item the free response $\mathbf p$ is computed with the nonlinear fuzzy model, by simulating it from the present with the input held (it is exact as far as the model is);
+\item a local linear model is extracted from the fuzzy model at the current operating point (Section~\ref{sec:rules-local-arx}); its step response gives the dynamic matrix $\bTheta$ of the forced response;
+\item the QP \eqref{eq:mpc-qp} is solved and the first move applied.
+\end{enumerate}
+The linearization is repeated at every sample, so the controller adapts its gain to the operating point, like a gain-scheduled controller, but with all the advantages of MPC.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 6mm, every node/.append style={font=\small, text width=26mm}]
+  \node[data] (m) {measurement $y(k)$, history};
+  \node[mdl, right=of m] (f) {nonlinear fuzzy model: free response $\mathbf p$};
+  \node[mdl, below=of f] (l) {local linear model at $\bphi(k)$: step response, $\bTheta$};
+  \node[ctrl, right=of f, yshift=-6mm] (q) {QP: optimal moves $\Delta\mathbf U$};
+  \node[sys, right=of q] (a) {apply $\Delta u(k)$, wait one sample};
+  \draw[arrow] (m) -- (f); \draw[arrow] (m.south) |- (l); \draw[arrow] (f) -- (q); \draw[arrow] (l) -- (q); \draw[arrow] (q) -- (a);
+  \draw[arrow] (a.north) -- ++(0,1.3) -| (m.north);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Predictive control with instantaneous linearization.]{Predictive control with instantaneous linearization of a fuzzy model. The free response comes from the nonlinear model, the forced response from a local linear model extracted at the current operating point; the optimization remains a quadratic program.}
+\label{fig:mpc-instlin}
+\end{figure}
+
+\paragraph{Four design decisions.} A fuzzy-model-based GPC is defined by four choices \cite{abonyi:2003}:
+\begin{description}
+\item[Identification] of the model: local or global estimation (Chapter~\ref{ch:prior}).
+\item[Linearization] for the forced response: LPV interpretation of the rules or Taylor expansion (Section~\ref{sec:local-global}).
+\item[Free response] from the nonlinear model or from the extracted linear model.
+\item[Model error compensation] with the filtered one-step model error, or none.
+\end{description}
+The rule of Section~\ref{sec:local-global} predicts which combinations work: a globally identified model must not be read with the LPV interpretation; a locally identified one works with both linearizations. Example~5.3 below compares all sixteen combinations. \pkg{} exposes the choices as arguments of \code{FuzzyMPC}.
+
+\section{Nonlinear MPC}\label{sec:nmpc}
+When the operating point moves a lot within the horizon, one linearization per sample is not enough: the linear model extracted at the present does not describe the response far ahead. Nonlinear MPC optimizes the moves on the fuzzy model's own multi-step prediction $\hat{\mathbf Y}(\Delta\mathbf U)$. \pkg{} solves this problem by sequential quadratic programming of the Gauss--Newton type (\cref{alg:nmpc}): each iteration linearizes the prediction around the current move sequence, by finite differences of the model's forecast, solves the QP of the linearized problem, and accepts the step after a backtracking line search on the true cost; the previous solution, shifted by one sample, warm-starts the next sample. The method converges to a local optimum of the nonlinear problem and reduces to instantaneous linearization when it stops after one iteration. Efficient optimization for fuzzy MPC was analyzed by Mollov et al. \cite{mollov:2004}; large problems can use dedicated NMPC tools such as do-mpc \cite{fiedler:2023}.
+
+\begin{algobox}{Nonlinear fuzzy MPC by Gauss--Newton SQP}{nmpc}
+\KwIn{history, reference trajectory, previous moves $\Delta\mathbf U$ (shifted)}
+$\hat{\mathbf Y}\leftarrow$ multi-step prediction of the fuzzy model for $\Delta\mathbf U$\;
+\Repeat{the step is small or no descent is possible}{
+$\bTheta\leftarrow\partial\hat{\mathbf Y}/\partial\Delta\mathbf U$ by finite differences of the forecast\;
+solve the QP \eqref{eq:mpc-qp} with $\mathbf p=\hat{\mathbf Y}-\bTheta\Delta\mathbf U$ for $\Delta\mathbf U^+$\;
+line search on $J$ along $\Delta\mathbf U^+-\Delta\mathbf U$; update $\Delta\mathbf U$ and $\hat{\mathbf Y}$\;}
+\KwOut{apply the first move}
+\end{algobox}
+\index{model predictive control}\index{generalized predictive control}\index{nonlinear MPC}\index{FuzzyMPC@\code{FuzzyMPC}}
+
+\section{Predictive controllers in \pkg{}}\label{sec:mpc-python}
+All predictive controllers of the package share one structure, which follows the elements of \cref{fig:mpc-elements}:
+\begin{itemize}
+\item the \textbf{prediction model} is any \code{DynamicModel}: its method \code{forecast} gives the free response, and its method \code{local\_model} gives the local linear model whose step response fills the dynamic matrix (without it, the forecast is differentiated numerically);
+\item the \textbf{cost and constraints} are arguments of the constructor: the horizons \code{hp1}, \code{hp2} and \code{hc}, the weights \code{Q} and \code{lam}, and the limits \code{u\_min}, \code{u\_max}, \code{du\_max}, \code{y\_min} and \code{y\_max};
+\item the \textbf{optimizer} is the QP of \code{solve\_gpc\_qp}, or the SQP loop for \code{strategy="nmpc"};
+\item the \textbf{receding horizon} is \code{step(r, y)}, called once per sample by \code{simulate\_closed\_loop} or by a real-time loop; with \code{record=True} the controller keeps its predictions and plans for analysis (\cref{fig:mpc-snapshot}).
+\end{itemize}
+\code{LinearMPC} is the same controller with a fixed ARX model, \code{DMC} the classical dynamic matrix control with a step-response model, and \code{FuzzyHammersteinMPC} (Chapter~\ref{ch:blockcontrol}) and \code{AdaptiveFuzzyMPC} (Chapter~\ref{ch:adaptive}) specialize the prediction model.
+\pysnippet{examples/10_predictive_control/plot_00_receding_horizon.py}{mpc}
+
+\begin{summarybox}{Model predictive control}
+\begin{itemize}
+\item Predict over a horizon, optimize the moves, apply the first, repeat: feedback through the receding horizon.
+\item Linear prediction = free response + dynamic matrix $\times$ moves; the cost with constraints is a QP.
+\item Tuning: $H_{p1}$ from the dead time, $H_p$ about the settling time, small $H_c$, $\lambda$ for smooth inputs.
+\item Fuzzy models: free response from the nonlinear model, forced response from the local linear model at every sample; global models need the Taylor linearization; nonlinear MPC by SQP when the operating point moves far within the horizon.
+\end{itemize}
+\end{summarybox}
+
+\section{Examples}
+\subsection{Sixteen configurations on a Hammerstein system (Example 5.3)}
+\Cref{tab:ex53} lists the MSE of the control error for all combinations of the four design decisions on the Hammerstein system of Example~3.2 ($H_{p1}=1$, $H_p=5$, $H_c=1$, $\lambda=0$). The globally identified model with the LPV interpretation is the only clearly worse case; with Taylor linearization the same model is as good as the locally identified ones. Nonlinear MPC on the global model reaches MSE $\res{ex53_nmpc}$ (\cref{fig:ex53}).
+\input{generated/table_ex53}
+\pysnippet{examples/10_predictive_control/plot_01_sixteen_configurations.py}{configs}
+\exfig{10_predictive_control/plot_01_sixteen_configurations_1}[Taylor versus LPV linearization of a globally identified model.]{The globally identified Hammerstein model in the GPC: Taylor linearization tracks the references, the LPV interpretation of its rules gives wrong local gains, so the control signal chatters between its bounds and the output does not settle at the set point (Example 5.3).}{ex53}
+
+\subsection{pH control (Example 5.4)}
+The 24-rule zero-order model of Example~3.1, a first-order model on the same grid, and nonlinear MPC with the first-order model control the pH process ($H_{p1}=1$, $H_p=3$, $H_c=1$). The benchmark is a PI controller whose gain and integral time were optimized for the IAE of this very task. \Cref{tab:ex54} summarizes the results. The PI controller, tuned on the task, has the smallest IAE; the predictive controllers with the first-order model have much smaller ISE, i.e.\ smaller large deviations, and the zero-order model, coarse around the equivalence point, leaves small persistent deviations that its IAE reveals. Zero-order rules have no local linear models, so only their Taylor linearization can be used (\cref{fig:ex54}).
+\begin{table}[htbp]\centering\small
+\caption{pH control (Example 5.4): integral absolute and squared errors over 480~min.}\label{tab:ex54}
+\begin{tabular}{lrr}
+\toprule
+Controller & IAE & ISE\\
+\midrule
+PI, optimized for this task & \res{ex54_iae_0} & \res{ex54_ise_0}\\
+MPC, zero-order model (24 rules) & \res{ex54_iae_1} & \res{ex54_ise_1}\\
+MPC, first-order model (24 rules) & \res{ex54_iae_2} & \res{ex54_ise_2}\\
+NMPC, first-order model & \res{ex54_iae_3} & \res{ex54_ise_3}\\
+\bottomrule
+\end{tabular}
+\end{table}
+\pysnippet{examples/10_predictive_control/plot_02_ph_mpc.py}{mpc}
+\exfig{10_predictive_control/plot_02_ph_mpc_1}[Fuzzy MPC of the pH process.]{pH control with an optimized PI controller, the GPC with the zero-order fuzzy model and nonlinear MPC with a first-order fuzzy model (Example 5.4).}{ex54}
+
+\section{Further reading}
+Camacho and Bordons \cite{camacho:2007} and Rawlings, Mayne and Diehl \cite{rawlings:2017} are textbooks on MPC; GPC was introduced by Clarke et al.\ \cite{clarke:1987}. Fuzzy predictive control by instantaneous linearization is developed in \cite{abonyi:2001:instlin}, its optimization in \cite{mollov:2004}. The OSQP solver \cite{stellato:2020} solves the QPs; nonlinear MPC frameworks such as do-mpc \cite{fiedler:2023} can host fuzzy models as well.
+
+\section*{Questions}
+\begin{enumerate}
+\item Write the dynamic matrix for $H_{p1}=2$, $H_p=4$, $H_c=2$.
+\item Why is the unconstrained GPC with a linear model a linear controller? Where does its integral action come from?
+\item Why is clipping the unconstrained solution to the input limits worse than solving the QP?
+\item In \cref{fig:mpc-tuning}, why does the long prediction horizon start moving the input before the set-point change, and why does it overshoot with instantaneous linearization?
+\item Which of the sixteen configurations of Example~5.3 would you choose for a model estimated by gradient training (Chapter~\ref{ch:online})?
+\end{enumerate}

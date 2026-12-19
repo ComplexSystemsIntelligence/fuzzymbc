@@ -4,22 +4,36 @@ Predictive control gives performance and constraint handling but no a priori sta
 \end{roadmap}
 
 \section{Problem and idea}
-A TS model whose local models are all stable may still be unstable, because the interpolation between them is time varying. A common quadratic Lyapunov function $V(\mathbf x)=\mathbf x\T\mathbf P\mathbf x$ that decreases along every local model proves stability of the fuzzy model for any interpolation. Searching for $\mathbf P$ is a convex problem, an LMI, and so is the design of a state feedback that makes such a $\mathbf P$ exist.
+A TS model whose local models are all stable may still be unstable, because the interpolation between them is time varying. A common quadratic Lyapunov function $V(\bx)=\bx\T\mathbf P\bx$ that decreases along every local model proves stability of the fuzzy model for any interpolation. Searching for $\mathbf P$ is a convex problem, an LMI, and so is the design of a state feedback that makes such a $\mathbf P$ exist.
 
 \section{Quadratic stability}
-For the discrete-time TS model $\mathbf x(k+1)=\sum_ih_i(\mathbf z)\mathbf F_i\mathbf x(k)$ with $h_i\ge0$, $\sum_ih_i=1$, the existence of $\mathbf P\succ0$ with
+For the discrete-time TS model $\bx(k+1)=\sum_i\beta_i(\bz)\mathbf F_i\bx(k)$ with $\beta_i\ge0$, $\sum_i\beta_i=1$, the existence of $\mathbf P\succ0$ with
 \begin{equation}
 \mathbf F_i\T\mathbf P\mathbf F_i-\mathbf P\prec0,\qquad i=1,\dots,c,
 \end{equation}
-is sufficient for global asymptotic stability \cite{tanaka:2001}. The local ARX models of a fuzzy NARX model give the matrices $\mathbf F_i$ through the realization \eqref{eq:arxss} (\code{rule\_state\_space}); the affine terms of the rules are excluded, so the analysis concerns deviations around an equilibrium.
+is sufficient for global asymptotic stability \cite{tanaka:2001}. The local ARX models of a fuzzy NARX model give the matrices $\mathbf F_i$ through the realization of Section~\ref{sec:state-space} (\code{rule\_state\_space}); the affine terms of the rules are excluded, so the analysis concerns deviations around an equilibrium.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 9mm]
+  \node[fz, text width=30mm] (ctl) {PDC controller\\$R_i$: if $\bz$ is $A_i$ then $\bu=-\mathbf K_i\bx$};
+  \node[sys, right=of ctl, text width=30mm] (mod) {TS model\\$R_i$: if $\bz$ is $A_i$ then $\bx^+=\mathbf F_i\bx+\mathbf G_i\bu$};
+  \draw[sig] (ctl) -- node[above,lbl]{$\bu$} (mod);
+  \draw[sig] (mod.east) -- ++(6mm,0) |- node[pos=0.75,below,lbl]{$\bx$, $\bz$} ($(ctl.south)+(0,-0.6)$) -- (ctl.south);
+  \node[note,text width=80mm, above=4mm of $(ctl.north)!0.5!(mod.north)$] {the controller uses the same rules and the same weights $\beta_i(\bz)$ as the model};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Parallel distributed compensation.]{Parallel distributed compensation: every rule of the model gets a local state-feedback gain, and the gains are blended with the weights of the model.}
+\label{fig:pdc-structure}
+\end{figure}
 
 \section{Parallel distributed compensation}
-The PDC controller blends rule-wise state feedback gains with the same weights as the model, $\mathbf u=-\sum_ih_i(\mathbf z)\mathbf K_i\mathbf x$. With $\mathbf X=\mathbf P^{-1}$ and $\mathbf M_i=\mathbf K_i\mathbf X$ the closed-loop conditions become LMIs \cite{tanaka:2001}:
+The PDC controller (\cref{fig:pdc-structure}) blends rule-wise state feedback gains with the same weights as the model, $\bu=-\sum_i\beta_i(\bz)\mathbf K_i\bx$. With $\mathbf X=\mathbf P^{-1}$ and $\mathbf M_i=\mathbf K_i\mathbf X$ the closed-loop conditions become LMIs \cite{tanaka:2001}:
 \begin{equation}
 \begin{bmatrix}\alpha^2\mathbf X&(\mathbf F_i\mathbf X-\mathbf G_i\mathbf M_i)\T\\\mathbf F_i\mathbf X-\mathbf G_i\mathbf M_i&\mathbf X\end{bmatrix}\succ0,\qquad
 \begin{bmatrix}\alpha^2\mathbf X&\mathbf T_{ij}\T\\\mathbf T_{ij}&\mathbf X\end{bmatrix}\succeq0,
 \end{equation}
-with $\mathbf T_{ij}=\tfrac12(\mathbf F_i\mathbf X-\mathbf G_i\mathbf M_j+\mathbf F_j\mathbf X-\mathbf G_j\mathbf M_i)$ for $i<j$, and a decay rate $\alpha\le1$. Among the feasible gains \pkg{} returns those of least norm, the least aggressive controller that achieves the decay rate. Around a set point the controller acts on the deviation from the equilibrium of the fuzzy model, $u=u_r-\sum_ih_i\mathbf K_i(\mathbf x-\mathbf x_r)$. Input saturation and the affine terms of the rules are outside the guarantee; the simulation checks them.
+with $\mathbf T_{ij}=\tfrac12(\mathbf F_i\mathbf X-\mathbf G_i\mathbf M_j+\mathbf F_j\mathbf X-\mathbf G_j\mathbf M_i)$ for $i<j$, and a decay rate $\alpha\le1$. Among the feasible gains \pkg{} returns those of least norm, the least aggressive controller that achieves the decay rate. Around a set point the controller acts on the deviation from the equilibrium of the fuzzy model, $u=u_r-\sum_i\beta_i\mathbf K_i(\bx-\bx_r)$. Input saturation and the affine terms of the rules are outside the guarantee; the simulation checks them.
 
 \begin{summarybox}{Lyapunov stability and PDC}
 \begin{itemize}
@@ -38,3 +52,10 @@ For a locally identified model of the two-tank process (five rules, second-order
 
 \section{Further reading}
 The LMI approach to TS fuzzy systems is presented in the monograph of Tanaka and Wang \cite{tanaka:2001}; the LMIs are solved here by CVXPY \cite{diamond:2016}.
+
+\section*{Questions}
+\begin{enumerate}
+\item Why can a TS model with only stable local models be unstable?
+\item Why is the common Lyapunov condition only sufficient? What does it mean that it failed in the example?
+\item Which properties of the closed loop does the PDC design guarantee, and which does it not?
+\end{enumerate}

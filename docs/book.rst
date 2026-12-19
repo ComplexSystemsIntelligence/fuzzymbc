@@ -23,18 +23,24 @@ source.
 Contents
 --------
 
-**Part I, Models.** Introduction; fuzzy model structures; fuzzy models of
-dynamical systems; block-oriented models; multivariable models.
+**Part I, Fuzzy models.** Introduction: fuzzy models and their roles in
+control; fuzzy systems (fuzzy sets, rule bases, Mamdani and Takagi--Sugeno
+inference, local and global interpretation, linearization, inversion); the
+Python representation of fuzzy models; discrete-time dynamic models (ARX,
+OE, NARX, NOE, block-oriented structures); dynamic fuzzy models and
+scheduling variables.
 
-**Part II, Identification.** Prior knowledge in identification; antecedent
-identification and structure selection; Delaunay-based (MMF) models;
-evolving and gradient-trained models.
+**Part II, Identification.** Consequent identification with prior
+knowledge; antecedent identification and structure selection;
+Delaunay-based (MMF) models; block-oriented fuzzy models; multivariable
+models; evolving and gradient-trained models.
 
-**Part III, Control.** Inverse-model and internal-model control; fuzzy
-model predictive control (local linear and full nonlinear MPC);
-multivariable MPC of a distillation column; control with block-oriented
-models; adaptive control with prior knowledge; stability and parallel
-distributed compensation.
+**Part III, Control.** Inverse-model and internal model control; model
+predictive control explained step by step (receding horizon, prediction
+and control horizons, free and forced response, constraints, local linear
+and nonlinear MPC); multivariable MPC of a distillation column; control
+with block-oriented models; adaptive grey-box control; stability and
+parallel distributed compensation.
 
 Appendices: process models, migration from the MATLAB programs, catalog of
 the example scripts.

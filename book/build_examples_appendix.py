@@ -16,8 +16,9 @@ EXAMPLES = ROOT / "examples"
 OUT = ROOT / "book" / "chapters" / "C_examples.tex"
 
 SECTION_TITLES = {
-    "01_structures": ("Fuzzy model structures", "ch:structures"),
-    "02_dynamic": ("Fuzzy models of dynamical systems", "ch:dynamic"),
+    "00_fuzzy_systems": ("Fuzzy systems and their Python representation", "ch:fuzzy"),
+    "01_structures": ("Fuzzy model structures", "ch:fuzzy"),
+    "02_dynamic": ("Dynamic models and dynamic fuzzy models", "ch:dynfuzzy"),
     "03_prior_knowledge": ("Identification with prior knowledge", "ch:prior"),
     "04_antecedents_structure": ("Antecedent identification and structure selection", "ch:antecedents"),
     "05_mmf": ("Delaunay-based (MMF) models", "ch:mmf"),

@@ -66,6 +66,8 @@ def make_preamble() -> str:
         "\\newenvironment{hintbox}[1]{\\par\\noindent\\textbf{#1}\\par}{\\par}\n"
         "\\newenvironment{roadmap}{\\par}{\\par}\n"
         "\\newenvironment{apibox}[1]{\\par\\noindent\\textbf{\\code{#1}}\\par}{\\par}\n\n") + s[j:]
+    # figures: no shrinking box in HTML (the SVG scales with the page)
+    s += "\n\\RenewDocumentEnvironment{adjustbox}{m}{}{}\n"
     return s + "\n\\renewcommand{\\index}[1]{}\n"
 
 

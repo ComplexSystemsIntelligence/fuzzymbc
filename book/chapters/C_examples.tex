@@ -3,8 +3,24 @@
 Every example of the first edition and every new method of the package has a runnable script. The scripts load the data distributed with the package or simulate it (and say so on the figure), explain the method in their comments and print the numbers quoted in the text. The same scripts produce the gallery of the online documentation, the Jupyter notebooks, and every computed figure and code listing of this book. The tables below list them by folder of \code{examples/}, with the first figure of the book that each script produced.
 \end{roadmap}
 
+\section[Fuzzy systems]{Fuzzy systems and their Python representation}
+Folder \code{examples/00\_fuzzy\_systems/}. The methods are described in \cref{ch:fuzzy}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_membership\_functions.py} & Membership functions and linguistic variables & \ref{fig:fz-mfs} \\[2pt]
+\code{plot\_02\_mamdani\_inference.py} & Mamdani inference step by step: a fuzzy PD controller & \ref{fig:fz-mamdani-steps} \\[2pt]
+\code{plot\_03\_takagi\_sugeno.py} & Takagi--Sugeno inference: interpolation of local models & \ref{fig:fz-ts-interp} \\[2pt]
+\code{plot\_04\_local\_global.py} & Local and global interpretation of Takagi--Sugeno models & \ref{fig:fz-local-global} \\[2pt]
+\code{plot\_05\_inversion.py} & Inversion of a fuzzy model & \ref{fig:fz-inversion} \\[2pt]
+\code{plot\_06\_python\_representation.py} & One representation for every fuzzy model & \ref{fig:py-identified} \\[2pt]
+\code{plot\_07\_build\_by\_hand.py} & Writing a Takagi--Sugeno model by hand & \ref{fig:py-byhand} \\[2pt]
+\end{longtable}}
+
 \section[Fuzzy model structures]{Fuzzy model structures}
-Folder \code{examples/01\_structures/}. The methods are described in \cref{ch:structures}.
+Folder \code{examples/01\_structures/}. The methods are described in \cref{ch:fuzzy}.
 
 {\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
 \toprule Script & Topic & Figure \\\midrule\endfirsthead
@@ -16,8 +32,8 @@ Folder \code{examples/01\_structures/}. The methods are described in \cref{ch:st
 \code{plot\_04\_derivatives.py} & Derivatives of grid-type fuzzy models (book Example 2.4) & \ref{fig:ex24} \\[2pt]
 \end{longtable}}
 
-\section[Fuzzy models of dynamical systems]{Fuzzy models of dynamical systems}
-Folder \code{examples/02\_dynamic/}. The methods are described in \cref{ch:dynamic}.
+\section[Dynamic models and dynamic fuzzy models]{Dynamic models and dynamic fuzzy models}
+Folder \code{examples/02\_dynamic/}. The methods are described in \cref{ch:dynfuzzy}.
 
 {\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
 \toprule Script & Topic & Figure \\\midrule\endfirsthead
@@ -26,6 +42,9 @@ Folder \code{examples/02\_dynamic/}. The methods are described in \cref{ch:dynam
 \code{plot\_01\_ph\_zero\_order.py} & Zero-order TS model of a pH process (book Example 3.1) & \ref{fig:ex31a} \\[2pt]
 \code{plot\_02\_hammerstein\_local\_global.py} & Local and global identification of a Hammerstein system (book Examples 3.2 and 4.2) & \ref{fig:ex32} \\[2pt]
 \code{plot\_03\_ph\_hfcm.py} & Hybrid fuzzy convolution model of the pH process (book Example 3.3) & \ref{fig:ex33} \\[2pt]
+\code{plot\_04\_one\_step\_vs\_simulation.py} & One-step-ahead prediction and free-run simulation & \ref{fig:dyn-osp-sim} \\[2pt]
+\code{plot\_05\_operating\_point.py} & Operating points, local linear models, poles and gains & \ref{fig:dyn-op} \\[2pt]
+\code{plot\_06\_block\_oriented.py} & Hammerstein and Wiener systems: where the nonlinearity sits & \ref{fig:dyn-hw} \\[2pt]
 \end{longtable}}
 
 \section[Identification with prior knowledge]{Identification with prior knowledge}
@@ -116,6 +135,7 @@ Folder \code{examples/10\_predictive\_control/}. The methods are described in \c
 \toprule Script & Topic & Figure \\\midrule\endfirsthead
 \toprule Script & Topic & Figure \\\midrule\endhead
 \bottomrule\endfoot
+\code{plot\_00\_receding\_horizon.py} & The receding-horizon principle and the tuning parameters of MPC & \ref{fig:mpc-snapshot} \\[2pt]
 \code{plot\_01\_sixteen\_configurations.py} & Model application versus model identification: 16 fuzzy MPC configurations (book Example 5.3) & \ref{fig:ex53} \\[2pt]
 \code{plot\_02\_ph\_mpc.py} & Fuzzy model based predictive control of the pH process (book Example 5.4) & \ref{fig:ex54} \\[2pt]
 \end{longtable}}

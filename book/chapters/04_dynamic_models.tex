@@ -1,0 +1,387 @@
+\chapter{Discrete-time dynamic models}\label{ch:dynamic}
+\begin{roadmap}
+A controller acts on a process that has memory: its output depends not only on the present input but on the past. This chapter introduces the models that describe such behavior in sampled time. It starts with sampling, delays and the shift operator, builds up the linear input--output models (FIR, ARX, ARMAX, output-error, Box--Jenkins) and their two uses, one-step-ahead prediction and simulation, and generalizes them to nonlinear models (NARX, NOE, NARMAX). It then explains what an operating point, a local linear model, a pole and a gain are, which properties of a model a controller needs and how they can be specified. The last sections treat block-oriented models, which separate a static nonlinearity from linear dynamics (Hammerstein and Wiener models), and multivariable models. Chapter~\ref{ch:dynfuzzy} will build fuzzy models on exactly these structures.
+\end{roadmap}
+
+\section{Sampled signals, delays and the shift operator}\label{sec:sampling}
+Industrial controllers are digital. They measure the output at regular instants $t=kT_s$, $k=0,1,2,\dots$, where $T_s$ is the \emph{sampling time}, compute a new input and hold it constant until the next sample (a zero-order hold). The controller therefore sees the process as a map between two sequences of numbers, $u(k)$ and $y(k)$ (\cref{fig:dyn-sampling}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[ctrl] (c) {digital\\controller};
+  \node[dly, right=of c, minimum width=14mm] (zoh) {ZOH};
+  \node[sys, right=of zoh, minimum width=24mm] (p) {continuous\\process};
+  \node[dly, right=of p, minimum width=14mm] (s) {sampler};
+  \draw[sig] (c) -- node[above,lbl]{$u(k)$} (zoh);
+  \draw[sig] (zoh) -- node[above,lbl]{$u(t)$} (p);
+  \draw[sig] (p) -- node[above,lbl]{$y(t)$} (s);
+  \draw[sig] (s) -- ++(0,-1.0) -| node[pos=0.25,below,lbl]{$y(k)$} (c);
+  \draw[decorate,decoration={brace,amplitude=5pt},thick,fcgray] ($(zoh.north west)+(0,0.25)$) -- node[above=5pt,lbl]{the discrete-time model describes this map: $u(k)\mapsto y(k)$} ($(s.north east)+(0,0.25)$);
+  % sample sequence sketch
+  \begin{scope}[xshift=1.2cm,yshift=-3.2cm,x=0.55cm,y=0.9cm]
+    \draw[->,fcgray] (0,0) -- (13,0) node[below left,lbl]{$k$};
+    \draw[fcblue,thick] (0,0.3) -- (2,0.3) -- (2,1.2) -- (6,1.2) -- (6,0.7) -- (10,0.7) -- (10,1.0) -- (12.5,1.0);
+    \foreach \k/\v in {0/0.3,1/0.3,2/1.2,3/1.2,4/1.2,5/1.2,6/0.7,7/0.7,8/0.7,9/0.7,10/1.0,11/1.0,12/1.0} \fill[fcblue] (\k,\v) circle (1.5pt);
+    \node[lbl,fcblue] at (1,1.45) {$u(k)$, held};
+    \draw[fcverm,thick,smooth] plot coordinates {(0,0.2) (2,0.2) (3,0.55) (4,0.8) (5,0.95) (6,1.03) (7,0.95) (8,0.86) (9,0.8) (10,0.77) (11,0.84) (12,0.9)};
+    \foreach \k/\v in {0/0.2,1/0.2,2/0.2,3/0.55,4/0.8,5/0.95,6/1.03,7/0.95,8/0.86,9/0.8,10/0.77,11/0.84,12/0.9} \draw[fcverm] (\k,\v) circle (1.5pt);
+    \node[lbl,fcverm] at (8.3,0.4) {$y(k)$, sampled};
+  \end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Sampling and holding.]{Sampling and holding. The controller holds the input constant over a sampling period (zero-order hold, ZOH) and sees the output only at the sampling instants; a discrete-time model describes the relation between the two sequences.}
+\label{fig:dyn-sampling}
+\end{figure}
+
+The backward \emph{shift operator} $q^{-1}$ delays a sequence by one sample: $q^{-1}y(k)=y(k-1)$, and $q^{-d}y(k)=y(k-d)$. Two kinds of delay appear in process models. A \emph{dynamic lag} means that the output depends on several past values, because the process stores mass or energy. A \emph{dead time} (transport delay) means that the input acts only after a fixed time: a change of the heating power reaches the outlet thermometer only when the heated water has flowed there. In sampled time the dead time is a number of samples $n_d$; the earliest input that affects $y(k)$ is $u(k-n_d)$. Because the hold and the sampler already introduce one sample of delay, $n_d\ge1$ for every physical process.
+
+A chain of unit delays stores the past values that a model needs (\cref{fig:dyn-regressor}). Stacking them gives the \emph{regressor vector}, the input of the model:
+\begin{equation}
+\bphi(k)=\bigl[y(k-1),\dots,y(k-n_a),\ u(k-n_d),\dots,u(k-n_d-n_b+1)\bigr]\T.\label{eq:regressor}
+\end{equation}
+The integers $n_a$ (output order), $n_b$ (input order) and $n_d$ (dead time) are the \emph{model order}; choosing them is part of the structure identification (Chapter~\ref{ch:antecedents}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 7mm, every node/.append style={font=\small}]
+  \node (u) {$u(k)$};
+  \node[dly, right=of u] (du1) {$q^{-n_d}$};
+  \node[dly, right=of du1] (du2) {$q^{-1}$};
+  \node[right=4mm of du2] (dd) {$\cdots$};
+  \node (y) at (0,-2.4) {$y(k)$};
+  \node[dly, right=of y] (dy1) {$q^{-1}$};
+  \node[dly, right=of dy1] (dy2) {$q^{-1}$};
+  \node[right=4mm of dy2] (dy3) {$\cdots$};
+  \draw[sig] (u) -- (du1); \draw[sig] (du1) -- (du2); \draw[sig] (du2) -- (dd);
+  \draw[sig] (y) -- (dy1); \draw[sig] (dy1) -- (dy2); \draw[sig] (dy2) -- (dy3);
+  \node[mdl, minimum height=42mm, minimum width=22mm] (f) at (9.3,-1.2) {model\\$\hat y(k)=f(\bphi(k))$};
+  \draw[sig] ($(du1.east)+(0.2,0)$) -- ++(0,-0.6) node[below,lbl]{$u(k-n_d)$} ;
+  \draw[sig] ($(du2.east)+(0.2,0)$) -- ++(0,-0.6) node[below,lbl]{$u(k-n_d-1)$};
+  \draw[sig] ($(dy1.east)+(0.2,0)$) -- ++(0,0.6) node[above,lbl]{$y(k-1)$};
+  \draw[sig] ($(dy2.east)+(0.2,0)$) -- ++(0,0.6) node[above,lbl]{$y(k-2)$};
+  \draw[decorate,decoration={brace,amplitude=6pt},thick,fcbrand] (7.35,0.3) -- node[right=8pt,lbl,text width=10mm]{} (7.35,-2.7);
+  \draw[sig] (7.65,-1.2) -- node[above,lbl]{$\bphi(k)$} (f.west);
+  \draw[sig] (f.east) -- ++(0.8,0) node[right,lbl]{$\hat y(k)$};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Delay chains and the regressor vector.]{Delay chains store the past inputs and outputs; together they form the regressor vector $\bphi(k)$, the input of an input--output model.}
+\label{fig:dyn-regressor}
+\end{figure}
+
+In \pkg{} the regressors are built by \code{make\_regressors(y, u, na, nb, nk)}, which returns the regressor matrix (one row $\bphi(k)\T$ per sample), the target $y(k)$ and the names of the columns, following the convention of \eqref{eq:regressor} (\code{nk} is $n_d$).
+
+\section{Linear input--output models}\label{sec:linear-models}
+\subsection{The ARX model and its relatives}
+The simplest linear dynamic model expresses the output as a weighted sum of past outputs and inputs plus noise:
+\begin{equation}
+y(k)=a_1y(k-1)+\dots+a_{n_a}y(k-n_a)+b_1u(k-n_d)+\dots+b_{n_b}u(k-n_d-n_b+1)+e(k),\label{eq:arx}
+\end{equation}
+where $e(k)$ is white noise. With the polynomials $A(q)=1-a_1q^{-1}-\dots-a_{n_a}q^{-n_a}$ and $B(q)=b_1+b_2q^{-1}+\dots+b_{n_b}q^{-n_b+1}$ it reads
+\begin{equation}
+A(q)\,y(k)=B(q)\,q^{-n_d}u(k)+e(k).\label{eq:arx-poly}
+\end{equation}
+This is the ARX model (AutoRegressive with eXogenous input). Written with the regressor \eqref{eq:regressor} and the parameter vector $\btheta=[a_1,\dots,a_{n_a},b_1,\dots,b_{n_b}]\T$, it is a linear regression, $y(k)=\bphi(k)\T\btheta+e(k)$, and its parameters are estimated by ordinary least squares. This simplicity is the reason why ARX structures, and their fuzzy generalization, dominate identification for control.
+
+The ARX model assumes that the noise enters the process through the same dynamics $1/A(q)$ as the input. Other assumptions give the other members of the family \cite{ljung:1999} (\cref{fig:dyn-noise}, \cref{tab:dyn-lin}):
+\begin{itemize}
+\item \textbf{FIR} (finite impulse response): $y(k)=B(q)q^{-n_d}u(k)+e(k)$, no output feedback; needs many parameters for slow processes, but is always stable. The convolution models of Chapter~\ref{ch:block} are of this type.
+\item \textbf{ARMAX}: $A(q)y(k)=B(q)q^{-n_d}u(k)+C(q)e(k)$, the noise is colored by a moving average $C(q)$.
+\item \textbf{Output error} (OE): $y(k)=\frac{B(q)}{F(q)}q^{-n_d}u(k)+e(k)$, the noise is added to the output and does not pass through the dynamics; it describes measurement noise.
+\item \textbf{Box--Jenkins} (BJ): $y(k)=\frac{B(q)}{F(q)}q^{-n_d}u(k)+\frac{C(q)}{D(q)}e(k)$, independent dynamics for input and noise.
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=6mm and 8mm, every node/.append style={font=\small}]
+  % ARX
+  \node[lbl,anchor=west] at (-0.6,0.9) {ARX};
+  \node[sys, minimum width=12mm] (b1) at (0.8,0) {$B q^{-n_d}$};
+  \node[sumnode, right=of b1] (s1) {};
+  \node[sys, minimum width=12mm, right=of s1] (a1) {$\frac{1}{A}$};
+  \draw[sig] (-0.6,0) node[left,lbl]{$u$} -- (b1); \draw[sig] (b1) -- (s1); \draw[sig] (s1) -- (a1); \draw[sig] (a1) -- ++(1.0,0) node[right,lbl]{$y$};
+  \draw[sig] ($(s1)+(0,0.8)$) node[above,lbl]{$e$} -- (s1);
+  % ARMAX
+  \node[lbl,anchor=west] at (6.6,0.9) {ARMAX};
+  \node[sys, minimum width=12mm] (b2) at (8.0,0) {$B q^{-n_d}$};
+  \node[sumnode, right=of b2] (s2) {};
+  \node[sys, minimum width=12mm, right=of s2] (a2) {$\frac{1}{A}$};
+  \node[sys, minimum width=10mm, above=4mm of s2] (c2) {$C$};
+  \draw[sig] (6.6,0) node[left,lbl]{$u$} -- (b2); \draw[sig] (b2) -- (s2); \draw[sig] (s2) -- (a2); \draw[sig] (a2) -- ++(1.0,0) node[right,lbl]{$y$};
+  \draw[sig] (c2) -- (s2); \draw[sig] ($(c2.north)+(0,0.5)$) node[above,lbl]{$e$} -- (c2);
+  % OE
+  \node[lbl,anchor=west] at (-0.6,-1.7) {output error (OE)};
+  \node[sys, minimum width=16mm] (b3) at (1.2,-2.6) {$\frac{B}{F} q^{-n_d}$};
+  \node[sumnode, right=of b3] (s3) {};
+  \draw[sig] (-0.6,-2.6) node[left,lbl]{$u$} -- (b3); \draw[sig] (b3) -- node[above,lbl]{$y_0$} (s3); \draw[sig] (s3) -- ++(1.2,0) node[right,lbl]{$y$};
+  \draw[sig] ($(s3)+(0,0.8)$) node[above,lbl]{$e$} -- (s3);
+  % BJ
+  \node[lbl,anchor=west] at (6.6,-1.7) {Box--Jenkins};
+  \node[sys, minimum width=16mm] (b4) at (8.4,-2.6) {$\frac{B}{F} q^{-n_d}$};
+  \node[sumnode, right=of b4] (s4) {};
+  \node[sys, minimum width=12mm, above=4mm of s4] (c4) {$\frac{C}{D}$};
+  \draw[sig] (6.6,-2.6) node[left,lbl]{$u$} -- (b4); \draw[sig] (b4) -- (s4); \draw[sig] (s4) -- ++(1.2,0) node[right,lbl]{$y$};
+  \draw[sig] (c4) -- (s4); \draw[sig] ($(c4.north)+(0,0.5)$) node[above,lbl]{$e$} -- (c4);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Linear model structures.]{Linear model structures differ in how the noise $e$ enters. In ARX and ARMAX models the noise passes through the process dynamics $1/A$; in output-error and Box--Jenkins models the noise-free output $y_0$ is computed from the input alone.}
+\label{fig:dyn-noise}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\caption{Linear input--output model structures and their nonlinear counterparts.}\label{tab:dyn-lin}
+\begin{tabular}{llll}
+\toprule
+linear & regressors of the predictor & nonlinear & estimation\\
+\midrule
+FIR & $u(k-n_d),\dots$ & NFIR & linear least squares\\
+ARX & $y(k-1),\dots$, $u(k-n_d),\dots$ & NARX & linear least squares\\
+ARMAX & $y$, $u$, past prediction errors & NARMAX & iterative\\
+OE & $\hat y(k-1),\dots$ (own predictions), $u$ & NOE & nonlinear optimization\\
+BJ & own predictions, $u$, errors & NBJ & nonlinear optimization\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Transfer function, impulse and step response}
+Formally replacing $q$ by the complex variable $z$ turns \eqref{eq:arx-poly} without noise into the \emph{transfer function}
+\begin{equation}
+G(z)=\frac{B(z)\,z^{-n_d}}{A(z)}=\frac{b_1z^{-n_d}+\dots}{1-a_1z^{-1}-\dots-a_{n_a}z^{-n_a}}.\label{eq:tf}
+\end{equation}
+The \emph{impulse response} $h(k)$ is the output for a unit pulse at $k=0$; the \emph{step response} $S(k)=\sum_{l\le k}h(l)$ is the output for a unit step. A first-order model $y(k)=a\,y(k-1)+b\,u(k-1)$ has the step response $S(k)=\frac{b}{1-a}(1-a^k)$: it rises monotonically, for $0<a<1$, towards the \emph{static gain} $K=b/(1-a)=G(1)$. If it is the sampled version of a continuous first-order system with time constant $T$, then $a=e^{-T_s/T}$; the closer $a$ is to one, the slower the response.
+
+\section{One-step-ahead prediction and simulation}\label{sec:one-step-vs-sim}
+A dynamic model can be run in two configurations (\cref{fig:dyn-configs}).
+\begin{itemize}
+\item \textbf{One-step-ahead prediction} (series-parallel configuration): the regressor is formed from \emph{measured} past outputs. The model predicts $\hat y(k|k-1)$, the output one step ahead given everything measured up to $k-1$. This is the predictor of the ARX model, and least-squares identification minimizes its error.
+\item \textbf{Simulation} (parallel configuration): the regressor is formed from the model's \emph{own} previous outputs, $\hat y(k)=f\bigl(\hat y(k-1),\dots,u(k-n_d),\dots\bigr)$. Only the input sequence and the initial state are needed. This is the predictor of the output-error model.
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=6mm and 9mm, every node/.append style={font=\small}]
+  \node[lbl,anchor=west] at (-0.4,1.0) {(a) series-parallel: one-step-ahead prediction (NARX)};
+  \node[sys] (p) at (3.0,0) {process};
+  \node[mdl, below=8mm of p] (m) {model $f$};
+  \node[sumnode, right=18mm of m] (s) {};
+  \draw[sig] (0,0) node[left,lbl]{$u(k)$} -- (p);
+  \draw[sig] (p) -- ++(3.4,0) coordinate (pe) node[right,lbl]{$y(k)$};
+  \draw[sig] (0.6,0) |- (m);
+  \draw[sig] ($(pe)+(-0.5,0)$) -- ++(0,-0.4) -| node[pos=0.45,above,lbl]{measured $y(k-1),\dots$} ($(m.north)+(0.4,0)$);
+  \draw[sig] (m) -- node[above,lbl]{$\hat y(k|k-1)$} (s);
+  \draw[sig] ($(pe)+(-0.2,0)$) -- (s);
+  \draw[sig] (s) -- ++(1.0,0) node[right,lbl]{error};
+  \fill (0.6,0) circle (1.4pt);
+  \node[lbl,anchor=west] at (7.6,1.0) {(b) parallel: simulation (NOE)};
+  \node[sys] (p2) at (10.6,0) {process};
+  \node[mdl, below=8mm of p2] (m2) {model $f$};
+  \node[sumnode, right=18mm of m2] (s2) {};
+  \draw[sig] (7.6,0) node[left,lbl]{$u(k)$} -- (p2);
+  \draw[sig] (p2) -- ++(3.4,0) coordinate (pe2) node[right,lbl]{$y(k)$};
+  \draw[sig] (8.2,0) |- (m2);
+  \draw[sig] (m2.south) -- ++(0,-0.6) -| node[pos=0.2,below,lbl]{own $\hat y(k-1),\dots$} ($(m2.west)+(-0.35,-0.25)$) -- ($(m2.west)+(0,-0.25)$);
+  \draw[sig] (m2) -- node[above,lbl]{$\hat y(k)$} (s2);
+  \draw[sig] ($(pe2)+(-0.2,0)$) -- (s2);
+  \draw[sig] (s2) -- ++(1.0,0) node[right,lbl]{error};
+  \fill (8.2,0) circle (1.4pt);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Series-parallel and parallel configuration.]{The two configurations of a dynamic model. (a) In one-step-ahead prediction the model receives the measured past outputs and its errors cannot accumulate. (b) In simulation it receives its own past predictions; errors are fed back and accumulate, which reveals whether the model has captured the dynamics.}
+\label{fig:dyn-configs}
+\end{figure}
+
+The distinction matters for control. A predictive controller must forecast the output many steps ahead, where no measurements exist yet; it uses the model in the parallel configuration from the current state. A model that predicts well one step ahead can still simulate badly, because the measured past outputs correct its errors at every step. \Cref{fig:dyn-osp-sim} shows this on the Hammerstein system of the book. In one-step-ahead prediction a linear ARX model has an error of $\res{osp_arx}$ and a fuzzy NARX model $\res{osp_narx}$; both curves practically cover the process output. In simulation the ARX error grows to $\res{sim_arx}$, because the linear model has the wrong gain away from the middle of the range, while the fuzzy model stays at $\res{sim_narx}$. \emph{Models for control are therefore validated in simulation.}
+
+\exfig{02_dynamic/plot_04_one_step_vs_simulation_1}[One-step-ahead prediction and simulation.]{One-step-ahead prediction (a) and free-run simulation (b) of a linear ARX model and a fuzzy NARX model of the Hammerstein system of Appendix~\ref{sec:hammerstein} on validation data. The difference between the models becomes visible only in simulation.}{dyn-osp-sim}
+
+\pysnippet{examples/02_dynamic/plot_04_one_step_vs_simulation.py}{configs}
+
+\section{Nonlinear input--output models}\label{sec:nonlinear-models}
+Replacing the linear combination in the ARX model by a nonlinear function gives the NARX model \cite{leontaritis:1985}:
+\begin{equation}
+y(k)=f\bigl(y(k-1),\dots,y(k-n_a),\,u(k-n_d),\dots,u(k-n_d-n_b+1)\bigr)+e(k)=f(\bphi(k))+e(k).\label{eq:narx}
+\end{equation}
+The function $f$ can be anything that approximates static maps: a polynomial, a neural network, a fuzzy model. The NARX model inherits the strength of the ARX model: for every fixed structure of $f$ that is linear in its parameters, identification is a least-squares problem in the regressors computed from measured data. Its nonlinear relatives are defined like the linear ones (\cref{tab:dyn-lin}): NFIR without past outputs, NOE with the model's own past predictions in the regressor, NARMAX with past prediction errors \cite{sjoberg:1995}.
+
+Where does the nonlinearity of $f$ show itself? A process described by \eqref{eq:narx} has a nonlinear \emph{steady state} (its gain depends on the operating point), and its \emph{dynamics} (time constants, damping) may also depend on the operating point. The next section makes these two statements precise.
+
+\section{Operating points and local linear models}\label{sec:local-dynamics}
+\subsection{Steady states}
+An \emph{operating point} (equilibrium, steady state) is a pair $(u_s,y_s)$ that the process keeps forever when the input is held at $u_s$. For a NARX model it solves
+\begin{equation}
+y_s=f\bigl(y_s,\dots,y_s,\,u_s,\dots,u_s\bigr).\label{eq:steady}
+\end{equation}
+The set of all operating points is the \emph{steady-state characteristic} $y_s=g(u_s)$, the curve of \cref{fig:intro-nonlinear}. Its slope is the \emph{static gain} at the operating point, $K(u_s)=dg/du_s$.
+
+\subsection{Linearization}
+Near an operating point, small deviations $\delta y(k)=y(k)-y_s$ and $\delta u(k)=u(k)-u_s$ obey a linear model. Expanding $f$ in a Taylor series around the regressor $\bphi_s=[y_s,\dots,u_s,\dots]\T$ and keeping the first-order terms gives the \emph{local ARX model}
+\begin{equation}
+\begin{gathered}
+\delta y(k)=\sum_{i=1}^{n_a}a_i\,\delta y(k-i)+\sum_{j=1}^{n_b}b_j\,\delta u(k-n_d-j+1),\\
+a_i=\frac{\partial f}{\partial y(k-i)}\bigg|_{\bphi_s},\qquad b_j=\frac{\partial f}{\partial u(k-n_d-j+1)}\bigg|_{\bphi_s}.
+\end{gathered}\label{eq:local-arx}
+\end{equation}
+The partial derivatives are the components of the Jacobian (gradient) of $f$ at $\bphi_s$. Linearization can be done at any regressor value, not only at equilibria: a predictive controller linearizes at the \emph{current} regressor at every sample, and the local model then has an additional constant (affine) term. For a fuzzy model, the Jacobian is computed in the Taylor or in the LPV way of Section~\ref{sec:local-global}.
+
+\subsection{Poles, stability, gain and time constants}
+The local ARX model \eqref{eq:local-arx} is described by its transfer function. Its \emph{poles} are the roots of
+\begin{equation}
+z^{n_a}-a_1z^{n_a-1}-\dots-a_{n_a}=0,\label{eq:poles}
+\end{equation}
+and they determine the character of the local dynamics (\cref{fig:dyn-poles}).
+\begin{itemize}
+\item \textbf{Stability.} The local model is asymptotically stable if all poles lie inside the unit circle, $|p_i|<1$: after a disturbance the deviations decay. A pole outside the circle means that deviations grow; a pole on the circle (for example $p=1$) means an integrator.
+\item \textbf{Speed.} A real pole $0<p<1$ corresponds to a time constant $T=-T_s/\ln p$; the closer $p$ is to one, the slower the mode. The 95\% settling time of a first-order mode is about $3T$.
+\item \textbf{Damping.} A pair of complex poles $p=re^{\pm i\omega T_s}$ gives an oscillating mode; its damping decreases as $r$ approaches one. Negative real poles give a sign-alternating, ``ringing'' response, which has no counterpart in a continuous process sampled fast enough and usually indicates a poor model.
+\item \textbf{Gain.} The static gain of the local model is $K=\sum_jb_j/(1-\sum_ia_i)$; for an equilibrium it equals the slope of the steady-state characteristic.
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1.7cm,y=1.7cm]
+  \draw[->,fcgray] (-1.35,0) -- (1.5,0) node[below,lbl]{Re $z$};
+  \draw[->,fcgray] (0,-1.3) -- (0,1.35) node[left,lbl]{Im $z$};
+  \draw[thick,fcbrand] (0,0) circle (1);
+  \node[lbl,fcbrand] at (-0.75,0.92) {$|z|=1$};
+  \fill[fcgreen] (0.45,0) circle (1.6pt) node[below,lbl]{fast};
+  \fill[fcgreen!60!black] (0.92,0) circle (1.6pt) node[below right,lbl]{slow};
+  \fill[fcorange] (0.7,0.45) circle (1.6pt) (0.7,-0.45) circle (1.6pt);
+  \node[lbl,fcorange] at (0.95,0.62) {oscillating};
+  \fill[fcpurple] (-0.6,0) circle (1.6pt) node[below,lbl]{ringing};
+  \fill[fcverm] (1.25,0) circle (1.6pt) node[above,lbl]{unstable};
+  % step responses
+  \begin{scope}[xshift=3.4cm,yshift=-1.1cm,x=0.21cm,y=1.05cm]
+    \draw[->,fcgray] (0,0) -- (21,0) node[below left,lbl]{$k$};
+    \draw[->,fcgray] (0,0) -- (0,2.05);
+    \draw[dashed,fcgray] (0,1) -- (20,1);
+    \draw[fcgreen,thick,domain=0:20,samples=21] plot (\x,{1-0.45^\x});
+    \draw[fcgreen!60!black,thick,domain=0:20,samples=21] plot (\x,{1-0.92^\x});
+    \draw[fcorange,thick,domain=0:20,samples=41] plot (\x,{1-0.84^\x*(cos(deg(0.57*\x))+0.6*sin(deg(0.57*\x)))});
+    \draw[fcpurple,thick] (0,0) -- (1,1.6) -- (2,0.64) -- (3,1.22) -- (4,0.87) -- (5,1.08) -- (6,0.95) -- (7,1.03) -- (8,0.98) -- (20,1);
+    \node[lbl,anchor=west] at (21,1.0) {step responses};
+  \end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Poles of a discrete-time model and the corresponding step responses.]{Poles of a discrete-time model and the corresponding step responses (same colors). Poles near the origin give fast responses, poles near one slow ones, complex poles oscillations, negative real poles a ringing response; poles outside the unit circle are unstable.}
+\label{fig:dyn-poles}
+\end{figure}
+
+For a nonlinear process all these properties may change with the operating point. \Cref{fig:dyn-op} shows them for the liquid-level tank of Appendix~\ref{sec:level}, $A\dot h=F-c\sqrt h$. Its analytic linearization at the level $h_s$ has the gain $K=2\sqrt{h_s}/c$ and the time constant $T=2A\sqrt{h_s}/c$: at 10~cm the sampled pole is $\res{op_pole_10}$, at 80~cm it is $\res{op_pole_80}$, and the tank responds about three times slower. A fuzzy NARX model identified from simulated data, with the level as scheduling variable, reproduces the gain and the pole over the range (Chapter~\ref{ch:dynfuzzy} explains how the local models are read):
+\pysnippet{examples/02_dynamic/plot_05_operating_point.py}{local}
+
+\exfig{02_dynamic/plot_05_operating_point_1}[Operating-point dependence of the liquid-level tank.]{Operating-point dependence of the liquid-level tank. (a) Steady-state characteristic. (b) Static gain and (c) pole of the local linear model as functions of the level, analytic and from the local models of a fuzzy NARX model. (d) Normalized step responses of the process at three levels: the higher the level, the slower the response.}{dyn-op}
+
+\subsection{What a controller needs, and how to specify it}
+A model for control must be right in the properties the controller uses. These properties also serve as \emph{specifications}: statements about the process that the model must satisfy, and that Chapter~\ref{ch:prior} turns into constraints of the identification.
+\begin{itemize}
+\item \textbf{Steady states}: known equilibria (from a titration curve, a heat balance) or the sign of the static gain (``the level rises with the inflow'').
+\item \textbf{Stability}: the process is open-loop stable, so every local model must have its poles inside the unit circle, possibly with a margin: $|p_i|\le\rho<1$.
+\item \textbf{Speed}: the settling time lies within known bounds, which bounds the poles.
+\item \textbf{Non-oscillation}: overdamped processes must have real positive poles.
+\item \textbf{Gains}: bounds on the static gain, or monotonicity of the steady-state characteristic.
+\end{itemize}
+
+\section{State-space form}\label{sec:state-space}
+Controllers that predict many steps ahead or design state feedback need the model in state-space form,
+\begin{equation}
+\mathbf x(k+1)=\mathbf F\mathbf x(k)+\mathbf G u(k)+\mathbf f,\qquad y(k)=\mathbf H\mathbf x(k).\label{eq:ss}
+\end{equation}
+For an input--output model the natural state consists of the past values in the regressor: $\mathbf x(k)=[y(k-1),\dots,y(k-n_a),u(k-1),\dots]\T$. The state is then \emph{measured}, no observer is needed, and the matrices $\mathbf F$, $\mathbf G$, $\mathbf H$ are formed from the ARX coefficients by shifting the delay chains; $\mathbf f$ collects the affine term of a local model. \code{ARXModel.to\_ss()} returns this realization, and the poles of the model are the eigenvalues of $\mathbf F$ belonging to the output lags.
+
+\section{Block-oriented models}\label{sec:block-oriented}
+Many processes contain a static nonlinearity and linear dynamics that can be told apart: a valve with a nonlinear characteristic in front of a linear flow system, a linear mixing process followed by a nonlinear pH measurement. Block-oriented models \cite{haber:1990,schoukens:2019} build exactly this structure from two kinds of blocks, a static nonlinear map $f(\cdot)$ and a linear dynamic system $G(q)$ (\cref{fig:dyn-blocks}).
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 8mm, every node/.append style={font=\small}]
+  \node[lbl,anchor=west] at (-0.6,0.8) {Hammerstein};
+  \node[fz, minimum width=14mm] (h1) at (1.2,0) {$f(\cdot)$};
+  \node[sys, minimum width=14mm, right=of h1] (h2) {$G(q)$};
+  \draw[sig] (-0.6,0) node[left,lbl]{$u$} -- (h1); \draw[sig] (h1) -- node[above,lbl]{$v$} (h2); \draw[sig] (h2) -- ++(1,0) node[right,lbl]{$y$};
+  \node[lbl,anchor=west] at (6.4,0.8) {Wiener};
+  \node[sys, minimum width=14mm] (w1) at (8.2,0) {$G(q)$};
+  \node[fz, minimum width=14mm, right=of w1] (w2) {$f(\cdot)$};
+  \draw[sig] (6.4,0) node[left,lbl]{$u$} -- (w1); \draw[sig] (w1) -- node[above,lbl]{$v$} (w2); \draw[sig] (w2) -- ++(1,0) node[right,lbl]{$y$};
+  \node[lbl,anchor=west] at (-0.6,-1.0) {Wiener--Hammerstein};
+  \node[sys, minimum width=12mm] (a1) at (1.2,-1.8) {$G_1(q)$};
+  \node[fz, minimum width=12mm, right=of a1] (a2) {$f(\cdot)$};
+  \node[sys, minimum width=12mm, right=of a2] (a3) {$G_2(q)$};
+  \draw[sig] (-0.6,-1.8) node[left,lbl]{$u$} -- (a1); \draw[sig] (a1) -- (a2); \draw[sig] (a2) -- (a3); \draw[sig] (a3) -- ++(0.9,0) node[right,lbl]{$y$};
+  \node[lbl,anchor=west] at (6.4,-1.0) {Hammerstein--Wiener};
+  \node[fz, minimum width=12mm] (b1) at (8.0,-1.8) {$f_1(\cdot)$};
+  \node[sys, minimum width=12mm, right=of b1] (b2) {$G(q)$};
+  \node[fz, minimum width=12mm, right=of b2] (b3) {$f_2(\cdot)$};
+  \draw[sig] (6.4,-1.8) node[left,lbl]{$u$} -- (b1); \draw[sig] (b1) -- (b2); \draw[sig] (b2) -- (b3); \draw[sig] (b3) -- ++(0.9,0) node[right,lbl]{$y$};
+  \node[note, text width=120mm] at (5.4,-3.0) {examples: Hammerstein -- valve characteristic before a linear flow or heating process; Wiener -- linear mixing followed by a nonlinear sensor or equilibrium (pH); the linear block can be an ARX model or an impulse response (convolution model)};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Block-oriented models.]{Block-oriented models combine static nonlinearities (purple) with linear dynamics (blue). The order of the blocks is a structural assumption about the process.}
+\label{fig:dyn-blocks}
+\end{figure}
+
+\paragraph{Hammerstein model.} The input passes first through the static map, $v(k)=f(u(k))$, then through the linear dynamics, $A(q)y(k)=B(q)q^{-n_d}v(k)$. Written out,
+\begin{equation}
+y(k)=\sum_{i=1}^{n_a}a_iy(k-i)+\sum_{j=1}^{n_b}b_jf\bigl(u(k-n_d-j+1)\bigr),\label{eq:hammerstein}
+\end{equation}
+a NARX model in which the nonlinearity acts only on the inputs. With unit static gain of the linear part, the steady-state characteristic is $y_s=f(u_s)$. The linearization at an operating point multiplies the linear dynamics by the local slope of $f$: the gain changes with the operating point, but the poles do not. A Hammerstein model therefore describes processes whose \emph{speed} is the same everywhere and whose \emph{sensitivity} is not.
+
+\paragraph{Wiener model.} The order is reversed: $A(q)v(k)=B(q)q^{-n_d}u(k)$, $y(k)=f(v(k))$. The steady-state characteristic is again $y_s=f(u_s)$, but the nonlinearity now shapes the transients themselves. If $f$ is invertible, $v=f^{-1}(y)$ is a linear function of the inputs, which is why Wiener structures are well suited to pH processes: the titration curve is the output nonlinearity.
+
+\paragraph{How to tell them apart.} The step responses reveal the order (\cref{fig:dyn-hw}). In a Hammerstein system the static map only changes the size of the input step; normalized responses to steps of different size coincide. In a Wiener system the shape of the response depends on the size and the direction of the step.
+
+\pysnippet{examples/02_dynamic/plot_06_block_oriented.py}{blocks}
+
+\exfig{02_dynamic/plot_06_block_oriented_1}[Hammerstein and Wiener step responses.]{The same static nonlinearity (a) and linear dynamics arranged as a Hammerstein (b) and a Wiener (c) system. The normalized step responses of the Hammerstein system coincide for all step sizes; those of the Wiener system do not.}{dyn-hw}
+
+\paragraph{Convolution models.} When the linear block is described by its impulse response, $y(k)=\sum_{l\ge1}h(l)\,v(k-l)$, the model needs no output feedback and can be identified even when the dynamics are known only roughly. The hybrid fuzzy convolution model of Chapter~\ref{ch:block} combines a fuzzy steady-state model with such an impulse response.
+
+\section{Multivariable models}\label{sec:mimo-models}
+Processes with several inputs and outputs (MIMO) are modeled with matrix polynomials. The MIMO ARX model with $m$ inputs and $q$ outputs is
+\begin{equation}
+\mathbf y(k)=\sum_{i=1}^{n_a}\mathbf A_i\,\mathbf y(k-i)+\sum_{j=1}^{n_b}\mathbf B_j\,\mathbf u(k-n_d-j+1),\label{eq:mimo-arx}
+\end{equation}
+with $q\times q$ matrices $\mathbf A_i$ and $q\times m$ matrices $\mathbf B_j$. The off-diagonal elements describe the \emph{interactions}: in a distillation column, more reflux purifies the top product and contaminates the bottom product (\cref{fig:dyn-mimo}). A MIMO NARX model has one nonlinear function per output, $y_l(k)=f_l(\bphi(k))$, all with the same regressor of all past outputs and inputs. Chapter~\ref{ch:mimo} identifies such models for the distillation column of the book; Chapter~\ref{ch:mimompc} controls it.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 18mm, every node/.append style={font=\small}]
+  \node[sys, minimum width=14mm] (g11) at (0,0) {$G_{11}$};
+  \node[sys, minimum width=14mm] (g21) at (0,-1.2) {$G_{21}$};
+  \node[sys, minimum width=14mm] (g12) at (0,-2.4) {$G_{12}$};
+  \node[sys, minimum width=14mm] (g22) at (0,-3.6) {$G_{22}$};
+  \node[sumnode] (s1) at (2.2,-0.6) {};
+  \node[sumnode] (s2) at (2.2,-3.0) {};
+  \draw[sig] (-2.6,-0.6) node[left,lbl]{$u_1$ (reflux)} -- (-1.6,-0.6) |- (g11); \draw[sig] (-1.6,-0.6) |- (g21);
+  \draw[sig] (-2.6,-3.0) node[left,lbl]{$u_2$ (boilup)} -- (-1.2,-3.0) |- (g12); \draw[sig] (-1.2,-3.0) |- (g22);
+  \draw[sig] (g11) -| (s1); \draw[sig] (g12.east) -- (s1);
+  \draw[sig] (g21.east) -- (s2); \draw[sig] (g22) -| (s2);
+  \draw[sig] (s1) -- ++(1.2,0) node[right,lbl]{$y_1$ (top impurity)};
+  \draw[sig] (s2) -- ++(1.2,0) node[right,lbl]{$y_2$ (bottom impurity)};
+  \fill (-1.6,-0.6) circle (1.4pt) (-1.2,-3.0) circle (1.4pt);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[A two-input two-output process with interactions.]{A two-input two-output process. Each input affects both outputs; the cross terms $G_{12}$ and $G_{21}$ are the interactions a multivariable controller must take into account.}
+\label{fig:dyn-mimo}
+\end{figure}
+
+\begin{summarybox}{Discrete-time dynamic models}
+\begin{itemize}
+\item The regressor $\bphi(k)$ collects past outputs ($n_a$), past inputs ($n_b$) after the dead time $n_d$; ARX/NARX models are regressions on it.
+\item One-step-ahead prediction uses measured outputs, simulation the model's own outputs; models for control are validated in simulation.
+\item An operating point solves $y_s=f(y_s,\dots,u_s,\dots)$; the Jacobian there gives the local ARX model, whose poles decide stability, speed and damping, and whose gain is the slope of the steady-state curve.
+\item Hammerstein models change the gain but not the poles with the operating point; Wiener models put the nonlinearity after the dynamics.
+\item MIMO models use matrix coefficients; off-diagonal terms are interactions.
+\end{itemize}
+\end{summarybox}
+
+\section{Further reading}
+Ljung \cite{ljung:1999} is the standard reference on linear system identification and the model structures of this chapter; \AA{}str\"om and Wittenmark \cite{astrom:1997} treat sampled-data systems and discrete-time control. Nonlinear input--output models were introduced by Leontaritis and Billings \cite{leontaritis:1985}; Sj\"oberg et al.\ \cite{sjoberg:1995} give a unified overview of nonlinear black-box models, Nelles \cite{nelles:2020} a textbook treatment including local model networks. Block-oriented models are surveyed by Haber and Unbehauen \cite{haber:1990} and Schoukens and Tiels \cite{schoukens:2019}.
+
+\section*{Questions}
+\begin{enumerate}
+\item Write the regressor of a model with $n_a=2$, $n_b=2$, $n_d=3$. Which is the most recent input it contains?
+\item A first-order model has $a=0.95$ at $T_s=10$~s. What is its time constant? Its 95\% settling time?
+\item Why is a model with a good one-step-ahead fit not necessarily a good model for predictive control?
+\item The steady-state gain of a Hammerstein model is $f'(u_s)$ times the gain of $G$. What happens to its local poles when $u_s$ changes? What happens for a Wiener model?
+\item Give a physical reason why a pH process is better described by a Wiener than by a Hammerstein model.
+\end{enumerate}

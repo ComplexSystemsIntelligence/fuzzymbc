@@ -1,0 +1,72 @@
+\chapter*{Notation}\label{ch:notation}
+\addcontentsline{toc}{chapter}{Notation}
+The same symbols are used in every chapter and, where possible, the same names in the code. Vectors are bold lower case, matrices bold upper case; $\T$ denotes the transpose.
+
+\subsection*{Signals and time}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+symbol & meaning & code\\
+\midrule\endhead
+$k$, $T_s$ & discrete time (sample index), sampling time & \code{k}, \code{dt}\\
+$u(k)$, $\bu(k)$ & manipulated input; vector of $m$ inputs & \code{u}\\
+$y(k)$, $\by(k)$ & controlled output; vector of $q$ outputs & \code{y}\\
+$\hat y(k)$ & model output, prediction & \code{predict}\\
+$d(k)$ & measured or unmeasured disturbance & \code{d}\\
+$r(k)$, $w(k)$ & reference (set point), reference trajectory of a predictive controller & \code{r}\\
+$e(k)$ & control error $r-y$; in identification the prediction error & \\
+$q^{-1}$ & backward shift operator, $q^{-1}y(k)=y(k-1)$ & \\
+$u_s$, $y_s$ & steady state (operating point) & \code{steady\_state}\\
+\bottomrule
+\end{longtable}
+
+\subsection*{Dynamic models}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+symbol & meaning & code\\
+\midrule\endhead
+$n_a$, $n_b$, $n_d$ & output order, input order, dead time in samples & \code{na}, \code{nb}, \code{nk}\\
+$\bphi(k)$ & regressor $[y(k-1),\dots,y(k-n_a),u(k-n_d),\dots,u(k-n_d-n_b+1)]\T$ & \code{make\_regressors}\\
+$a_j$, $b_j$ & ARX coefficients; $A(q)$, $B(q)$ their polynomials & \code{ARXModel}\\
+$\mathbf A_j$, $\mathbf B_j$ & coefficient matrices of a MIMO ARX model & \\
+$G(q)$, $h(k)$, $S(k)$ & transfer function, impulse response, step response & \code{step\_response}\\
+$K$, $T$, $p$ & static gain, time constant, pole & \code{dcgain}, \code{poles}\\
+$\mathbf x(k)$; $\mathbf F$, $\mathbf G$, $\mathbf H$ & state; state-space matrices & \code{to\_ss}\\
+$f(\cdot)$, $v(k)$ & static nonlinearity of a block-oriented model, intermediate signal & \\
+\bottomrule
+\end{longtable}
+
+\subsection*{Fuzzy models}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+symbol & meaning & code\\
+\midrule\endhead
+$A$, $\mu_A(x)$ & fuzzy set and its membership function & \code{MembershipFunction}\\
+$R_i$, $c$ & the $i$-th rule; number of rules & \code{Rule}, \code{n\_rules}\\
+$\bz$ & scheduling vector: the variables of the antecedents & \code{antecedent\_features}, \code{scheduling}\\
+$\bx$ & input vector of a static model; variables of the consequents & \code{X}\\
+$A_{i,j}$ & fuzzy set of variable $j$ in rule $i$ & \\
+$w_i(\bz)$ & degree of fulfillment of rule $i$ & \code{degrees}\\
+$\beta_i(\bz)$ & normalized degree of fulfillment, $w_i/\sum_lw_l$ & \code{firing\_strengths}\\
+$y_i$ & output of the consequent of rule $i$ & \code{local\_outputs}\\
+$\ba_i$, $b_i$ & coefficients and offset of an affine consequent & \code{Affine}\\
+$\btheta_i$, $\btheta$ & consequent parameters of rule $i$; of all rules stacked & \code{theta\_}\\
+$v_l$ & peak (core) of a fuzzy set; node of a Delaunay model & \code{peak}\\
+\bottomrule
+\end{longtable}
+
+\subsection*{Identification and control}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+symbol & meaning & code\\
+\midrule\endhead
+$N$ & number of data samples & \\
+$\boldsymbol\Phi$, $\mathbf Y$ & regressor matrix, target vector & \\
+$\mathbf G\btheta\le\mathbf h$, $\mathbf G_e\btheta=\mathbf h_e$ & prior knowledge as linear constraints & \code{LinearConstraints}\\
+$H_{p1}$, $H_p$, $H_c$ & minimum and maximum prediction horizon, control horizon & \code{hp1}, \code{hp2}, \code{hc}\\
+$\Delta u(k)$ & input move $u(k)-u(k-1)$ & \\
+$\lambda$, $\mathbf Q$, $\boldsymbol\Lambda$ & move suppression; output and move weights & \code{lam}, \code{Q}\\
+$\mathbf p$, $\bTheta$ & free response; dynamic matrix of the forced response & \code{dynamic\_matrix}\\
+$J$ & cost function of a predictive controller & \\
+$\mathbf K_i$ & state-feedback gain of rule $i$ (PDC) & \code{pdc\_gains}\\
+\bottomrule
+\end{longtable}

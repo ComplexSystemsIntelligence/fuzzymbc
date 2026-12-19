@@ -4,8 +4,23 @@ import numpy as np
 import pytest
 
 from fuzzymbc import TSModel
-from fuzzymbc.fuzzy import (Affine, Constant, FuzzySystem, Gaussian, GeneralizedBell, Inference, LinguisticVariable,
-                            Rule, RuleBase, Sigmoid, Singleton, Term, Trapezoidal, Triangular, membership_function)
+from fuzzymbc.fuzzy import (
+    Affine,
+    Constant,
+    FuzzySystem,
+    Gaussian,
+    GeneralizedBell,
+    Inference,
+    LinguisticVariable,
+    Rule,
+    RuleBase,
+    Sigmoid,
+    Singleton,
+    Term,
+    Trapezoidal,
+    Triangular,
+    membership_function,
+)
 
 
 def test_membership_functions_shapes_and_derivatives():

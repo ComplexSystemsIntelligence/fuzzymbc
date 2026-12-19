@@ -1,0 +1,225 @@
+\chapter{Fuzzy models in the \pkg{} package}\label{ch:python}
+\begin{roadmap}
+This chapter shows how the objects of Chapter~\ref{ch:fuzzy} are represented in Python. One representation serves every fuzzy model of the package, whether it was written by an expert or identified from data: membership functions, linguistic variables, rules with their consequents, inference settings and the fuzzy system that combines them. The chapter first gives an overview of the package, then goes through the classes from the smallest to the largest, and ends with the estimators that identify models from data and return them in the same representation. Readers who only want to use the models in control can read Sections~\ref{sec:py-overview}, \ref{sec:py-system} and \ref{sec:py-identified}.
+\end{roadmap}
+
+\section{The structure of the package}\label{sec:py-overview}
+\pkg{} is organized in layers (\cref{fig:py-layers}). Each layer uses only the layers below it, and every layer can be used on its own.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=2.5mm, every node/.append style={font=\small}]
+  \node[fz, minimum width=118mm, text width=114mm] (l1) {\textbf{fuzzymbc.fuzzy} -- membership functions, linguistic variables, rules, Mamdani and Takagi--Sugeno inference (\code{FuzzySystem})};
+  \node[mdl, minimum width=118mm, text width=114mm, above=of l1] (l2) {\textbf{static models} -- \code{TSModel} (grid or clustering antecedents, local/global estimation), \code{MMFModel} (Delaunay partition); \code{model.system\_} returns a \code{FuzzySystem}};
+  \node[mdl, minimum width=118mm, text width=114mm, above=of l2] (l3) {\textbf{fuzzymbc.dynamic} -- the \code{DynamicModel} interface: \code{FuzzyNARX}, \code{FuzzyHammerstein}, \code{HFCM}, \code{ARXModel}; prediction, simulation, forecasting, local linearization, steady states};
+  \node[data, minimum width=118mm, text width=114mm, above=of l3] (l4) {\textbf{fuzzymbc.identify} -- least squares under constraints, prior knowledge (stability, gain, monotonicity), structure selection, online learning};
+  \node[ctrl, minimum width=118mm, text width=114mm, above=of l4] (l5) {\textbf{fuzzymbc.control} -- inverse model and IMC, predictive control (GPC, DMC, fuzzy and nonlinear MPC, multivariable MPC), adaptive MPC, PDC; closed-loop simulation};
+  \node[block, minimum width=118mm, text width=114mm, above=of l5] (l6) {\textbf{fuzzymbc.processes, datasets, plotting, analysis} -- simulators of the case studies, data of the book, figures, stability analysis};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The layers of the \pkg{} package.]{The layers of the \pkg{} package. The fuzzy-system core at the bottom is shared by all models; the dynamic models present one interface to identification and control.}
+\label{fig:py-layers}
+\end{figure}
+
+Three design decisions run through the package.
+\begin{enumerate}
+\item \textbf{One representation for fuzzy systems.} A fuzzy model is a \code{FuzzySystem}: input variables with terms, a rule base, an output and inference settings. Identification methods produce such objects; they can be printed, inspected, edited and evaluated.
+\item \textbf{One interface for dynamic models.} Every dynamic model answers the same questions (one-step prediction, simulation, multi-step forecast, local linear model, steady state). Controllers use only these methods, so any model can be plugged into any controller.
+\item \textbf{scikit-learn conventions.} Estimators are configured in the constructor, fitted with \code{fit}, and keep the fitted quantities in attributes ending with an underscore (\code{theta\_}, \code{system\_}); they can be cloned, cross-validated and put into pipelines.
+\end{enumerate}
+
+\section{Membership functions}\label{sec:py-sets}
+A membership function is an object of one of the classes of \cref{tab:py-mfs}. It is called like a function on numbers or arrays, and it knows its derivative, its core, support and peak.
+
+\begin{table}[htbp]\centering\small
+\caption{Membership function classes of \code{fuzzymbc.fuzzy}.}\label{tab:py-mfs}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+class & parameters & remark\\
+\midrule
+\code{Triangular(a, b, c)} & feet $a,c$, peak $b$ & piecewise linear\\
+\code{Trapezoidal(a, b, c, d)} & feet $a,d$, core $[b,c]$ & $\pm\infty$ for shoulders\\
+\code{Gaussian(center, sigma)} & center $v$, width $\sigma$ & smooth, never zero\\
+\code{GeneralizedBell(a, b, center)} & width, steepness, center & flat top\\
+\code{Sigmoid(slope, center)} & slope $s$, center $v$ & open shoulder\\
+\code{Singleton(value)} & the point $x_0$ & crisp value, Mamdani outputs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Every membership function offers the same methods:
+\begin{itemize}
+\item \code{mf(x)}: the membership degrees, for a number or an array;
+\item \code{mf.derivative(x)}: $d\mu/dx$, exact for the piecewise linear and the Gaussian sets;
+\item \code{mf.params}: the parameters as a dictionary, \code{mf.with\_params(...)} a copy with changed parameters;
+\item \code{mf.core}, \code{mf.support}, \code{mf.peak}, \code{mf.alpha\_cut(alpha)};
+\item \code{mf.label}: the linguistic term the set represents.
+\end{itemize}
+
+\section{Linguistic variables}\label{sec:py-variables}
+A \code{LinguisticVariable} has a name, a list of terms (membership functions with labels), a universe and a unit. It is created either term by term or with a factory:
+\begin{itemize}
+\item \code{LinguisticVariable(name, [Triangular(...), ...])} or with a dictionary \code{\{"low": Triangular(...), ...\}};
+\item \code{LinguisticVariable.ruspini(name, peaks, labels)}: a Ruspini partition of triangles with open shoulders at the ends;
+\item \code{LinguisticVariable.uniform(name, lo, hi, n)}: the same with equidistant peaks;
+\item \code{LinguisticVariable.gaussian(name, centers, sigmas, labels)}: Gaussian terms.
+\end{itemize}
+Its methods fuzzify values (\code{membership(x)} returns an array with one column per term, \code{fuzzify(x)} a dictionary for one value), give access to the terms by position or by label (\code{T["warm"]}), test the partition of unity (\code{is\_ruspini()}) and plot the terms (\code{plot()}). The variable of \cref{fig:fz-partitions} is created and used as follows:
+\pysnippet{examples/00_fuzzy_systems/plot_01_membership_functions.py}{sets}
+
+\section{Rules and consequents}\label{sec:py-rules}
+A \code{Rule} has an antecedent, a consequent and a weight. The antecedent is a dictionary from variable names to term labels; a variable not listed does not constrain the rule. The consequent is one of three classes, one for each kind of rule (\cref{tab:py-consequents}).
+
+\begin{table}[htbp]\centering\small
+\caption{Consequent classes and the models they define.}\label{tab:py-consequents}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
+\toprule
+consequent & then-part & model type\\
+\midrule
+\code{Term("PS")} & $y$ is PS (a term of the output variable) & Mamdani\\
+\code{Constant(2.5)} & $y=2.5$ & zero-order Takagi--Sugeno\\
+\code{Affine(\{"x1": 0.4, "x2": -1\},}\newline\code{\ \ \ \ \ \ \ 3.0)} & $y=0.4x_1-x_2+3$ & first-order Takagi--Sugeno\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+An affine consequent names its variables explicitly, so the consequent variables need not be the antecedent variables: a dynamic model has a few scheduling variables in the antecedents and all regressors in the consequents (Chapter~\ref{ch:dynfuzzy}). A \code{RuleBase} is an ordered list of rules; \code{RuleBase.grid(terms, consequent)} creates a complete rule table from the term lists of the inputs and a function that returns the consequent of each combination. This is how the nine rules of the PD-type controller of \cref{ex:fpd} were written:
+\begin{lstlisting}
+def consequent(t):
+    return Term(out[level[t["e"]] + level[t["Δe"]]])
+
+rules = RuleBase.grid({"e": labels3, "Δe": labels3}, consequent)
+\end{lstlisting}
+\code{print(rule\_base)} lists the rules in words, \code{rule\_base.table()} returns a table (a \code{pandas.DataFrame}).
+
+\section{Inference and the fuzzy system}\label{sec:py-system}
+The \code{Inference} object holds the choices of Section~\ref{sec:mamdani} (\cref{tab:py-inference}); its defaults are the product t-norm and, for Mamdani systems, minimum implication, maximum aggregation and centroid defuzzification. Takagi--Sugeno systems use only the t-norm.
+
+\begin{table}[htbp]\centering\small
+\caption{Settings of the inference (\code{Inference}).}\label{tab:py-inference}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+setting & options & used by\\
+\midrule
+\code{and\_} & \code{"prod"}, \code{"min"} & all systems\\
+\code{implication} & \code{"min"} (clipping), \code{"prod"} (scaling) & Mamdani\\
+\code{aggregation} & \code{"max"}, \code{"sum"} & Mamdani\\
+\code{defuzzification} & \code{"centroid"}, \code{"bisector"}, \code{"mom"}, \code{"som"}, \code{"lom"}, \code{"height"} & Mamdani\\
+\code{resolution} & number of points of the output universe & Mamdani\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A \code{FuzzySystem} combines the input variables, the rule base, the output and the inference settings. Its kind (\code{"mamdani"}, \code{"ts0"} or \code{"ts1"}) follows from the consequents of the rules. \Cref{fig:py-eval} shows how it evaluates an input, and \cref{tab:py-system} lists its methods.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=4mm and 6mm, every node/.append style={font=\small}]
+  \node[data, text width=18mm] (X) {\code{X}\\$(N\times n)$};
+  \node[block, right=of X, text width=26mm] (m) {\code{memberships(X)}\\one array per input};
+  \node[block, right=of m, text width=24mm] (w) {\code{degrees(X)}\\$w_i$, $(N\times c)$};
+  \node[block, right=of w, text width=24mm] (b) {\code{firing\_strengths}\\$\beta_i$, $(N\times c)$};
+  \node[mdl, below=8mm of b, text width=24mm] (l) {\code{local\_outputs}\\$y_i$, $(N\times c)$};
+  \node[result, right=of b, text width=16mm] (y) {\code{predict}\\$\hat y$, $(N)$};
+  \node[ctrl, below=8mm of w, text width=24mm] (mm) {Mamdani:\\\code{output\_set},\\\code{defuzzify}};
+  \draw[arrow] (X) -- (m);
+  \draw[arrow] (m) -- (w);
+  \draw[arrow] (w) -- (b);
+  \draw[arrow] (b) -- (y);
+  \draw[arrow] (l) -| (y);
+  \draw[arrow] (w) -- (mm);
+  \draw[arrow] (mm.east) -- ++(0.3,0) |- ($(y.south)+(-0.3,0)$);
+  \draw[arrow] (X.south) |- (l.west);
+  \node[note, below=2mm of l, text width=40mm] {TS: $\hat y=\sum_i\beta_iy_i$};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[How a \code{FuzzySystem} evaluates its input.]{How a \code{FuzzySystem} evaluates its input. Every intermediate result of the inference is available as a method, which is what the figures of Chapter~\ref{ch:fuzzy} use.}
+\label{fig:py-eval}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\caption{Methods of \code{FuzzySystem}.}\label{tab:py-system}
+\begin{tabular}{p{0.36\textwidth}p{0.56\textwidth}}
+\toprule
+method & result\\
+\midrule
+\code{predict(X)} (or \code{fs(X)}) & crisp outputs for the rows of \code{X}\\
+\code{memberships(X)}, \code{degrees(X)}, \code{firing\_strengths(X)} & the inference steps 1 and 2: memberships, degrees of fulfillment $w_i$, normalized $\beta_i$\\
+\code{local\_outputs(X)} & TS: outputs of the rule consequents $y_i$\\
+\code{rule\_outputs(x)}, \code{output\_set(x)} & Mamdani: implied sets of the rules and their aggregation\\
+\code{jacobian(X, method)} & derivative of the output, \code{"taylor"} or \code{"lpv"} (Section~\ref{sec:local-global})\\
+\code{linearize(x0, method)} & slope and offset of the affine approximation at \code{x0}\\
+\code{invert(target, x, index)} & the value of input \code{index} that gives the output \code{target}\\
+\code{local\_models()} & TS: coefficients and offsets of the rules\\
+\code{rule\_table()}, \code{print(fs)} & the rule base as a table or in words\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[A model written by an expert]\label{ex:byhand}
+The outlet temperature of a water heater rises with the heating power $Q$, and more steeply at low flow $F$, because the water stays longer in the heater. Three rules with the flow as scheduling variable and the power in the consequents express this:
+\pysnippet{examples/00_fuzzy_systems/plot_07_build_by_hand.py}{byhand}
+The model answers the questions a controller asks: its output at an operating point, its local gain and the power that gives a desired temperature. At $F=55$~l/h and $Q=800$~W the model predicts $T=\res{hand_T}\,^\circ$C, the local gain is $\res{hand_gain}$~K/W, and $\res{hand_Q40}$~W give $40\,^\circ$C (\cref{fig:py-byhand}):
+\pysnippet{examples/00_fuzzy_systems/plot_07_build_by_hand.py}{use}
+\end{example}
+
+\exfig{00_fuzzy_systems/plot_07_build_by_hand_1}[A Takagi--Sugeno model written by hand.]{A Takagi--Sugeno model written by hand. (a) The terms of the scheduling variable, the flow. (b) The model output against the flow for three heating powers, and the inverse: the power that gives $40\,^\circ$C at 55~l/h.}{py-byhand}
+
+\section{Identified models in the same representation}\label{sec:py-identified}
+The estimators of the package identify fuzzy models from data. \code{TSModel} is the central one; its main parameters (\cref{tab:py-tsmodel}) say how the antecedents are found, which variables enter the antecedents and the consequents, and how the consequents are estimated.
+
+\begin{table}[htbp]\centering\small
+\caption{Main parameters of \code{TSModel}.}\label{tab:py-tsmodel}
+\begin{tabular}{p{0.28\textwidth}p{0.64\textwidth}}
+\toprule
+parameter & meaning\\
+\midrule
+\code{antecedent} & \code{None}/\code{"grid"}: Ruspini grid on the data range; \code{"gk"}, \code{"gg"}, \code{"mgg"}: fuzzy clustering (Chapter~\ref{ch:antecedents}); or an antecedent object written by hand\\
+\code{n\_sets}, \code{n\_rules} & terms per variable of a grid; number of clusters (rules)\\
+\code{antecedent\_features} & columns of \code{X} in the antecedents (the scheduling variables $\mathbf z$)\\
+\code{consequent\_features} & columns of \code{X} in the affine consequents ($\mathbf x$)\\
+\code{order} & 0 (constants) or 1 (affine consequents)\\
+\code{estimation} & \code{"local"}, \code{"global"} or \code{"combined"} least squares (Chapter~\ref{ch:prior})\\
+\code{constraints} & prior knowledge as linear constraints on the consequents (Chapter~\ref{ch:prior})\\
+\code{feature\_names} & names of the columns, used in the rules\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+After fitting, \code{model.system\_} (or \code{model.to\_system(output\_name=...)}) returns the identified model as a \code{FuzzySystem}: grid antecedents become linguistic variables with their triangular terms; clustering antecedents become Gaussian terms, one per rule and variable; the consequents become \code{Constant} or \code{Affine} objects. Conversely, \code{TSModel.from\_system(fs)} turns a Takagi--Sugeno system into an estimator object, so a model written by an expert can be refined with data, constrained, or used in the dynamic models and controllers.
+
+\begin{example}[Reading and editing an identified model]\label{ex:py-identified}
+The steady-state characteristic of the pH reactor of the book (the titration curve, Appendix~\ref{sec:ph}) is identified with four rules by Gustafson--Kessel clustering:
+\pysnippet{examples/00_fuzzy_systems/plot_06_python_representation.py}{identify}
+The printed rule base reads ``if $F$ is A1 then pH $=0.0966\,F-39.9$'' and so on: four local lines, one of them steep in the neutralization region. Since the model is an ordinary \code{FuzzySystem}, a rule can be changed by hand, here the slope of the rule of the largest flows is tripled around its center:
+\pysnippet{examples/00_fuzzy_systems/plot_06_python_representation.py}{edit}
+\Cref{fig:py-identified} shows the normalized degrees of fulfillment of the four rules, the local lines and the two models.
+\end{example}
+
+\exfig[0.8\textwidth]{00_fuzzy_systems/plot_06_python_representation_1}[An identified model read as a rule base.]{An identified model read as a rule base. Top: the normalized degrees of fulfillment of the four rules found by clustering. Bottom: the titration data, the local models of the rules (dotted), the model output and the model after one rule was edited by hand.}{py-identified}
+
+The other static estimator, \code{MMFModel}, uses multivariate membership functions on a Delaunay triangulation (Chapter~\ref{ch:mmf}); its rules are the nodes of the triangulation, and it offers the same evaluation, linearization and inversion methods. The dynamic models of Chapter~\ref{ch:dynfuzzy} contain a static model, usually a \code{TSModel}, and feed it with past inputs and outputs.
+
+\section{Conventions}\label{sec:py-conventions}
+\begin{itemize}
+\item \textbf{Arrays.} Inputs are matrices with one row per sample and one column per variable; outputs of single-output models are vectors. Histories of dynamic models are ordered with the oldest sample first.
+\item \textbf{Names.} Variables are referred to by name in rules and by column in estimators; \code{feature\_names} connects the two.
+\item \textbf{Interpretation.} Every model records in \code{interpretation\_} whether its rules may be read as local models (\code{"local"}) or only as a whole (\code{"global"}); the controllers use it to choose the linearization (Section~\ref{sec:local-global}).
+\item \textbf{Data source.} Data sets carry a flag \code{measured}; figures made from simulated data are labeled.
+\end{itemize}
+
+\begin{summarybox}{The fuzzy-system representation}
+\begin{itemize}
+\item Membership function classes with parameters, derivatives, core and support; \code{LinguisticVariable} for partitions.
+\item \code{Rule} with antecedent dictionary and \code{Term}, \code{Constant} or \code{Affine} consequent; \code{RuleBase.grid} for rule tables.
+\item \code{FuzzySystem} evaluates Mamdani and TS systems step by step, linearizes and inverts them.
+\item Identified models are \code{FuzzySystem}s too (\code{model.system\_}), and \code{TSModel.from\_system} goes back.
+\end{itemize}
+\end{summarybox}
+
+\section*{Questions}
+\begin{enumerate}
+\item Build the three-rule model of \cref{ex:byhand} with Gaussian terms instead of the Ruspini partition. How does the inverse at 55~l/h change?
+\item Write the PD-type controller of \cref{ex:fpd} as a zero-order TS system (constants at the peaks of the output terms) and compare its control surface with the Mamdani version.
+\item Identify the titration curve of \cref{ex:py-identified} with a grid of six terms and print the rules. Which rule has the largest slope?
+\end{enumerate}

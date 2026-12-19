@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use fuzzymbc, please cite it as below, together with the original publications of the methods you use."
 type: software
 title: "fuzzymbc: fuzzy model based control in Python"
-version: "1.0.0"
+version: "1.1.0"
 date-released: 2026-12-19
 license: MIT
 repository-code: "https://github.com/ComplexSystemsIntelligence/fuzzymbc"

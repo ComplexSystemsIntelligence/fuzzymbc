@@ -1,10 +1,26 @@
 \chapter{Identification of block-oriented fuzzy models}\label{ch:block}
 \begin{roadmap}
-Block-oriented models separate a static nonlinearity from linear dynamics, which matches the physics of many process units and lets steady-state and dynamic knowledge enter separately. This chapter identifies the two block-oriented fuzzy models of Chapter~\ref{ch:dynamic}: the hybrid fuzzy convolution model from steady states and step tests, and the fuzzy Hammerstein model from input--output data with monotonicity constraints, by two algorithms. Both are applied to the electrical water heater, whose controllers follow in Chapter~\ref{ch:blockcontrol}.
+Block-oriented models separate a static nonlinearity from linear dynamics, which matches the physics of many process units and lets steady-state and dynamic knowledge enter separately. This chapter identifies the two block-oriented fuzzy models of Section~\ref{sec:fuzzy-block}: the hybrid fuzzy convolution model from steady states and step tests, and the fuzzy Hammerstein model from input--output data with monotonicity constraints, by two algorithms. Both are applied to the electrical water heater, whose controllers follow in Chapter~\ref{ch:blockcontrol}.
 \end{roadmap}
 
 \section{Problem and idea}
 The outlet temperature of an electrical water heater depends on the heating signal through the static characteristic of the heating power and on the flow rate, which changes both the gain and the residence time. A black-box model would have to learn all of this from dynamic data. A block-oriented model needs much less: the static part from steady states (measured or computed), the dynamic part from a few step tests or from residence-time knowledge.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 8mm, every node/.append style={font=\small, text width=34mm}]
+  \node[data] (ss) {steady states\\$(u_s,\mathbf d,y_s)$: measured or from balances};
+  \node[data, below=of ss] (st) {step tests at several operating points};
+  \node[fz, right=of ss] (f) {static fuzzy model $f_s(u,\mathbf d)$ (grid, Ruspini)};
+  \node[sys, right=of st] (h) {normalized impulse response $h_j(\mathbf d)$};
+  \node[mdl, right=of f, yshift=-7mm] (m) {HFCM\\$\hat y=f_s\bigl(\sum_jh_ju(k-j),\mathbf d\bigr)$};
+  \draw[arrow] (ss) -- (f); \draw[arrow] (st) -- (h); \draw[arrow] (f) -- (m); \draw[arrow] (h) -- (m);
+  \node[note, below=2mm of h, text width=50mm] {differences of step responses divided by the gain; residence-time density fitted};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Identification of the hybrid fuzzy convolution model.]{The two parts of the HFCM come from different information: the static part from steady states, the dynamic part from step tests or residence-time knowledge.}
+\label{fig:block-hfcm-id}
+\end{figure}
 
 \section{Identification of the HFCM}
 The HFCM \eqref{eq:hfcmv} has two parts identified separately \cite{abonyi:2000:hfcm}:
@@ -15,6 +31,8 @@ The HFCM \eqref{eq:hfcmv} has two parts identified separately \cite{abonyi:2000:
 
 \section{Identification of the fuzzy Hammerstein model}
 The FH model \eqref{eq:fh} is bilinear in its parameters: the products $b_jd_l$ appear. Two algorithms are used \cite{abonyi:2000:fh}.
+
+The bilinearity has a simple meaning: the model output does not change if the linear part is multiplied by a number $s$ and the static part divided by it. The scaling is fixed by normalizing the linear part to unit static gain, which also makes the static values the steady states of the process.
 
 \paragraph{Alternating optimization.} For fixed static values $d_l$ the linear part is a linear regression in $(a_i,b_j)$ on the intermediate signal $v$; for fixed dynamics the static values are a linear regression on the filtered memberships $\sum_jb_j\mu_l(u(k-n_k-j))$, with linear constraints for monotonicity ($d_l\le d_{l+1}$) and bounds. The two steps alternate until the error stops decreasing; convergence is slow along the scaling direction $b_j\to sb_j$, $d_l\to d_l/s$, which the final normalization to unit static gain removes.
 
@@ -54,3 +72,10 @@ Six triangular sets on the heating signal and a second-order linear part are ide
 
 \section{Further reading}
 The HFCM and its identification are described in \cite{abonyi:2000:hfcm}, the fuzzy Hammerstein model and both identification algorithms in \cite{abonyi:2000:fh}. Block-oriented models within the general landscape of nonlinear identification are discussed in \cite{schoukens:2019}.
+
+\section*{Questions}
+\begin{enumerate}
+\item Why do normalized impulse responses coincide for different heating signals at constant flow, but not for different flows?
+\item Explain the scaling ambiguity of the fuzzy Hammerstein model and how normalization removes it.
+\item Which parameters of the fuzzy Hammerstein model would you constrain if you knew that the outlet temperature rises with the heating signal?
+\end{enumerate}

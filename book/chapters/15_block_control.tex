@@ -4,10 +4,30 @@ The structure of block-oriented models simplifies their use in control. The hybr
 \end{roadmap}
 
 \section{Problem and idea}
-If the nonlinearity of a model is static and invertible, it can be cancelled: the controller computes what the static block should deliver and inverts it to obtain the input. For the HFCM the static part is the steady-state map; for the FH model the static part acts on the input. The dynamics left are linear, and linear predictive control applies.
+If the nonlinearity of a model is static and invertible, it can be cancelled: the controller computes what the static block should deliver and inverts it to obtain the input. For the HFCM the static part is the steady-state map; for the FH model the static part acts on the input. The dynamics left are linear, and linear predictive control applies (\cref{fig:block-cancel}). Compared with the general fuzzy MPC of Chapter~\ref{ch:mpc}, nothing has to be linearized: the cancellation is exact wherever the static map is invertible.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm and 8mm]
+  \node[ctrl] (mpc) {linear MPC\\on $v$};
+  \node[fz, right=of mpc] (inv) {$f^{-1}$\\static inverse};
+  \node[fz, right=of inv] (f) {$f$\\static};
+  \node[sys, right=of f] (g) {linear\\dynamics};
+  \draw[sig] ([xshift=-9mm]mpc.west) node[left,lbl]{$w$} -- (mpc);
+  \draw[sig] (mpc) -- node[above,lbl]{$v$} (inv);
+  \draw[sig] (inv) -- node[above,lbl]{$u$} (f);
+  \draw[sig] (f) -- node[above,lbl]{$v$} (g);
+  \draw[sig] (g.east) -- ++(8mm,0) node[right,lbl]{$y$};
+  \draw[decorate,decoration={brace,amplitude=5pt},fcgray] ([yshift=4mm]f.north west) -- node[above=5pt,lbl]{Hammerstein process / model} ([yshift=4mm]g.north east);
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},fcgray] ([yshift=-4mm]inv.south west) -- node[below=5pt,lbl]{$f\circ f^{-1}=$ identity: linear loop seen by the MPC} ([yshift=-4mm]f.south east);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Cancelling the static nonlinearity of a Hammerstein model.]{Cancelling the static nonlinearity of a (fuzzy) Hammerstein model. The predictive controller works on the intermediate variable $v$, for which the model is linear; the inverse of the static map converts $v$ into the input $u$.}
+\label{fig:block-cancel}
+\end{figure}
 
 \section{The predictor--corrector controller}
-The predictor--corrector controller (PCC) \cite{abonyi:1999:pcc} is the special case of predictive control with $H_c=1$ and $H_{p1}=H_{p2}=H_p$: the input is held constant and chosen so that the predicted output reaches the set point $H_p$ samples ahead. With the hybrid HFCM prediction \eqref{eq:hfcmhybrid}, referenced at $u_s=f_s^{-1}(y(k))$, the control law is explicit:
+The predictor--corrector controller (PCC) \cite{abonyi:1999:pcc} is the special case of predictive control with $H_c=1$ and $H_{p1}=H_p=H_p$: the input is held constant and chosen so that the predicted output reaches the set point $H_p$ samples ahead. With the hybrid HFCM prediction \eqref{eq:hfcmhybrid}, referenced at $u_s=f_s^{-1}(y(k))$, the control law is explicit:
 \begin{equation}\label{eq:pcc}
 u(k)=\frac{\big(w(k+H_p)-y(k)\big)/K_s(u_s)+u_s-\sum_{i=H_p+1}^{N}h_iu(k-i+H_p)}{\sum_{i=1}^{H_p}h_i}.
 \end{equation}
@@ -52,3 +72,10 @@ The FH model of Example~4.13 in the GPC with input bounds and a rate limit $|\De
 
 \section{Further reading}
 The PCC with the Wiener fuzzy convolution model is described in \cite{abonyi:1999:pcc}, GPC with the HFCM in \cite{abonyi:2000:hfcmpc}, and FH-model based MPC with constraint handling in \cite{abonyi:2000:fh}.
+
+\section*{Questions}
+\begin{enumerate}
+\item Why does the PCC need no optimization? Which tuning parameter remains?
+\item Why do rate constraints on $u$ not map to fixed bounds on $\Delta v$?
+\item When would the cancellation of the static nonlinearity fail?
+\end{enumerate}

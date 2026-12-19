@@ -4,13 +4,31 @@ Multivariable processes add interaction and directionality to nonlinearity. This
 \end{roadmap}
 
 \section{Problem and idea}
-The gain of a high-purity distillation column changes by orders of magnitude with the product purities, and the column is ill-conditioned: moves of reflux and boilup in the same direction (the low-gain direction) change the purities far less than moves in opposite directions (the high-gain direction). Open-loop experiments excite the high-gain direction almost exclusively, so a model identified from them cannot predict the low-gain behavior that a controller needs \cite{skogestad:1997}. Two pieces of knowledge solve the problem: the gain depends on the impurities, so they are the scheduling variables; and a closed-loop experiment with randomly changing set points excites both directions.
+The gain of a high-purity distillation column changes by orders of magnitude with the product purities, and the column is ill-conditioned: moves of reflux and boilup in the same direction (the low-gain direction) change the purities far less than moves in opposite directions (the high-gain direction). Open-loop experiments excite the high-gain direction almost exclusively (\cref{fig:mimo-directions}), so a model identified from them cannot predict the low-gain behavior that a controller needs \cite{skogestad:1997}. Two pieces of knowledge solve the problem: the gain depends on the impurities, so they are the scheduling variables; and a closed-loop experiment with randomly changing set points excites both directions.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[->,fcgray] (0,0) -- (5.2,0) node[below left,lbl]{$\Delta L$};
+  \draw[->,fcgray] (0,0) -- (0,4.2) node[left,lbl]{$\Delta V$};
+  \draw[->,fcgray] (0,0) -- (-0.2,0);
+  \begin{scope}[shift={(2.6,2.1)}]
+    \draw[fcverm,very thick,->] (0,0) -- (1.2,1.2) node[above right,lbl]{same direction: low gain};
+    \draw[fcblue,very thick,->] (0,0) -- (1.2,-1.2) node[below right,lbl]{opposite: high gain};
+    \draw[fcgray,dashed,rotate=-45] (0,0) ellipse (2.0 and 0.35);
+    \node[note,text width=40mm,anchor=west] at (2.4,0.1) {open-loop data: mostly along the high-gain direction};
+  \end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Directionality of a distillation column.]{Directionality of a high-purity distillation column. Moving reflux $L$ and boilup $V$ together changes the purities little (low gain); moving them in opposite directions changes them a lot (high gain). A model must be identified from data that excite both directions.}
+\label{fig:mimo-directions}
+\end{figure}
 
 \section{MIMO TS model with shared rules}
 The rules are defined on the top and bottom impurities, $y_1=1-x_D$ and $y_2=x_B$, with four triangular sets on each (cores $0.0025$, $0.005$, $0.01$, $0.0125$), which gives 16 rules
-\begin{equation}
-R_{i_1i_2}:\ \text{if } y_1(k-1) \text{ is } A_{1,i_1} \text{ and } y_2(k-1) \text{ is } A_{2,i_2} \text{ then } \mathbf y(k)=\sum_{j=1}^{n_a}\mathbf A_j^{i_1i_2}\mathbf y(k-j)+\sum_{j=1}^{n_b}\mathbf B_j^{i_1i_2}\mathbf u(k-j)+\mathbf c^{i_1i_2}
-\end{equation}
+\begin{multline}
+R_{i_1i_2}:\ \text{if } y_1(k-1) \text{ is } A_{1,i_1} \text{ and } y_2(k-1) \text{ is } A_{2,i_2}\\ \text{ then } \by(k)=\sum_{j=1}^{n_a}\mathbf A_{i_1i_2,j}\,\by(k-j)+\sum_{j=1}^{n_b}\mathbf B_{i_1i_2,j}\,\bu(k-j)+\mathbf c_{i_1i_2}
+\end{multline}
 with inputs $\mathbf u=[L,\ V]\T$. The consequents are estimated by local weighted least squares, which decouples per rule and per output. The local MIMO models are then directly usable by the LPV-type predictive controller.
 
 \paragraph{Reproducing the first edition.} The closed-loop identification data of the first edition (10\,000 samples, 2~min) are distributed with \pkg{}. Their file stores $\mathbf y(k+1)$ and $\mathbf u(k)$ in the same row; with this alignment the local estimates of \pkg{} reproduce the coefficients of the MATLAB model of the first edition to five digits, which the test-suite checks.
@@ -31,3 +49,10 @@ The book's second-order local models ($n_a=n_b=2$) predict the column best on ne
 
 \section{Further reading}
 Skogestad's tutorial \cite{skogestad:1997} explains the dynamics and directionality of distillation columns; the column model of Appendix~\ref{sec:column} is his column A. MIMO TS models identified by fuzzy clustering are treated in \cite{abonyi:2007:cluster}.
+
+\section*{Questions}
+\begin{enumerate}
+\item Why do the impurities, and not the reflux and the boilup, schedule the rules of the column model?
+\item Why does a closed-loop experiment with changing set points excite the low-gain direction?
+\item What would you do with the unstable local models at the corners of the grid if the controller had to operate there?
+\end{enumerate}

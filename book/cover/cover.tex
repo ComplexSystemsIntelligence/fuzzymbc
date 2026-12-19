@@ -17,7 +17,7 @@
 \noindent\begin{tikzpicture}[remember picture, overlay, x=1cm, y=1cm]
   \begin{scope}[shift={(current page.south west)}]
     \fill[fcnavy] (0,0) rectangle (21,29.7);
-    % artwork: constrained MMF model of the pH reactor computed by fuzzymbc
+    % artwork: a Takagi--Sugeno rule base of the pH titration curve computed by fuzzymbc
     \begin{scope}[shift={(-0.3,10.2)}]
       \clip (0.3,0) rectangle (21.3,19.5);
       \input{cover_art}
@@ -50,8 +50,8 @@
           font=\fontsize{11.5}{16}\selectfont] at (2.9,20.6) {%
       {\fcbold\fontsize{15}{19}\selectfont From data and process knowledge to model-based control\par}
       \vspace{10pt}
-      Fuzzy models describe a nonlinear process as a set of local models blended by membership functions, so they can be read, constrained by what is known about the process, and used directly for control. This second edition, rewritten around an open-source Python package, follows the whole path: Takagi--Sugeno, Delaunay-based (MMF), Hammerstein and Wiener-type fuzzy models; identification by clustering, orthogonal least squares, constrained quadratic programming, and online learning; and the controllers built on them.\par\vspace{6pt}
-      The control part covers inverse-model and internal-model control, predictive functional control, fuzzy predictive control with local linearization, full nonlinear model predictive control, multivariable MPC of a distillation column, adaptive control with prior knowledge, and stability analysis with parallel distributed compensation designed by linear matrix inequalities.\par\vspace{6pt}
+      Fuzzy models describe a nonlinear process by rules: in every operating region a simple local model, and fuzzy sets that blend them smoothly. Such models can be read, checked against what engineers know, and used directly inside a controller. This second edition is a textbook that starts from the basics: fuzzy sets, rule bases, Mamdani and Takagi--Sugeno inference, local and global interpretation, linearization and inversion, discrete-time dynamic models, scheduling variables, and block-oriented Hammerstein and Wiener structures.\par\vspace{6pt}
+      It then shows how to identify fuzzy models from data, first principles and expert knowledge, and how to design controllers from them: inverse-model and internal model control, model predictive control explained step by step (prediction and control horizons, free and forced response, constraints), nonlinear and multivariable MPC, adaptive grey-box control, and stability-guaranteed parallel distributed compensation.\par\vspace{6pt}
       Every example of the first edition is reproduced, generalized and extended in {\plexmono fuzzymbc}, which follows the scikit-learn interface and works together with {\plexmono fuzzyclust}, {\plexmono python-control} and other open tools. Each figure is produced by an example script; the scripts run as Jupyter notebooks.};
     \node[anchor=south west, inner sep=0, text=fclight, align=left, font=\fcmedium\fontsize{10}{14}\selectfont] at (2.9,2.0)
       {{\plexmono pip install git+https://github.com/ComplexSystemsIntelligence/fuzzymbc}\\complexsystemsintelligence.github.io/fuzzymbc};

@@ -6,14 +6,33 @@ When the process changes, the model must follow. This chapter combines the recur
 \section{Problem and idea}
 Recursive least squares adapts the consequents of a TS model from the data of the closed loop. Closed-loop data, however, are poorly exciting: the controller keeps the process near the set point, and the adapted parameters may drift into physically meaningless regions --- unstable local models, gains of the wrong sign --- although the one-step prediction stays good. Projecting the estimate onto the constraints keeps the model physically sound and the controller well behaved.
 
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}
+  \node[ctrl] (c) at (0,0) {fuzzy MPC};
+  \node[sys] (p) at (4.2,0) {process\\(changing)};
+  \node[mdl] (r) at (3.0,-2.0) {RLS + projection\\onto prior knowledge};
+  \draw[sig] (-1.8,0) node[left,lbl]{$w$} -- (c);
+  \draw[sig] (c) -- node[above,lbl,pos=0.3]{$u$} (p);
+  \draw[sig] (p.east) -- ++(1.2,0) node[right,lbl]{$y$};
+  \draw[sig] (2.0,0) -- (2.0,-1.55);
+  \draw[sig] ($(p.east)+(0.6,0)$) |- (r.east);
+  \draw[sig] (r.west) -| node[pos=0.75,left,lbl]{$\btheta(k)$} (c.south);
+  \fill (2.0,0) circle (1.3pt); \fill ($(p.east)+(0.6,0)$) circle (1.3pt);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Adaptive grey-box predictive control.]{Adaptive grey-box predictive control. The consequent parameters are updated from closed-loop data and projected onto the set allowed by prior knowledge before the controller uses them.}
+\label{fig:adaptive-loop}
+\end{figure}
+
 \section{Recursive grey-box adaptation}
-After every sample the regression row of the new data point is formed with the current firing strengths (global or local objective, Chapter~\ref{ch:prior}), the parameters are updated by RLS with forgetting \eqref{eq:rls}, and, if the estimate violates the prior knowledge, it is replaced by its projection \eqref{eq:projection} in the metric of the RLS covariance. The projected model is used by the fuzzy MPC of Chapter~\ref{ch:mpc} at the next sample.
+After every sample the regression row of the new data point is formed with the current firing strengths (global or local objective, Chapter~\ref{ch:prior}), the parameters are updated by RLS with forgetting \eqref{eq:rls}, and, if the estimate violates the prior knowledge, it is replaced by its projection \eqref{eq:projection} in the metric of the RLS covariance. The projected model is used by the fuzzy MPC of Chapter~\ref{ch:mpc} at the next sample (\cref{fig:adaptive-loop}). The forgetting factor sets the memory of the estimator: with $\lambda_f=0.99$ the last about $1/(1-\lambda_f)=100$ samples dominate the estimate.
 
 \begin{algobox}{Adaptive grey-box fuzzy MPC}{adaptive}
-\KwIn{fuzzy NARX model, constraints $\mathcal C$, forgetting factor $\lambda$}
+\KwIn{fuzzy NARX model, constraints $\mathcal C$, forgetting factor $\lambda_f$}
 \For{every sample $k$}{
-update $\boldsymbol\theta$, $\mathbf P$ by RLS with the regressor of the previous sample and $y(k)$\;
-\If{$\boldsymbol\theta\notin\mathcal C$}{$\boldsymbol\theta\leftarrow\arg\min_{\boldsymbol\vartheta\in\mathcal C}(\boldsymbol\vartheta-\boldsymbol\theta)\T\mathbf P^{-1}(\boldsymbol\vartheta-\boldsymbol\theta)$\;}
+update $\btheta$, $\mathbf P$ by RLS with the regressor of the previous sample and $y(k)$\;
+\If{$\btheta\notin\mathcal C$}{$\btheta\leftarrow\arg\min_{\boldsymbol\vartheta\in\mathcal C}(\boldsymbol\vartheta-\btheta)\T\mathbf P^{-1}(\boldsymbol\vartheta-\btheta)$\;}
 compute $u(k)$ by the fuzzy MPC with the adapted model\;}
 \end{algobox}
 \index{adaptive control}\index{grey-box adaptation}\index{AdaptiveFuzzyMPC@\code{AdaptiveFuzzyMPC}}
@@ -33,3 +52,10 @@ A TS model of the two-tank process (five rules on the level, second-order local 
 
 \section{Further reading}
 Constrained recursive identification of fuzzy models is described in \cite{abonyi:2000:prior}; evolving models, which also adapt the rule base, in Chapter~\ref{ch:online}.
+
+\section*{Questions}
+\begin{enumerate}
+\item Why are closed-loop data poorly exciting, and what does this do to the RLS estimate?
+\item Why is the projection computed in the metric of the RLS covariance and not in the Euclidean one?
+\item How would you choose the forgetting factor for a process that drifts slowly over a day, sampled every 10~s?
+\end{enumerate}

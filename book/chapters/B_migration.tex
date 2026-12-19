@@ -3,7 +3,7 @@ The programs of the first edition were MATLAB scripts and Simulink diagrams, one
 
 \begin{table}[htbp]\centering\small
 \caption{MATLAB example folders and the corresponding gallery scripts of \pkg.}\label{tab:migration-ex}
-\begin{tabular}{lll}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.3\textwidth}l>{\raggedright\arraybackslash}X@{}}
 \toprule
 MATLAB folder & example & \pkg{} gallery script\\
 \midrule
@@ -24,12 +24,12 @@ MATLAB folder & example & \pkg{} gallery script\\
 \texttt{E5\_2\_IMC\_Liq} & 5.2 & \texttt{09\_inverse\_control/plot\_02\_liquid\_level\_inverse.py}\\
 \texttt{E5\_3\_MPC\_Appl} & 5.3--5.9 & \texttt{10\_}\dots\texttt{13\_}\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \begin{table}[htbp]\centering\small
 \caption{MATLAB functions and their \pkg{} counterparts.}\label{tab:migration-fn}
-\begin{tabular}{lp{0.55\textwidth}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 MATLAB & \pkg\\
 \midrule
@@ -50,7 +50,7 @@ MATLAB & \pkg\\
 \texttt{pHsolve}, \texttt{cola\_lv}, \texttt{colamod} & \code{PHProcess}, \code{DistillationColumn}\\
 \texttt{rajz*}, \texttt{plotres*}, \texttt{stacplot} & \code{fuzzymbc.plotting}\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 Three conventions differ from the MATLAB code. Regressors follow \texttt{fuzzyclust}: the regression vector of a NARX model is $[y(k-1),\dots,y(k-n_a),u(k-n_k),\dots]$, assembled by \code{make\_regressors}. All estimators follow the \texttt{scikit-learn} interface (\code{fit}, \code{predict}, \code{get\_params}), so they can be cloned, cross-validated and placed in pipelines. Quadratic programs are solved by OSQP instead of \texttt{quadprog}; the results agree with the MATLAB coefficients of the first edition to the solver tolerance (the regression test \texttt{tests/data/matlab\_fmodel.npz}).
