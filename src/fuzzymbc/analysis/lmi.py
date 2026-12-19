@@ -52,6 +52,7 @@ def common_lyapunov(A_list, margin: float = 1e-6, solver=None):
     n = np.asarray(A_list[0]).shape[0]
     P = cp.Variable((n, n), symmetric=True)
     cons = [P >> np.eye(n)]
+    # the scale of P is free: P >= I only normalizes it
     for A in A_list:
         A = np.asarray(A, float)
         cons.append(A.T @ P @ A - P << -margin * np.eye(n))
@@ -62,8 +63,13 @@ def common_lyapunov(A_list, margin: float = 1e-6, solver=None):
     return np.asarray(P.value)
 
 
-def pdc_gains(A_list, B_list, decay: float = 1.0, margin: float = 1e-6, solver=None):
+def pdc_gains(A_list, B_list, decay: float = 1.0, margin: float = 1e-6, small_gains: bool = True, solver=None):
     """PDC state-feedback gains ``K_i`` (``u = -sum h_i K_i x``) and the Lyapunov matrix ``P``.
+
+    With ``small_gains`` the LMIs are solved with the objective
+    :math:`\sum_i\|\mathbf M_i\|_F` (and :math:`\mathbf X\succeq\mathbf I`),
+    which returns the least aggressive gains that achieve the decay rate;
+    otherwise any feasible point is returned.
 
     Returns ``(K, P)`` with ``K`` of shape ``(c, m, n)``, or ``(None, None)`` when infeasible.
     """
@@ -88,7 +94,12 @@ def pdc_gains(A_list, B_list, decay: float = 1.0, margin: float = 1e-6, solver=N
             G = 0.5 * (A_list[i] @ X - B_list[i] @ M[j] + A_list[j] @ X - B_list[j] @ M[i])
             S = block(G)
             cons.append(0.5 * (S + S.T) >> 0)
-    prob = cp.Problem(cp.Minimize(0), cons)
+    if small_gains:
+        cons.append(X >> np.eye(n))
+        obj = cp.Minimize(sum(cp.norm(Mi, "fro") for Mi in M))
+    else:
+        obj = cp.Minimize(0)
+    prob = cp.Problem(obj, cons)
     prob.solve(solver=solver)
     if prob.status not in ("optimal", "optimal_inaccurate"):
         return None, None

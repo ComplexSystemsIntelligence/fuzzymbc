@@ -320,16 +320,17 @@ class DistillationColumn(Process):
 class LiquidLevelTank(Process):
     r"""Liquid level rig of Appendix A.4: :math:`A\,dh/dt=F-c\sqrt h`.
 
-    :math:`A=10\ \mathrm{cm}^2`, :math:`c=1`, level :math:`h\in[0,100]` cm,
-    inflow :math:`F\in[0,15]`; sampling time 10 s.
+    :math:`A=10\ \mathrm{cm}^2`, :math:`c=1`, level :math:`h\in[0,100]` cm
+    (the tank overflows at ``h_max`` = 100 cm), inflow :math:`F\in[0,15]`;
+    sampling time 10 s.
     """
 
     dt = 10.0
     input_names = ["F"]
     output_names = ["h"]
 
-    def __init__(self, x0=None, area=10.0, c=1.0, dt=10.0):
-        self.area, self.c, self.dt = area, c, dt
+    def __init__(self, x0=None, area=10.0, c=1.0, dt=10.0, h_max=100.0):
+        self.area, self.c, self.dt, self.h_max = area, c, dt, h_max
         self.u0 = np.array([np.sqrt(50.0) * c])
         self.u_min, self.u_max = np.array([0.0]), np.array([15.0])
         super().__init__(x0)
@@ -338,14 +339,22 @@ class LiquidLevelTank(Process):
         return np.array([50.0])
 
     def rhs(self, t, x, u, d):
-        return np.array([(float(u[0]) - self.c * np.sqrt(max(x[0], 0.0))) / self.area])
+        dh = (float(u[0]) - self.c * np.sqrt(max(x[0], 0.0))) / self.area
+        if x[0] >= self.h_max and dh > 0:        # overflow
+            dh = 0.0
+        return np.array([dh])
+
+    def step(self, u, d=None):
+        y = super().step(u, d)
+        self.x = np.minimum(self.x, self.h_max)
+        return np.minimum(y, self.h_max)
 
     def output(self, x, d=None):
-        return np.array([x[0]])
+        return np.array([min(x[0], self.h_max)])
 
     def steady_state_state(self, u=None, d=None, x_guess=None):
         u = self.u0 if u is None else np.atleast_1d(u)
-        return np.array([(float(u[0]) / self.c) ** 2])
+        return np.array([min((float(u[0]) / self.c) ** 2, self.h_max)])
 
 
 class TwoTankSystem(Process):
