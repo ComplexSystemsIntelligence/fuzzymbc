@@ -37,7 +37,8 @@ def rule_poles(narx):
             gain = arx.dcgain.ravel()
         except np.linalg.LinAlgError:
             gain = np.full(narx.n_outputs_ * narx.n_inputs_, np.nan)
-        rows.append({"rule": i + 1, "max |pole|": float(np.max(np.abs(poles))), "stable": bool(np.all(np.abs(poles) < 1)),
+        rows.append({"rule": i + 1, "max |pole|": float(np.max(np.abs(poles))),
+                     "stable": bool(np.all(np.abs(poles) < 1)),
                      "poles": np.round(poles, 4), "static gain": np.round(gain, 4)})
     return pd.DataFrame(rows).set_index("rule")
 

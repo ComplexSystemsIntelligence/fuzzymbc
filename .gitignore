@@ -52,3 +52,6 @@ book/cover/*.fls
 book/cover/*.fdb_latexmk
 book/generated/
 src/fuzzymbc/__pycache__/
+book/_build_epub/
+book/_build_web/
+docs/api/

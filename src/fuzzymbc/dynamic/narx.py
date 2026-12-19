@@ -280,7 +280,9 @@ class FuzzyNARX(RegressorMixin, BaseEstimator):
         for j in range(self.n_inputs_):
             e = np.zeros_like(us)
             e[j] = h
-            G[:, j] = (np.atleast_1d(self.steady_state(us + e, y0)) - np.atleast_1d(self.steady_state(us - e, y0))) / (2 * h)
+            hi = np.atleast_1d(self.steady_state(us + e, y0))
+            lo = np.atleast_1d(self.steady_state(us - e, y0))
+            G[:, j] = (hi - lo) / (2 * h)
         return G
 
     def steady_state_curve(self, us_grid):

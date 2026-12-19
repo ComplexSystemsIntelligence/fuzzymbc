@@ -9,8 +9,8 @@
 **fuzzymbc** identifies fuzzy models of nonlinear dynamical systems from data
 *and* process knowledge, and uses them for control. It is the Python successor
 of the MATLAB programs of *Fuzzy Model Identification for Control* (J. Abonyi,
-Birkhäuser, 2003); the companion book, *Fuzzy Model Identification and Control
-in Python*, reproduces every example of the first edition and adds the methods
+Birkhäuser, 2003); the companion book, *Fuzzy Model Identification for Control*,
+second edition in Python, reproduces every example of the first edition and adds the methods
 developed since. The package is a member of the
 [abonyilab](https://www.abonyilab.com) Python toolset: it uses
 [fuzzyclust](https://github.com/ComplexSystemsIntelligence/fuzzyclust) for
@@ -32,8 +32,8 @@ solves its quadratic programs with OSQP and exports models to
 ## Installation
 
 ```bash
-pip install fuzzymbc            # core
-pip install "fuzzymbc[lmi]"     # + CVXPY for LMI stability analysis and PDC design
+pip install "git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"            # core
+pip install "fuzzymbc[lmi] @ git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"   # + CVXPY for LMI stability analysis and PDC design
 ```
 
 Python ≥ 3.10; depends on numpy, scipy, scikit-learn ≥ 1.6, pandas, matplotlib,

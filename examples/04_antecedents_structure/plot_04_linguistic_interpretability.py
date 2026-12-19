@@ -20,7 +20,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from fuzzymbc import Partition, RuleAntecedent, TSModel
-from fuzzymbc.plotting import PALETTE, plot_memberships
+from fuzzymbc.plotting import plot_memberships
 
 rng = np.random.default_rng(0)
 x = rng.uniform(0, 10, 300)

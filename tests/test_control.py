@@ -3,8 +3,15 @@
 import numpy as np
 
 from fuzzymbc import FuzzyNARX, Partition, RuleAntecedent, TSModel
-from fuzzymbc.control import (DMC, FuzzyMPC, InverseModelController, LinearMPC, PIController, dynamic_matrix,
-                              simulate_closed_loop)
+from fuzzymbc.control import (
+    DMC,
+    FuzzyMPC,
+    InverseModelController,
+    LinearMPC,
+    PIController,
+    dynamic_matrix,
+    simulate_closed_loop,
+)
 from fuzzymbc.processes import HammersteinSystem, LiquidLevelTank
 
 

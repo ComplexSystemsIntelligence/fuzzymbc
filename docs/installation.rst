@@ -7,17 +7,19 @@ and fuzzyclust (≥ 1.0).
 
 .. code-block:: bash
 
-   pip install fuzzymbc
+   pip install "git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"
+
+The package is distributed from GitHub; it is not on PyPI.
 
 Optional extras
 ---------------
 
 .. code-block:: bash
 
-   pip install "fuzzymbc[lmi]"     # CVXPY for LMI-based stability analysis and PDC design
-   pip install "fuzzymbc[test]"    # pytest and friends
-   pip install "fuzzymbc[docs]"    # build this documentation
-   pip install "fuzzymbc[dev]"     # everything, plus ruff, build and twine
+   pip install "fuzzymbc[lmi] @ git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"    # CVXPY for LMI-based stability analysis and PDC design
+   pip install "fuzzymbc[test] @ git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"   # pytest and friends
+   pip install "fuzzymbc[docs] @ git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"   # build this documentation
+   pip install "fuzzymbc[dev] @ git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"    # everything, plus ruff and build
 
 From source
 -----------

@@ -1,5 +1,7 @@
 """Write LaTeX tables from structured example results (book/generated/table_*.tex)."""
-import json, pathlib
+import json
+import pathlib
+
 ROOT = pathlib.Path(__file__).resolve().parent
 RES = ROOT / "generated" / "results"
 

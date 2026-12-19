@@ -1,6 +1,6 @@
-# On a published GitHub release (tag vX.Y): build the distributions, upload
-# them to PyPI through trusted publishing, and attach them and the book PDF to
-# the release. Zenodo archives the release and assigns it a DOI.
+# On a published GitHub release (tag vX.Y): build the distributions and attach
+# them and the book (PDF, EPUB) to the release. The package is distributed from
+# GitHub only; it is not uploaded to PyPI.
 name: release
 
 on:
@@ -29,21 +29,6 @@ jobs:
         with:
           name: dist
           path: dist/
-
-  pypi:
-    needs: dist
-    runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/project/fuzzymbc/
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
 
   assets:
     needs: dist

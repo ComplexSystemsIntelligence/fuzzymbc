@@ -1,6 +1,11 @@
 """Identification: consequents, prior-knowledge constraints, structure, evolving and gradient-trained models."""
-from .consequents import (LinearConstraints, estimate_consequents, project_onto_constraints, recursive_least_squares,
-                          regression_matrices)
+from .consequents import (
+                          LinearConstraints,
+                          estimate_consequents,
+                          project_onto_constraints,
+                          recursive_least_squares,
+                          regression_matrices,
+)
 from .constraints import arx_constraints, bounds_constraints, grid_monotonicity, stability_conditions
 from .evolving import EvolvingTS
 from .gradient import GradientTSK

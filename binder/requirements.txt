@@ -7,4 +7,4 @@ osqp>=1.0
 control>=0.10
 fuzzyclust>=1.0
 cvxpy
-fuzzymbc
+git+https://github.com/ComplexSystemsIntelligence/fuzzymbc

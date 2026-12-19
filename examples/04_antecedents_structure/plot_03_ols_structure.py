@@ -16,7 +16,6 @@ shown on the Box–Jenkins furnace data (measured):
 
 # %%
 import matplotlib.pyplot as plt
-import numpy as np
 
 from fuzzymbc import TSModel, make_regressors
 from fuzzymbc.datasets import load_box_jenkins

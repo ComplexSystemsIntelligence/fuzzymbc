@@ -68,7 +68,9 @@ def _cum(hc, m):
 
 def solve_gpc_qp(Theta, p, w, Qdiag, Ldiag, u_prev, hc, u_min=None, u_max=None, du_max=None,
                  y_min=None, y_max=None, x0=None):
-    r"""Solve one GPC step: :math:`\min\|\boldsymbol\Theta\Delta\mathbf U+\mathbf p-\mathbf w\|^2_Q+\|\Delta\mathbf U\|^2_\Lambda`.
+    r"""Solve one GPC step.
+
+    :math:`\min\|\boldsymbol\Theta\Delta\mathbf U+\mathbf p-\mathbf w\|^2_Q+\|\Delta\mathbf U\|^2_\Lambda`.
 
     Returns the move sequence :math:`\Delta\mathbf U` (``hc * m``) and a status string.
     """
@@ -321,7 +323,7 @@ class FuzzyMPC(_MPCBase):
         J = cost(dU, Y)
         it = 0
         status = "nmpc"
-        for it in range(1, self.max_iter + 1):
+        for it in range(1, self.max_iter + 1):  # noqa: B007  (the iteration count is reported)
             Th = np.zeros((len(Y), n))
             for j in range(n):
                 e = np.zeros(n)

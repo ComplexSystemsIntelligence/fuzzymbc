@@ -159,7 +159,8 @@ class FuzzyHammerstein(RegressorMixin, BaseEstimator):
                            cons_d.b if cons_d.A.size else None, lb=cons_d.lb, ub=cons_d.ub)
             d = res.x
             self.history_.append(float(np.mean((td - Xd @ d) ** 2)))
-            if len(self.history_) > 1 and abs(self.history_[-2] - self.history_[-1]) <= self.tol * max(self.history_[-1], 1e-300):
+            if len(self.history_) > 1 and (abs(self.history_[-2] - self.history_[-1])
+                                           <= self.tol * max(self.history_[-1], 1e-300)):
                 break
         self._set(a, b, d)
 

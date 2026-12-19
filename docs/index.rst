@@ -62,7 +62,8 @@ Quick start
 
 .. code-block:: bash
 
-   pip install fuzzymbc            # pip install "fuzzymbc[lmi]" for PDC design
+   pip install "git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"
+   # with CVXPY for PDC design: pip install "fuzzymbc[lmi] @ git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"
 
 .. code-block:: python
 
@@ -88,7 +89,7 @@ Where to go next
 * :doc:`installation`: requirements and optional extras.
 * :doc:`auto_examples/index`: the **example gallery**: every example of the
   first edition and the new methods, one runnable script each.
-* :doc:`book`: the **book** *Fuzzy Model Identification and Control in Python*.
+* :doc:`book`: the **book** *Fuzzy Model Identification for Control* (second edition): online, PDF and EPUB.
 * :doc:`api/index`: the API reference.
 * :doc:`migration`: coming from the MATLAB programs.
 

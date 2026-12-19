@@ -19,7 +19,7 @@ import numpy as np
 
 from ..identify.consequents import LinearConstraints, project_onto_constraints, regression_matrices
 from .base import Controller, History
-from .mpc import FuzzyMPC, _MPCBase, disturbance_response, dynamic_matrix, solve_gpc_qp
+from .mpc import FuzzyMPC, _MPCBase, disturbance_response, dynamic_matrix
 
 __all__ = ["InverseModelController", "PredictorCorrector", "FuzzyHammersteinMPC", "AdaptiveFuzzyMPC"]
 

@@ -17,8 +17,7 @@ the :math:`y(k)` direction and to decrease in the :math:`u(k-2)` direction.
 import matplotlib.pyplot as plt
 import numpy as np
 
-from fuzzymbc import TSModel
-from fuzzymbc import grid_monotonicity
+from fuzzymbc import TSModel, grid_monotonicity
 from fuzzymbc.datasets import load_box_jenkins
 from fuzzymbc.identify import bounds_constraints
 from fuzzymbc.plotting import plot_surface, tag_data_source

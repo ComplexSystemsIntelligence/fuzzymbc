@@ -15,7 +15,6 @@ set-point changes. Simulated process.
 """
 
 # %%
-import matplotlib.pyplot as plt
 import numpy as np
 
 from fuzzymbc import FuzzyNARX, MMFModel, Partition, RuleAntecedent, TSModel

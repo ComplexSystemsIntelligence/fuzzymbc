@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from fuzzymbc import MMFModel
-from fuzzymbc.plotting import PANNON_BLUE, PALETTE
+from fuzzymbc.plotting import PALETTE, PANNON_BLUE
 
 # [snippet:mmf]
 nodes = np.array([[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]], float)

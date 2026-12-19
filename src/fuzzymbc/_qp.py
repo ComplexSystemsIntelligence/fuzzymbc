@@ -17,12 +17,11 @@ the result is accurate enough for parameter estimation as well.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import contextlib
 import io
 import os
 import sys
+from dataclasses import dataclass
 
 import numpy as np
 import scipy.sparse as sp

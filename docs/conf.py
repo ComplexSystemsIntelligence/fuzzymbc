@@ -75,22 +75,27 @@ sphinx_gallery_conf = {
         "use_jupyter_lab": True,
     },
     "promote_jupyter_magic": True,
-    "first_notebook_cell": "%pip install -q fuzzymbc",
+    "first_notebook_cell": "%pip install -q git+https://github.com/ComplexSystemsIntelligence/fuzzymbc",
     "default_thumb_file": os.path.join(os.path.dirname(__file__), "_static", "logo.png"),
 }
 from sphinx_gallery.sorting import ExplicitOrder  # noqa: E402
 
 sphinx_gallery_conf["subsection_order"] = ExplicitOrder(
     [
-        "../examples/01_clustering",
-        "../examples/02_visualization",
-        "../examples/06_extensions",
-        "../examples/05_graph",
-        "../examples/03_models",
-        "../examples/04_timeseries",
-        "../examples/07_relational",
-        "../examples/08_data_realities",
-        "../examples/09_beyond_unsupervised",
+        "../examples/01_structures",
+        "../examples/02_dynamic",
+        "../examples/03_prior_knowledge",
+        "../examples/04_antecedents_structure",
+        "../examples/05_mmf",
+        "../examples/06_block_oriented",
+        "../examples/07_mimo",
+        "../examples/08_online_learning",
+        "../examples/09_inverse_control",
+        "../examples/10_predictive_control",
+        "../examples/11_multivariable_mpc",
+        "../examples/12_block_oriented_control",
+        "../examples/13_adaptive_control",
+        "../examples/14_stability_pdc",
     ]
 )
 

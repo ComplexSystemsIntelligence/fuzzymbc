@@ -64,7 +64,7 @@ def common_lyapunov(A_list, margin: float = 1e-6, solver=None):
 
 
 def pdc_gains(A_list, B_list, decay: float = 1.0, margin: float = 1e-6, small_gains: bool = True, solver=None):
-    """PDC state-feedback gains ``K_i`` (``u = -sum h_i K_i x``) and the Lyapunov matrix ``P``.
+    r"""PDC state-feedback gains ``K_i`` (``u = -sum h_i K_i x``) and the Lyapunov matrix ``P``.
 
     With ``small_gains`` the LMIs are solved with the objective
     :math:`\sum_i\|\mathbf M_i\|_F` (and :math:`\mathbf X\succeq\mathbf I`),

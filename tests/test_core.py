@@ -3,8 +3,19 @@
 import numpy as np
 import pytest
 
-from fuzzymbc import (ARXModel, FuzzyNARX, GaussianAntecedent, LinearConstraints, MMFModel, Partition, RuleAntecedent,
-                      TSModel, arx_constraints, estimate_consequents, grid_monotonicity)
+from fuzzymbc import (
+    ARXModel,
+    FuzzyNARX,
+    GaussianAntecedent,
+    LinearConstraints,
+    MMFModel,
+    Partition,
+    RuleAntecedent,
+    TSModel,
+    arx_constraints,
+    estimate_consequents,
+    grid_monotonicity,
+)
 from fuzzymbc.identify import project_onto_constraints, recursive_least_squares, stability_conditions
 
 

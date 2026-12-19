@@ -43,16 +43,20 @@ dependencies = [
 [project.optional-dependencies]
 lmi = ["cvxpy>=1.4"]
 benchmarks = ["nonlinear-benchmarks>=1.0"]
-docs = ["sphinx>=7", "pydata-sphinx-theme", "sphinx-gallery>=0.15", "numpydoc", "myst-parser", "sphinx-copybutton"]
+docs = ["sphinx>=7", "pydata-sphinx-theme", "sphinx-gallery>=0.15", "numpydoc", "myst-parser", "sphinx-copybutton",
+        "sphinx-design", "cvxpy>=1.4"]
+book = ["cvxpy>=1.4", "beautifulsoup4", "lxml", "pillow"]
 test = ["pytest>=7", "pytest-cov", "cvxpy>=1.4"]
-dev = ["fuzzymbc[lmi,docs,test]", "ruff", "build", "twine"]
+dev = ["fuzzymbc[lmi,docs,test]", "ruff", "build"]
 
 [project.urls]
 Homepage = "https://github.com/ComplexSystemsIntelligence/fuzzymbc"
 Documentation = "https://complexsystemsintelligence.github.io/fuzzymbc"
 Repository = "https://github.com/ComplexSystemsIntelligence/fuzzymbc"
 Issues = "https://github.com/ComplexSystemsIntelligence/fuzzymbc/issues"
+"Book (online)" = "https://complexsystemsintelligence.github.io/fuzzymbc/book/"
 "Book (PDF)" = "https://complexsystemsintelligence.github.io/fuzzymbc/fuzzymbc-book.pdf"
+Changelog = "https://github.com/ComplexSystemsIntelligence/fuzzymbc/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fuzzymbc"]
@@ -72,7 +76,8 @@ src = ["src", "tests", "examples"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "NPY"]
-ignore = ["E741", "B028"]
+ignore = ["E741", "B028", "B905"]
 
 [tool.ruff.lint.per-file-ignores]
-"examples/**" = ["E402", "E501"]
+"examples/**" = ["E402", "E501", "E731"]
+"book/**" = ["E501", "E702", "E731"]

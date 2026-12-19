@@ -18,10 +18,15 @@ processes  first-principles simulators of the case studies
 datasets   data of the 2003 book and external benchmarks
 """
 
-from .dynamic import (HFCM, ARXModel, FirstOrderIRM, FuzzyHammerstein, FuzzyNARX, GammaIRM, TabulatedIRM,
-                      make_regressors)
-from .identify import (EvolvingTS, GradientTSK, LinearConstraints, arx_constraints, estimate_consequents,
-                       grid_monotonicity)
+from .dynamic import HFCM, ARXModel, FirstOrderIRM, FuzzyHammerstein, FuzzyNARX, GammaIRM, TabulatedIRM, make_regressors
+from .identify import (
+                      EvolvingTS,
+                      GradientTSK,
+                      LinearConstraints,
+                      arx_constraints,
+                      estimate_consequents,
+                      grid_monotonicity,
+)
 from .membership import FuzzySet, GaussianAntecedent, Partition, RuleAntecedent
 from .mmf import MMFModel
 from .ts import TSModel

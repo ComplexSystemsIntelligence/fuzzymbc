@@ -5,7 +5,7 @@ import pathlib
 import numpy as np
 
 from fuzzymbc import HFCM, FirstOrderIRM, FuzzyHammerstein, FuzzyNARX, Partition, RuleAntecedent, TSModel
-from fuzzymbc.datasets import (load_distillation_identification, load_ph_titration, load_water_heater_steady_states)
+from fuzzymbc.datasets import load_distillation_identification, load_ph_titration, load_water_heater_steady_states
 from fuzzymbc.processes import DistillationColumn, HammersteinSystem, PHProcess, WaterHeater
 
 DATA = pathlib.Path(__file__).parent / "data"

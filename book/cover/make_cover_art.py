@@ -8,8 +8,12 @@ the titration curve, the operating points of the data and the nodes are drawn on
 Output: cover_art.tex, TikZ commands in cm (0..W, 0..H).
 """
 from __future__ import annotations
-import pathlib, sys
+
+import pathlib
+import sys
+
 import numpy as np
+
 from fuzzymbc import MMFModel
 from fuzzymbc.datasets import load_ph_identification, load_ph_titration
 from fuzzymbc.mmf import stability_gain_constraints
