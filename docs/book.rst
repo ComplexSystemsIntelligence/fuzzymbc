@@ -16,7 +16,7 @@ published under the CC BY 4.0 license.
 
 `Read it online <book/index.html>`__, with a link to Google Colab next to
 every figure computed by an example script, or download the
-`PDF <fuzzymbc-book.pdf>`__ (PAGES pages) or the `EPUB <fuzzymbc-book.epub>`__
+`PDF <fuzzymbc-book.pdf>`__ (268 pages) or the `EPUB <fuzzymbc-book.epub>`__
 for e-book readers. All three editions are generated from the same LaTeX
 source.
 
