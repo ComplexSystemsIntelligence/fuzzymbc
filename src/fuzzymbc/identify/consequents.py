@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .._qp import solve_qp
+from .._qp import QPError, solve_qp
 
 __all__ = [
     "LinearConstraints", "regression_matrices", "estimate_consequents",
@@ -198,7 +198,7 @@ def estimate_consequents(B, Xe, Y, estimation: str = "global", local_weight: flo
             res = solve_qp(H, f, cons.A if cons.A.size else None, cons.b if cons.A.size else None,
                            cons.Aeq if cons.Aeq.size else None, cons.beq if cons.Aeq.size else None,
                            cons.lb, cons.ub)
-            th = res.x
+            th = res.checked("constrained consequent estimation")
             info.append(res)
         theta[:, :, o] = th.reshape(c, p1)
     return (theta, info) if return_info else theta
@@ -252,11 +252,14 @@ def project_onto_constraints(theta, P, constraints: LinearConstraints):
     if constraints.A.size == 0 and constraints.lb is None and constraints.ub is None:
         L, cvec = constraints.Aeq, constraints.beq
         H = L @ P @ L.T
-        return theta - P @ L.T @ np.linalg.solve(H, L @ theta - cvec)
+        out = theta - P @ L.T @ np.linalg.solve(H, L @ theta - cvec)
+        if not np.all(np.isfinite(out)):
+            raise QPError("projection onto the equality constraints failed")
+        return out
     W = np.linalg.pinv(P)
     W = 0.5 * (W + W.T)
     res = solve_qp(2 * W, -2 * W @ theta,
                    constraints.A if constraints.A.size else None, constraints.b if constraints.A.size else None,
                    constraints.Aeq if constraints.Aeq.size else None,
                    constraints.beq if constraints.Aeq.size else None, constraints.lb, constraints.ub)
-    return res.x
+    return res.checked("projection onto the constraints")

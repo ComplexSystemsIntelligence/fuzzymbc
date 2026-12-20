@@ -207,8 +207,8 @@ with $\btheta_i=[a_{i,1},\dots,a_{i,n_a},b_{i,1},\dots,b_{i,n_b},c_i]\T$. The pr
 \toprule
 knowledge & linear constraints on $\btheta_i$\\
 \midrule
-stability, $n_a=1$ & $-1<a_{i,1}<1$ (with $0\le a_{i,1}$: non-oscillating)\\
-stability, $n_a=2$ & $a_{i,2}\ge-1$, $a_{i,1}+a_{i,2}\le1$, $a_{i,2}-a_{i,1}\le1$\\
+stability, $n_a=1$ & $-1<a_{i,1}<1$ (with $0\le a_{i,1}$: no sign changes)\\
+stability, $n_a=2$ & $a_{i,2}>-1$, $a_{i,1}+a_{i,2}<1$, $a_{i,2}-a_{i,1}<1$\\
 sign of the gain & $\sum_jb_{i,j}\ge0$ (with stability)\\
 gain in $[K_{\min},K_{\max}]$ & $\sum_jb_{i,j}-K_{\min}(1-\sum_ja_{i,j})\ge0$, $\sum_jb_{i,j}-K_{\max}(1-\sum_ja_{i,j})\le0$\\
 time constant in $[T_{\min},T_{\max}]$, $n_a=1$ & $e^{-T_s/T_{\min}}\le a_{i,1}\le e^{-T_s/T_{\max}}$\\
@@ -220,7 +220,7 @@ monotone grid model & consequents increase along the terms of an input\\
 \end{table}
 
 \begin{description}
-\item[Stability.] For $n_a\le2$ the stability region of the autoregressive polynomial \eqref{eq:poles} is a triangle in the $(a_1,a_2)$ plane, described exactly by three linear inequalities (\cref{fig:ex44}). For higher orders the stability region is not convex; a sufficient linear condition is obtained by the bilinear transformation $z=(1+s)/(1-s)$, which turns stability into the Hurwitz property of a polynomial whose coefficients are linear in the $a_{i,j}$. The first edition combined the positivity of these coefficients with that of a shifted polynomial, which restricts the local models to non-oscillating poles, a conservative but sensible choice for overdamped processes (\code{stable="book"}).
+\item[Stability.] For first-order models the strict Schur region is an open interval. For second-order models it is the interior of a triangle in the $(a_1,a_2)$ plane, described by three strict linear inequalities (\cref{fig:ex44}). The strictness matters: the closed triangle contains polynomials with a root on the unit circle, for instance $a_1=1$, $a_2=0$, whose static gain $\sum_jb_j/(1-\sum_ja_j)$ is undefined. \pkg{} therefore imposes the inequalities with a small margin (\code{stable="exact"}). For higher orders the stability region is not convex. The first edition used linear inequalities obtained from the bilinear transformation $z=(1+s)/(1-s)$ and from a shifted polynomial (\code{stable="book"}). These legacy conditions impose additional restrictions and may admit complex poles; for orders above two they are not even sufficient (\cref{ex:stability-region}). We use them as a screening step and check the roots of every fitted polynomial explicitly (\code{rule\_poles}). Stable local models do not make the fuzzy model stable either: the interpolation of stable rules can be unstable, and Section~\ref{sec:quadratic-stability} gives the tools that do prove it.
 \item[Static gain.] With stability, $1-\sum_ja_{i,j}>0$, so $K_{\min}\le\sum_jb_{i,j}/(1-\sum_ja_{i,j})\le K_{\max}$ becomes two linear inequalities after multiplication by the positive denominator.
 \item[Settling time.] For first-order models the pole is $a_{i,1}=e^{-T_s/T_i}$, so bounds on the time constant are bounds on $a_{i,1}$. For second-order models a bound on the pole radius gives linear conditions on $(a_{i,1},a_{i,2})$.
 \item[Steady state.] The equilibrium output of rule $i$ at the input $u_s$ is $(u_s\sum_jb_{i,j}+c_i)/(1-\sum_ja_{i,j})$; bounds on it are linear after multiplication by $1-\sum_ja_{i,j}$.
@@ -279,15 +279,15 @@ moves the poorly determined directions and keeps the well determined ones, the r
 \begin{examplebox}[label=ex:hammerstein-prior]{Prior knowledge for a Hammerstein system (first edition, Example 4.2)}
 A two-rule fuzzy model of the Hammerstein system of \cref{ex:linearize-hammerstein} is identified from noisy data, once without and once with the knowledge that the process has one common dynamics (equal autoregressive coefficients in all rules) and is stable:
 \pysnippet{examples/03_prior_knowledge/plot_02_hammerstein_prior.py}{prior}
-Without the constraints the global estimate gives the two rules different dynamics ($a_{1,1}=\res{ex42_a_global_0}$ and $a_{2,1}=\res{ex42_a_global_1}$), although the process has one pole, 0.9. With them the dynamics are common ($a_{i,1}=\res{ex42_a_prior_0}$) and the steady state stays accurate (maximal error $\res{ex42_ss_err_prior}$, \cref{fig:ex42}). Two equality constraints remove a freedom that the data could not resolve.
+Without the constraints the global estimate gives the two rules different dynamics ($a_{1,1}=\res{ex42_a_global_0}$ and $a_{2,1}=\res{ex42_a_global_1}$), although the process has one pole, 0.9. With them the dynamics are common ($a_{i,1}=\res{ex42_a_prior_0}$) and the steady state stays accurate (maximal error $\res{ex42_ss_err_prior}$, \cref{fig:ex42}). One equality constraint, $a_{1,1}=a_{2,1}$, removes a freedom that the data could not resolve.
 \exfigbox{03_prior_knowledge/plot_02_hammerstein_prior_1}{Prior knowledge (common dynamics, stability) removes the physically meaningless freedom of the global estimate; the smoothed blend of the two linearizations is shown for reference.}{ex42}
 \end{examplebox}
 
 \begin{examplebox}[label=ex:stability-region]{Stability as linear constraints (first edition, Example 4.4)}
-For a second-order local model the three inequalities of \cref{tab:constraints} describe the stability triangle exactly. The example draws random parameter pairs and checks them against the poles:
+For a second-order local model the three strict inequalities of \cref{tab:constraints} describe the stability triangle exactly. The example draws random parameter pairs and checks them against the poles:
 \pysnippet{examples/03_prior_knowledge/plot_03_stability_region.py}{regions}
-For all pairs the exact triangle coincides with stability (\res{ex44_exact_ok}); every pair inside the more restrictive conditions of the first edition is stable (\res{ex44_book_ok}), and these pairs have real, positive poles (\cref{fig:ex44}).
-\exfigbox[0.62\linewidth]{03_prior_knowledge/plot_03_stability_region_1}{The stability triangle of a second-order local model is described exactly by three linear inequalities; the conditions of the first edition select its non-oscillating part.}{ex44}
+For all pairs the exact triangle coincides with stability (\res{ex44_exact_ok}). Every pair inside the more restrictive conditions of the first edition is stable (\res{ex44_book_ok}), but these conditions do not exclude oscillation: \res{ex44_book_complex}\,\% of the admitted pairs have complex poles, for instance $\ba=(0.3,-0.1)$ with the poles $0.15\pm0.278i$ (\cref{fig:ex44}). For higher orders the legacy conditions lose even their stability guarantee. The fourth-order polynomial with $\ba=(2,-2.98,1.98,-0.494)$ satisfies all of them with the margin $\res{ex44_a4_margin}$, yet its poles $0.5\pm1.199i$ and $0.5\pm0.207i$ have the spectral radius $\res{ex44_a4_rho}$. This is why the roots of every fitted polynomial are checked after a constrained estimation.
+\exfigbox[0.62\linewidth]{03_prior_knowledge/plot_03_stability_region_1}{The stability triangle of a second-order local model is described exactly by three strict linear inequalities; the conditions of the first edition select an inner part of it, which still contains complex poles.}{ex44}
 \end{examplebox}
 
 \begin{examplebox}[label=ex:rig]{Measured data and prior knowledge: the liquid level rig (first edition, Examples 4.5--4.6)}

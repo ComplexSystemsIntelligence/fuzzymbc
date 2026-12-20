@@ -1,0 +1,11 @@
+\chapter*{How this book was made}\label{ch:making}
+\addcontentsline{toc}{chapter}{How this book was made}
+This edition was written with the help of generative artificial intelligence, and the reader should know how.
+
+\paragraph{The source.} The scientific content comes from the first edition \cite{abonyi:2003}, from the papers on which it was based, and from the later work of the author and his colleagues cited in the text. The MATLAB code and the data sets of the first edition served as the reference against which the new software was tested.
+
+\paragraph{The role of the AI system.} The Python package \pkg{}, its tests and example scripts, the \LaTeX\ source of the text, the TikZ drawings and the web and e-book editions were drafted with Claude, a large language model of Anthropic, working in an agentic environment in which it wrote and ran code. The author set the goals, the structure and the didactic principles of the book, decided what to keep, rewrote, corrected and extended the drafts in several rounds of revision, and is responsible for every statement in the book. Neither the text nor the code was published without being checked.
+
+\paragraph{How the content was checked.} Three safeguards stand between a plausible sentence and a correct one. First, no computed number in the text is typed by hand: every figure and every numerical result is produced by an example script and inserted into the text automatically, so the text and the code cannot drift apart. Second, the package has an automated test suite, which also compares its results with those of the original MATLAB code. Third, an independent expert reviewed the complete book and the package, re-ran the examples and checked the claims; the corrections of this review are included in version~1.2.1. Where results come from simulated processes rather than measurements, the text and the figures say so.
+
+\paragraph{What this means for the reader.} AI assistance made it possible to rewrite a monograph of 2003 as an open textbook with a tested software package in a short time; it did not replace scientific judgement. If you find an error, please report it on the issue tracker of the repository (\url{https://github.com/ComplexSystemsIntelligence/fuzzymbc/issues}); corrected versions are published on the web site.

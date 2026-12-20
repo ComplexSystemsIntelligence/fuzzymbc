@@ -53,9 +53,9 @@ fine = TSModel(
 models["local, 6 rules"] = FuzzyNARX(fine, na=1, nb=1).fit(u, y)
 # [/snippet:identify]
 
-us = np.linspace(1.0, 2.0, 41)[
-    1:-1
-]  # interior points (one-sided derivatives at the cores)
+# interior points of a grid with step 0.025 (one-sided derivatives at
+# the cores); the maximal errors refer to this grid
+us = np.linspace(1.0, 2.0, 41)[1:-1]
 tables = {est: operating_point_analysis(m, us) for est, m in models.items()}
 
 fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))

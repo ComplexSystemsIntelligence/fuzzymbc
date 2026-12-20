@@ -100,6 +100,17 @@ class FuzzyModelMixin:
 
         for k in sign:
             roots.append(brentq(g, grid[k], grid[k + 1], xtol=1e-12))
+        if not roots:
+            # touching roots (no sign change, e.g. a kink or a tangent): refine the local minima of |r|
+            from scipy.optimize import minimize_scalar
+
+            a = np.abs(r)
+            scale = 1e-9 * (1.0 + abs(float(target)) + float(np.max(a)))
+            for k in np.flatnonzero((a[1:-1] <= a[:-2]) & (a[1:-1] <= a[2:])) + 1:
+                sol = minimize_scalar(lambda v: abs(g(v)), bounds=(grid[k - 1], grid[k + 1]),
+                                      method="bounded", options={"xatol": 1e-13})
+                if abs(g(sol.x)) <= scale:
+                    roots.append(float(sol.x))
         if roots:
             roots = np.array(roots)
             return float(roots[np.argmin(np.abs(roots - prefer))]), True

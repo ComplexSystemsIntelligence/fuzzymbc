@@ -282,6 +282,12 @@ class FuzzyNARX(DynamicModel, RegressorMixin, BaseEstimator):
             from scipy.optimize import least_squares
 
             ys = least_squares(res, ys, xtol=1e-14, ftol=1e-14).x
+        if np.max(np.abs(res(ys))) > 1e-6 * (1.0 + np.max(np.abs(ys))):
+            # no fixed point (e.g. an integrating model): do not return a number that is not one
+            import warnings
+
+            warnings.warn(f"no equilibrium found for the input {us}", RuntimeWarning, stacklevel=2)
+            ys = np.full_like(np.atleast_1d(ys), np.nan, dtype=float)
         return ys[0] if self._single_output else ys
 
     def steady_state_gain(self, us, h: float = 1e-5):

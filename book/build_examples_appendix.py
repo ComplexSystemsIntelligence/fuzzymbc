@@ -146,7 +146,7 @@ def figure_labels() -> dict[str, list[str]]:
     chapters = sorted((ROOT / "book" / "chapters").glob("[0-9]*.tex"))
     for tex in chapters:
         text = tex.read_text()
-        for m in re.finditer(r"\\exfig(?:\[[^\]]*\])?\{([^}]*)\}(?:\[(?:[^\[\]]|\[[^\]]*\])*\])?\{", text):
+        for m in re.finditer(r"\\exfig(?:box)?(?:\[[^\]]*\])?\{([^}]*)\}(?:\[(?:[^\[\]]|\[[^\]]*\])*\])?\{", text):
             path = m.group(1)
             key = re.sub(r"_\d+$", "", path)
             # the label is the last brace group of the macro call

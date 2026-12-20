@@ -57,7 +57,7 @@ so the 16 rules and two outputs give 32 small regressions with the same weighted
 \end{equation}
 lie inside the unit circle (\code{rule\_poles}). Rules whose regions the data hardly visit may come out unstable; they do no harm where the process operates, but they must be watched, or stabilized by the constraints of Chapter~\ref{ch:prior}. The local static gain matrix $\mathbf K_i=(\mathbf I-\sum_j\mathbf A_{i,j})^{-1}\sum_j\mathbf B_{i,j}$ of every stable rule shows how the gains and the directionality change over the operating range.
 
-\paragraph{Reproducing the first edition.} The file of the first edition stores $\by(k+1)$ and $\bu(k)$ in the same row; with this alignment the local estimates of \pkg{} reproduce the coefficients of the MATLAB model of the first edition to five digits, which the test suite checks.
+\paragraph{Reproducing the first edition.} The file of the first edition stores $\by(k+1)$ and $\bu(k)$ in the same row; with this alignment and without regularization the local estimates of \pkg{} reproduce the coefficients of the MATLAB model of the first edition: the largest absolute differences are $1.2\times10^{-4}$ in the autoregressive matrices, $9.4\times10^{-7}$ in the input matrices and $3.4\times10^{-7}$ in the offsets, and the test suite checks them with the tolerances $2\times10^{-4}$ (absolute) and $10^{-3}$ (relative). The example below uses the default ridge term $10^{-9}$, which changes the coefficients slightly (largest difference 0.08 in $\mathbf A$).
 
 \begin{examplebox}[label=ex:mimo-column]{A MIMO model of the distillation column (first edition, Example 4.3)}
 Local models of first and second order are identified from the closed-loop data and validated in free run on new data that excite both gain directions:

@@ -100,7 +100,7 @@ The batch model extrapolates badly in the second half (one-step RMSE $\res{batch
 \begin{examplebox}[label=ex:mbgd]{A gradient-trained TSK model of the pH process}
 Six rules trained by MBGD-RDA are compared with six rules from modified Gath--Geva clustering (\cref{ex:ph-cluster}) and with the 24-rule zero-order grid, all as NARX models of the pH process in free run on validation data:
 \pysnippet{examples/08_online_learning/plot_02_gradient_tsk.py}{mbgd}
-The gradient-trained model reaches a free-run RMSE of $\res{mbgd_rmse_0}$, comparable to the clustering-based model ($\res{mbgd_rmse_1}$) and far better than the grid ($\res{mbgd_rmse_2}$, \cref{fig:mbgd}). Clustering is cheaper and gives local models; gradient training needs no clustering engine and scales to large data sets.
+The gradient-trained model reaches a free-run RMSE of $\res{mbgd_rmse_0}$, comparable to the clustering-based model ($\res{mbgd_rmse_1}$) and far better than the grid ($\res{mbgd_rmse_2}$, \cref{fig:mbgd}). Unlike clustering, gradient training depends on the random initialization and on the order of the mini-batches: over five seeds the free-run RMSE is $\res{mbgd_seed_mean}\pm\res{mbgd_seed_std}$ (range $\res{mbgd_seed_min}$ to $\res{mbgd_seed_max}$), so a single run should be read with this spread in mind. Clustering is cheaper and gives local models; gradient training needs no clustering engine and scales to large data sets.
 \exfigbox{08_online_learning/plot_02_gradient_tsk_1}{Training curve of MBGD-RDA (a) and free-run validation of three pH models (b).}{mbgd}
 \end{examplebox}
 

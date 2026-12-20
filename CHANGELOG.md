@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.2.1 (2026-12-20)
+
+Corrections after an independent expert review of version 1.2.0.
+
+- QP safeguards: `QPResult.success` now requires a solved status, a finite
+  solution and constraint satisfaction within tolerance; unbounded problems
+  are detected; `QPResult.checked()` raises `QPError`. Constrained
+  estimation, projection, MMF and Hammerstein fits never return the iterate
+  of a failed solve.
+- MPC: an infeasible QP no longer yields the solver iterate (e.g. a move of
+  2e9); output constraints are relaxed first, and if the input constraints
+  themselves are infeasible the safest admissible move is applied and
+  reported (`"infeasible: safe move"`). NMPC line search accepts steps that
+  reduce the output-constraint violation and checks the final plan.
+  FH-MPC and adaptive MPC keep the last valid solution/model on failure.
+- Stability constraints: strict Schur region with a margin for `"exact"`;
+  the legacy `"book"` conditions are documented as a screening step (they
+  admit complex poles and are not sufficient for orders above two).
+- PDC: `pdc_certificate` checks the LMI solution in the original variables;
+  `pdc_gains` uses CLARABEL by default and rejects uncertified solutions;
+  rules without data are removed before the design.
+- `TSModel.invert` finds touching roots; `MMFModel.jacobian` is zero where the
+  input is clipped; `FuzzyNARX.steady_state` warns and returns NaN when no
+  equilibrium exists. ISE/IAE documented as sample sums.
+- Book: corrections of the review (stability conditions, MPC feasibility,
+  PDC certificate and empty rule, seed sensitivity of gradient training,
+  MATLAB agreement figures, constraint-set effects, ISE conventions), new
+  preface opening, statement on how the book was made (use of AI), source
+  revision in the imprint, example gallery links all 67 example figures,
+  build fails on missing, duplicate or non-finite results.
+
 ## 1.2.0 (2026-12-20)
 
 - Book reorganized and extended (second revision): 15 chapters in three parts.

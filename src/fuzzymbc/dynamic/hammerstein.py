@@ -158,7 +158,7 @@ class FuzzyHammerstein(DynamicModel, RegressorMixin, BaseEstimator):
             H = 2 * (Xd.T @ Xd + 1e-10 * np.eye(L))
             res = solve_qp(H, -2 * Xd.T @ td, cons_d.A if cons_d.A.size else None,
                            cons_d.b if cons_d.A.size else None, lb=cons_d.lb, ub=cons_d.ub)
-            d = res.x
+            d = res.checked("estimation of the static part")
             self.history_.append(float(np.mean((td - Xd @ d) ** 2)))
             if len(self.history_) > 1 and (abs(self.history_[-2] - self.history_[-1])
                                            <= self.tol * max(self.history_[-1], 1e-300)):

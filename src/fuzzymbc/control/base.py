@@ -73,11 +73,15 @@ class ClosedLoopResult:
 
     @property
     def ise(self):
-        """Integral (sum) of squared errors, per output."""
+        """Sum of squared errors over the samples, per output.
+
+        A sample sum, in (output unit)^2; multiply by the sampling time for the
+        integral in (output unit)^2 x (time unit)."""
         return np.sum(self.error**2, axis=0)
 
     @property
     def iae(self):
+        """Sum of absolute errors over the samples, per output (multiply by the sampling time for the integral)."""
         return np.sum(np.abs(self.error), axis=0)
 
     @property

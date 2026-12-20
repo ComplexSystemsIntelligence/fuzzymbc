@@ -68,6 +68,18 @@ for name, est in models.items():
     print(f"{name:24s} free-run RMSE {res[name][1]:.3f}")
 # [/snippet:mbgd]
 
+# gradient training depends on the random initialization and on the order
+# of the mini-batches: repeat it with five seeds
+seed_rmse = []
+for seed in range(5):
+    est = Scaled(
+        GradientTSK(n_rules=6, **training, **{**robust, "random_state": seed})
+    )
+    narx = FuzzyNARX(est, na=1, nb=1).fit(u_id, y_id)
+    ys = narx.simulate(u_val, y_val[:1], clip=True)
+    seed_rmse.append(float(np.sqrt(np.mean((ys - y_val) ** 2))))
+print("MBGD-RDA over five seeds:", np.round(seed_rmse, 4))
+
 fig, axes = plt.subplots(
     1, 2, figsize=(9.5, 3.2), gridspec_kw={"width_ratios": [1, 2]}
 )
@@ -92,3 +104,9 @@ axes[1].legend(fontsize=7, frameon=False, loc="lower right")
 tag_data_source(axes[1], measured=False)
 fig.tight_layout()
 RESULTS = {f"mbgd_rmse_{i}": v[1] for i, v in enumerate(res.values())}
+RESULTS.update(
+    mbgd_seed_mean=float(np.mean(seed_rmse)),
+    mbgd_seed_std=float(np.std(seed_rmse, ddof=1)),
+    mbgd_seed_min=float(np.min(seed_rmse)),
+    mbgd_seed_max=float(np.max(seed_rmse)),
+)

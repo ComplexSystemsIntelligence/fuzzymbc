@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .._qp import QPError
 from ..identify.consequents import LinearConstraints, project_onto_constraints, regression_matrices
 from .base import Controller, History
 from .mpc import FuzzyMPC, _MPCBase, disturbance_response, dynamic_matrix
@@ -246,6 +247,10 @@ class FuzzyHammersteinMPC(_MPCBase):
             return np.linalg.solve(Hm, -f)
         res = solve_qp(Hm, f, np.vstack(A) if A else None, np.concatenate(b) if b else None,
                        lb=lb if np.any(np.isfinite(lb)) else None, ub=ub if np.any(np.isfinite(ub)) else None)
+        if not res.success:
+            # infeasible: hold the intermediate variable (the input clipping below keeps u admissible)
+            self.info.setdefault("infeasible", []).append(len(self.info["refinements"]))
+            return np.zeros(hc)
         return res.x
 
 
@@ -301,7 +306,13 @@ class AdaptiveFuzzyMPC(FuzzyMPC):
                 self.P = (self.P - np.outer(Pphi, Pphi) / den) / lam
             th = self.theta
             if self.constraints is not None and self.constraints.violation(th) > 1e-9:
-                th = project_onto_constraints(th, self.P, self.constraints)
+                try:
+                    th = project_onto_constraints(th, self.P, self.constraints)
+                except QPError:
+                    # an invalid estimate is never published: keep the last valid model
+                    th = ts.theta_[:, :, 0].ravel().copy()
+                    self.theta = th.copy()
+                    self.info.setdefault("projection_failed", []).append(len(self.info["theta"]))
             ts.theta_[:, :, 0] = th.reshape(ts.theta_.shape[0], ts.theta_.shape[1])
             self.info["theta"].append(th.copy())
         u = super().step(r, y, d)

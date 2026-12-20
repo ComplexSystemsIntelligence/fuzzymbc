@@ -104,10 +104,38 @@ def solve_gpc_qp(Theta, p, w, Qdiag, Ldiag, u_prev, hc, u_min=None, u_max=None, 
         return dU, "unconstrained"
     res = solve_qp(H, f, np.vstack(A + yA) if (A or yA) else None, np.concatenate(b + yb) if (b or yb) else None,
                    lb=lb, ub=ub, x0=x0)
-    if not res.success and yA:   # output constraints infeasible: drop them
+    if res.success:
+        return res.x, res.status
+    status = "infeasible"
+    if yA:   # output constraints cannot be met: keep only the input constraints
         res = solve_qp(H, f, np.vstack(A) if A else None, np.concatenate(b) if b else None, lb=lb, ub=ub)
-        return res.x, "output constraints relaxed"
-    return res.x, res.status
+        if res.success:
+            return res.x, "output constraints relaxed"
+    # no input sequence satisfies the input constraints (e.g. the previous input lies outside
+    # the bounds by more than the rate limit allows): never use the solver output, apply the
+    # safest admissible move instead and report it
+    du = _safe_move(np.atleast_1d(u_prev), u_min, u_max, du_max)
+    dU = np.zeros(hc * m)
+    dU[:m] = du
+    return dU, status + ": safe move"
+
+
+def _safe_move(u_prev, u_min, u_max, du_max):
+    """Move that keeps the input admissible, used when the QP has no feasible solution.
+
+    The input is held where possible. If the rate limit and the bounds are incompatible,
+    the bounds (physical limits) take priority and the input moves to the nearest bound.
+    """
+    lo = np.full(u_prev.shape, -np.inf) if u_min is None else np.broadcast_to(u_min, u_prev.shape)
+    hi = np.full(u_prev.shape, np.inf) if u_max is None else np.broadcast_to(u_max, u_prev.shape)
+    if du_max is not None:
+        dmax = np.broadcast_to(du_max, u_prev.shape)
+        rlo, rhi = np.maximum(lo, u_prev - dmax), np.minimum(hi, u_prev + dmax)
+        ok = rlo <= rhi
+        target = np.where(ok, np.clip(u_prev, rlo, rhi), np.clip(u_prev, lo, hi))
+    else:
+        target = np.clip(u_prev, lo, hi)
+    return target - u_prev
 
 
 class _MPCBase(Controller):
@@ -324,8 +352,17 @@ class FuzzyMPC(_MPCBase):
             e = Y_ - w
             return float(e @ (Qd * e) + dU_ @ (Ld * dU_))
 
+        def violation(Y_):
+            v = 0.0
+            if self.y_max is not None:
+                v += float(np.sum(np.maximum(Y_ - np.resize(self.y_max, len(Y_)), 0.0)))
+            if self.y_min is not None:
+                v += float(np.sum(np.maximum(np.resize(self.y_min, len(Y_)) - Y_, 0.0)))
+            return v
+
         Y = outputs(dU)
         J = cost(dU, Y)
+        V = violation(Y)
         it = 0
         status = "nmpc"
         for it in range(1, self.max_iter + 1):  # noqa: B007  (the iteration count is reported)
@@ -338,21 +375,26 @@ class FuzzyMPC(_MPCBase):
             p_lin = Y - Th @ dU
             dU_new, status = solve_gpc_qp(Th, p_lin, w, Qd, Ld, u_prev, self.hc, u_min, u_max, du_max,
                                           self.y_min, self.y_max, x0=dU)
+            if status.startswith("infeasible"):
+                dU = dU_new          # safe move; the nonlinear iteration cannot continue
+                break
             step = dU_new - dU
             t = 1.0
-            while t > 1e-3:      # backtracking line search on the true cost
+            while t > 1e-3:      # backtracking line search: feasibility first, then the true cost
                 cand = dU + t * step
                 Yc = outputs(cand)
-                Jc = cost(cand, Yc)
-                if Jc <= J + 1e-12:
+                Jc, Vc = cost(cand, Yc), violation(Yc)
+                if Vc < V - 1e-12 or (Vc <= V + 1e-12 and Jc <= J + 1e-12):
                     break
                 t *= 0.5
             if t <= 1e-3:
                 break
-            dU, Y, J = cand, Yc, Jc
+            dU, Y, J, V = cand, Yc, Jc, Vc
             if np.max(np.abs(t * step)) < self.tol:
                 break
         self._dU = dU
+        if V > 1e-9 and not status.startswith("infeasible"):
+            status = "nmpc: output constraints violated"
         return dU, status, it
 
 

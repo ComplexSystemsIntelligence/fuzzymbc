@@ -26,21 +26,42 @@ from dataclasses import dataclass
 import numpy as np
 import scipy.sparse as sp
 
-__all__ = ["QPResult", "solve_qp"]
+__all__ = ["QPResult", "QPError", "solve_qp"]
+
+
+class QPError(RuntimeError):
+    """Raised when a quadratic program has no acceptable solution."""
 
 
 @dataclass
 class QPResult:
-    """Solution of a quadratic program."""
+    """Solution of a quadratic program.
+
+    ``success`` is true only if the solver reports a solution, the solution
+    is finite and it satisfies the constraints within ``tolerance`` (in the
+    units of the equilibrated constraint rows). Callers must not use ``x``
+    when ``success`` is false: for an infeasible problem it is not a
+    solution of anything.
+    """
 
     x: np.ndarray
     status: str
     objective: float
     max_violation: float
+    tolerance: float = 1e-6
 
     @property
     def success(self) -> bool:
-        return self.status in ("solved", "solved inaccurate", "unconstrained")
+        return (self.status in ("solved", "solved inaccurate", "unconstrained")
+                and bool(np.all(np.isfinite(self.x)))
+                and self.max_violation <= self.tolerance)
+
+    def checked(self, what: str = "quadratic program") -> np.ndarray:
+        """Return ``x`` if the solution is acceptable, otherwise raise :class:`QPError`."""
+        if not self.success:
+            raise QPError(f"{what} has no acceptable solution (status '{self.status}', "
+                          f"constraint violation {self.max_violation:.3g})")
+        return self.x
 
 
 @contextlib.contextmanager
@@ -128,7 +149,10 @@ def solve_qp(H, f, A=None, b=None, Aeq=None, beq=None, lb=None, ub=None, x0=None
         C, lo, hi = C / rn[:, None], lo / rn, hi / rn
     if C is None:
         x = np.linalg.lstsq(H, -f, rcond=None)[0]
-        return QPResult(x, "unconstrained", float(0.5 * x @ H @ x + f @ x), 0.0)
+        # a singular Hessian may leave the problem unbounded: check stationarity H x + f = 0
+        resid = float(np.linalg.norm(H @ x + f)) / (1.0 + float(np.linalg.norm(f)))
+        status = "unconstrained" if resid <= 1e-8 else "unbounded"
+        return QPResult(x, status, float(0.5 * x @ H @ x + f @ x), 0.0)
 
     import osqp
 
@@ -142,10 +166,12 @@ def solve_qp(H, f, A=None, b=None, Aeq=None, beq=None, lb=None, ub=None, x0=None
         if x0 is not None:
             prob.warm_start(x=np.asarray(x0, float).ravel())
         res = prob.solve()
-    x = np.asarray(res.x, dtype=float)
+    x = np.asarray(res.x, dtype=float) if res.x is not None else np.full(n, np.nan)
     status = str(res.info.status)
-    if x is None or not np.all(np.isfinite(x)):
-        x = np.zeros(n)
+    if not np.all(np.isfinite(x)):
+        return QPResult(x, status, float("nan"), float("inf"))
     Cx = C @ x
     viol = float(max(0.0, np.max(np.maximum(lo - Cx, Cx - hi))))
-    return QPResult(x, status, float(0.5 * x @ H @ x + f @ x), viol)
+    bounds = np.concatenate([lo[np.isfinite(lo)], hi[np.isfinite(hi)]])
+    tol = 1e-6 * (1.0 + (float(np.max(np.abs(bounds))) if bounds.size else 0.0))
+    return QPResult(x, status, float(0.5 * x @ H @ x + f @ x), viol, tol)

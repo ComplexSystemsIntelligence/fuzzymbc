@@ -55,13 +55,28 @@ model = FuzzyNARX(
 ss = rule_state_space(model)  # (F_i, G_i, H, f_i) per rule
 F_list = [s[0] for s in ss]
 G_list = [s[1] for s in ss]
-P_open = common_lyapunov(F_list)
+# rules that the identification data never activated carry no
+# information: they are left out of the LMIs
+Phi = np.column_stack([y[1:-1], y[:-2], u[1:-1]])
+w = model.model_.firing_strengths(Phi, normalize=True)
+support = (w > 0.05).sum(axis=0)
+active = np.flatnonzero(support > 0)
+print("samples per rule:", support.tolist())
+P_open = common_lyapunov([F_list[i] for i in active])
 print("open-loop quadratic stability:", P_open is not None)
-# least-norm PDC gains with the decay rate 0.97
-K, P = pdc_gains(F_list, G_list, decay=0.97)
+# PDC gains with the decay rate 0.8, checked a posteriori
+Ka, P, info = pdc_gains(
+    [F_list[i] for i in active],
+    [G_list[i] for i in active],
+    decay=0.8,
+    return_info=True,
+)
+print("certificate:", info["ok"], f"worst eig {info['worst']:.2e}")
+# an inactive rule borrows the gain of its nearest active neighbour
+K = np.array([Ka[np.argmin(np.abs(active - i))] for i in range(len(ss))])
 print("PDC gains:\n", np.round(K[:, 0, :], 3))
 rho = lambda M: np.max(np.abs(np.linalg.eigvals(M)))
-radii = [rho(F - G @ Ki) for F, G, Ki in zip(F_list, G_list, K)]
+radii = [rho(F_list[i] - G_list[i] @ K[i]) for i in active]
 print("spectral radius of the local closed loops:", np.round(radii, 3))
 # [/snippet:lmi]
 
@@ -100,7 +115,8 @@ fig, ax = plt.subplots(figsize=(4.5, 4))
 th = np.linspace(0, 2 * np.pi, 200)
 ax.plot(np.cos(th), np.sin(th), color="#999999", lw=0.8)
 ax.plot(0.9 * np.cos(th), 0.9 * np.sin(th), color="#999999", lw=0.8, ls=":")
-for j, (F, G, Ki) in enumerate(zip(F_list, G_list, K)):
+for j in active:
+    F, G, Ki = F_list[j], G_list[j], K[j]
     ev_o = np.linalg.eigvals(F)
     ev_c = np.linalg.eigvals(F - G @ Ki)
     ax.plot(ev_o.real, ev_o.imag, "x", color=PALETTE[j])
@@ -115,4 +131,11 @@ RESULTS = {
     "pdc_ise": float(res.ise[0]),
     "pdc_mpc_ise": float(res_mpc.ise[0]),
     "pdc_radii": np.round(radii, 4).tolist(),
+    "pdc_support": support.tolist(),
+    "pdc_n_active": int(len(active)),
+    "pdc_cert_worst": float(info["worst"]),
+    "pdc_cert_tol": float(info["tolerance"]),
+    "pdc_P_cond": int(round(info["P_condition"])),
+    "pdc_radius_min": float(np.min(radii)),
+    "pdc_radius_max": float(np.max(radii)),
 }

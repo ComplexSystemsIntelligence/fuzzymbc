@@ -154,7 +154,7 @@ class MMFModel(FuzzyModelMixin, RegressorMixin, BaseEstimator):
         res = solve_qp(H, -2 * W.T @ y, cons.A if cons.A.size else None, cons.b if cons.A.size else None,
                        cons.Aeq if cons.Aeq.size else None, cons.beq if cons.Aeq.size else None, cons.lb, cons.ub)
         self.qp_info_ = res
-        return res.x
+        return res.checked("constrained MMF estimation")
 
     def fit(self, X, y):
         X = np.atleast_2d(np.asarray(X, float))
@@ -220,8 +220,13 @@ class MMFModel(FuzzyModelMixin, RegressorMixin, BaseEstimator):
 
     def jacobian(self, X, method: str = "taylor"):
         """Gradient (identical for both interpretations), shape ``(N, 1, n)``."""
+        X = np.atleast_2d(np.asarray(X, float))
         s = self.find_simplex(X)
-        return self.local_parameters()[s, :-1][:, None, :]
+        G = self.local_parameters()[s, :-1].copy()
+        # outside the data box the model is evaluated at the clipped input: zero derivative there
+        out = (X < self.input_min_) | (X > self.input_max_)
+        G[out] = 0.0
+        return G[:, None, :]
 
     def _lpv_offset(self, X):
         s = self.find_simplex(X)

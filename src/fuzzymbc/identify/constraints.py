@@ -38,24 +38,30 @@ from .consequents import LinearConstraints
 __all__ = ["arx_constraints", "stability_conditions", "grid_monotonicity", "bounds_constraints"]
 
 
-def stability_conditions(na: int, kind: str = "book"):
+def stability_conditions(na: int, kind: str = "book", margin: float = 1e-6):
     r"""Linear stability conditions :math:`\mathbf{G}\mathbf{a}\le\mathbf{h}` for an AR polynomial.
 
     For :math:`A(z)=z^{n_a}-a_1z^{n_a-1}-\dots-a_{n_a}` two sets of linear
     conditions are available:
 
-    * ``kind="book"``: the conditions of the 2003 book (``gener.m``). The
-      bilinear map :math:`z=(1+w)/(1-w)` turns stability into the Hurwitz
-      property of a polynomial whose coefficients are linear in
-      :math:`\mathbf{a}`; their positivity is combined with the positivity of
-      the coefficients of :math:`A(1-s)`. For :math:`n_a=1` the region is
-      exactly :math:`0\le a_1\le1` (stable, non-oscillating); for
-      :math:`n_a=2` it is a conservative inner approximation of the stable,
-      positive-real-pole region; for :math:`n_a\ge3` the conditions are
-      necessary only. Verified numerically in the test-suite.
-    * ``kind="exact"`` (:math:`n_a\le2` only): the stability interval
-      :math:`|a_1|\le1` or the stability triangle
-      :math:`a_2\ge-1,\ a_1+a_2\le1,\ a_2-a_1\le1`.
+    * ``kind="exact"`` (:math:`n_a\le2` only): the strict Schur region, the
+      open interval :math:`|a_1|<1` or the interior of the stability triangle
+      :math:`a_2>-1,\ a_1+a_2<1,\ a_2-a_1<1`. The strict inequalities are
+      imposed with the safety ``margin`` (the closed region would admit a
+      root on the unit circle, e.g. :math:`a_1=1`, whose static gain is
+      undefined).
+    * ``kind="book"``: the legacy conditions of the 2003 book (``gener.m``).
+      The bilinear map :math:`z=(1+w)/(1-w)` gives coefficients that are
+      linear in :math:`\mathbf{a}`; their positivity is combined with the
+      positivity of the coefficients of :math:`A(1-s)`. For :math:`n_a=1` the
+      region is :math:`0\le a_1\le1`; for :math:`n_a=2` it is an inner part of
+      the stability triangle that still admits complex poles (e.g.
+      :math:`\mathbf a=(0.3,-0.1)`, poles :math:`0.15\pm0.278i`); for
+      :math:`n_a\ge3` the conditions are *not* sufficient: the fourth-order
+      polynomial with :math:`\mathbf a=(2,-2.98,1.98,-0.494)` satisfies them
+      with poles outside the unit circle. Use them as a screening step and
+      check the roots of every fitted polynomial
+      (:func:`fuzzymbc.analysis.rule_poles`).
 
     Returns
     -------
@@ -64,9 +70,9 @@ def stability_conditions(na: int, kind: str = "book"):
     n = na
     if kind == "exact":
         if na == 1:
-            return np.array([[1.0], [-1.0]]), np.array([1.0, 1.0])
+            return np.array([[1.0], [-1.0]]), np.full(2, 1.0 - margin)
         if na == 2:
-            return np.array([[0.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]), np.array([1.0, 1.0, 1.0])
+            return np.array([[0.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]), np.full(3, 1.0 - margin)
         raise ValueError("exact linear stability conditions exist for na <= 2 only")
     L = np.zeros((n + 1, n + 1))
     R = np.zeros((n + 1, n + 1))

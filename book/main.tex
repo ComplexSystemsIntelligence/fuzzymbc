@@ -1,8 +1,9 @@
 \documentclass[11pt,a4paper,twoside,openright]{book}
 \input{preamble}
 \input{generated/results}
-\newcommand{\fcversion}{1.2}
+\newcommand{\fcversion}{1.2.1}
 \newcommand{\fcdate}{December 2026}
+\InputIfFileExists{generated/commit.tex}{}{\newcommand{\fccommit}{unknown}}
 \newcommand{\pkg}{\texttt{fuzzymbc}}
 \addbibresource{references.bib}
 \hypersetup{pdftitle={Fuzzy Model Identification for Control},pdfauthor={J\'anos Abonyi},
@@ -15,6 +16,7 @@
 \frontmatter
 \input{titlepage}
 \cleardoublepage
+\input{chapters/00_making}
 \input{chapters/00_preface}
 \cleardoublepage
 \tableofcontents

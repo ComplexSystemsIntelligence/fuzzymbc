@@ -269,7 +269,7 @@
 % summary box at the end of a theory section
 % (a float like the algorithm boxes, in whose order it stays: the text flows on
 % instead of leaving the foot of a page empty)
-\newtcolorbox{summarybox}[1]{fcbase=fcgreen, unbreakable, float=tbp,
+\newtcolorbox{summarybox}[1]{fcbase=fcgreen, unbreakable, before skip=10pt, after skip=10pt,
   title={In a nutshell\enspace\textcolor{fcink}{#1}}}
 % tables inside example boxes are set in place (a float cannot live in a box)
 \makeatletter

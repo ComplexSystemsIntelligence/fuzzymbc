@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fuzzymbc"
-version = "1.2.0"
+version = "1.2.1"
 description = "Fuzzy model identification and fuzzy model-based control: Takagi-Sugeno, MMF, HFCM and fuzzy Hammerstein models, prior-knowledge constraints, local/global identification, inverse control, GPC/MPC, nonlinear and multivariable MPC."
 readme = "README.md"
 license = "MIT"
