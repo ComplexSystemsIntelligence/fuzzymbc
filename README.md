@@ -20,6 +20,8 @@ clustering-based identification, follows the scikit-learn estimator interface,
 solves its quadratic programs with OSQP and exports models to
 [python-control](https://python-control.readthedocs.io).
 
+How does fuzzymbc compare with other packages for fuzzy model identification and fuzzy control? See [choosing a package](https://complexsystemsintelligence.github.io/fuzzymbc/choosing.html).
+
 | Sub-package | Contents |
 |---|---|
 | `fuzzymbc.ts`, `fuzzymbc.membership` | Takagi–Sugeno models on Ruspini grids or on clusters (GK, GG, modified GG via fuzzyclust); local, global and combined consequent estimation; Taylor and LPV linearization; model inversion |

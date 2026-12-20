@@ -57,6 +57,9 @@ Issues = "https://github.com/ComplexSystemsIntelligence/fuzzymbc/issues"
 "Book (online)" = "https://complexsystemsintelligence.github.io/fuzzymbc/book/"
 "Book (PDF)" = "https://complexsystemsintelligence.github.io/fuzzymbc/fuzzymbc-book.pdf"
 Changelog = "https://github.com/ComplexSystemsIntelligence/fuzzymbc/blob/main/CHANGELOG.md"
+Citation = "https://complexsystemsintelligence.github.io/fuzzymbc/citing.html"
+DOI = "https://doi.org/10.5281/zenodo.25443438"
+"Choosing a package" = "https://complexsystemsintelligence.github.io/fuzzymbc/choosing.html"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fuzzymbc"]
