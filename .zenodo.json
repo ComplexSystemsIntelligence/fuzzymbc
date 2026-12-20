@@ -1,0 +1,30 @@
+{
+  "title": "fuzzymbc: fuzzy model based control in Python, with the open textbook Fuzzy Model Identification for Control (second edition)",
+  "upload_type": "software",
+  "description": "<p><strong>fuzzymbc</strong> is an open-source Python package for the identification of fuzzy models from data and prior knowledge and for model-based control with them (inverse-model and internal model control, predictive control incl. nonlinear and multivariable MPC, adaptive grey-box control, LMI-based parallel distributed compensation). It accompanies the open textbook <em>Fuzzy Model Identification for Control</em>, second edition (PDF and EPUB included in this archive under <code>release/</code>; web edition at https://complexsystemsintelligence.github.io/fuzzymbc). Every figure and computed result of the book is produced by an example script of the package. The text and the code were prepared with the help of artificial intelligence (Claude, Anthropic) under the direction of the author; the author is responsible for the content.</p><p>Supported by the National Research, Development and Innovation Office of Hungary (NKFIH), grant ADVANCED_26-157695.</p>",
+  "creators": [
+    {
+      "name": "Abonyi, János",
+      "affiliation": "University of Pannonia, Veszprém, Hungary",
+      "orcid": "0000-0001-8593-1493"
+    }
+  ],
+  "license": "mit",
+  "language": "eng",
+  "keywords": [
+    "fuzzy modeling",
+    "Takagi-Sugeno",
+    "system identification",
+    "model predictive control",
+    "nonlinear control",
+    "prior knowledge",
+    "Python",
+    "open textbook"
+  ],
+  "related_identifiers": [
+    {"identifier": "https://complexsystemsintelligence.github.io/fuzzymbc", "relation": "isDocumentedBy"},
+    {"identifier": "10.1007/978-1-4612-0027-7", "relation": "isNewVersionOf"},
+    {"identifier": "https://github.com/ComplexSystemsIntelligence/fuzzymbc", "relation": "isSupplementTo"}
+  ],
+  "notes": "Software under the MIT License; the book (release/*.pdf, release/*.epub and book/ sources) under CC BY 4.0."
+}

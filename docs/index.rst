@@ -62,8 +62,8 @@ Quick start
 
 .. code-block:: bash
 
-   pip install "git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"
-   # with CVXPY for PDC design: pip install "fuzzymbc[lmi] @ git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"
+   pip install fuzzymbc
+   # with CVXPY for PDC design: pip install "fuzzymbc[lmi]"
 
 .. code-block:: python
 

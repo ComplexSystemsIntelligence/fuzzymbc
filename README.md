@@ -5,6 +5,7 @@
 [![tests](https://github.com/ComplexSystemsIntelligence/fuzzymbc/actions/workflows/ci.yml/badge.svg)](https://github.com/ComplexSystemsIntelligence/fuzzymbc/actions/workflows/ci.yml)
 [![docs](https://img.shields.io/badge/docs-gallery%20%2B%20API-285780)](https://complexsystemsintelligence.github.io/fuzzymbc)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ComplexSystemsIntelligence/fuzzymbc/blob/main/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/fuzzymbc.svg)](https://pypi.org/project/fuzzymbc/)
 
 **fuzzymbc** identifies fuzzy models of nonlinear dynamical systems from data
 *and* process knowledge, and uses them for control. It is the Python successor
@@ -32,8 +33,9 @@ solves its quadratic programs with OSQP and exports models to
 ## Installation
 
 ```bash
-pip install "git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"            # core
-pip install "fuzzymbc[lmi] @ git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"   # + CVXPY for LMI stability analysis and PDC design
+pip install fuzzymbc            # core
+pip install "fuzzymbc[lmi]"     # + CVXPY for LMI stability analysis and PDC design
+pip install "git+https://github.com/ComplexSystemsIntelligence/fuzzymbc"   # development version
 ```
 
 Python ≥ 3.10; depends on numpy, scipy, scikit-learn ≥ 1.6, pandas, matplotlib,

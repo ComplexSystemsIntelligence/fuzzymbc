@@ -27,7 +27,7 @@ Corrections after an independent expert review of version 1.2.0.
 - Book: corrections of the review (stability conditions, MPC feasibility,
   PDC certificate and empty rule, seed sensitivity of gradient training,
   MATLAB agreement figures, constraint-set effects, ISE conventions), new
-  preface opening, statement on how the book was made (use of AI), source
+  preface opening, one-sentence statement on the use of AI in the imprint, source
   revision in the imprint, example gallery links all 67 example figures,
   build fails on missing, duplicate or non-finite results.
 
