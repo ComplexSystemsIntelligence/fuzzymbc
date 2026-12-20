@@ -60,6 +60,14 @@ analysis.
 Quick start
 -----------
 
+.. image:: https://zenodo.org/badge/DOI/10.5281/zenodo.25443438.svg
+   :target: https://doi.org/10.5281/zenodo.25443438
+   :alt: DOI 10.5281/zenodo.25443438
+
+.. image:: https://img.shields.io/pypi/v/fuzzymbc.svg
+   :target: https://pypi.org/project/fuzzymbc/
+   :alt: PyPI
+
 .. code-block:: bash
 
    pip install fuzzymbc

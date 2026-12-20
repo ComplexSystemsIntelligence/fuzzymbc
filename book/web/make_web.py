@@ -131,7 +131,7 @@ FOOTER = ("<footer class='foot'>© 2026 János Abonyi, University of Pannonia ·
           "<a href='../fuzzymbc-book.pdf'>PDF</a> · software: "
           f"<a href='https://github.com/{REPO}'>fuzzymbc</a> (MIT) · "
           "text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · "
-          "<code>pip install fuzzymbc</code></footer>")
+          "<code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438'>10.5281/zenodo.25443438</a></footer>")
 
 
 BASE = "https://complexsystemsintelligence.github.io/fuzzymbc/book/"

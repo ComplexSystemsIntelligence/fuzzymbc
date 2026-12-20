@@ -5,10 +5,24 @@ If you use ``fuzzymbc`` in academic work, please cite the package and the
 book together with the original publications of the methods you use; every
 docstring and every chapter of the book lists them.
 
-   J. Abonyi, *fuzzymbc: fuzzy model based control in Python*, version 1.0, 2026.
+   J. Abonyi, *fuzzymbc: fuzzy model based control in Python, with the open
+   textbook Fuzzy Model Identification for Control (second edition)*,
+   Zenodo, 2026. `doi:10.5281/zenodo.25443438 <https://doi.org/10.5281/zenodo.25443438>`__.
 
-   J. Abonyi, *Fuzzy Model Identification for Control*, 2nd edition,
-   in Python with fuzzymbc, University of Pannonia, 2026.
+The DOI above always resolves to the latest version; the record of each
+release has its own version DOI.
+
+.. code-block:: bibtex
+
+   @software{abonyi_fuzzymbc,
+     author    = {Abonyi, J{\'a}nos},
+     title     = {fuzzymbc: fuzzy model based control in Python, with the open
+                  textbook Fuzzy Model Identification for Control (second edition)},
+     publisher = {Zenodo},
+     year      = {2026},
+     doi       = {10.5281/zenodo.25443438},
+     url       = {https://doi.org/10.5281/zenodo.25443438}
+   }
 
 The first edition is
 

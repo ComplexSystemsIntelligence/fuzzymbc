@@ -6,6 +6,7 @@
 [![docs](https://img.shields.io/badge/docs-gallery%20%2B%20API-285780)](https://complexsystemsintelligence.github.io/fuzzymbc)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ComplexSystemsIntelligence/fuzzymbc/blob/main/LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/fuzzymbc.svg)](https://pypi.org/project/fuzzymbc/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25443438.svg)](https://doi.org/10.5281/zenodo.25443438)
 
 **fuzzymbc** identifies fuzzy models of nonlinear dynamical systems from data
 *and* process knowledge, and uses them for control. It is the Python successor
@@ -69,6 +70,22 @@ every figure and every number quoted in the book; `book/main.tex` is the book
 (LaTeX, `latexmk -pdf main.tex`). Two data sets are measurements (Box–Jenkins gas
 furnace, liquid-level laboratory rig); all other results come from simulated
 first-principles models, and every figure made from simulated data is marked so.
+
+
+## Citing
+
+J. Abonyi, *fuzzymbc: fuzzy model based control in Python, with the open textbook Fuzzy Model Identification for Control (second edition)*, Zenodo, 2026. [doi:10.5281/zenodo.25443438](https://doi.org/10.5281/zenodo.25443438)
+
+```bibtex
+@software{abonyi_fuzzymbc,
+  author    = {Abonyi, J{\'a}nos},
+  title     = {fuzzymbc: fuzzy model based control in Python, with the open textbook Fuzzy Model Identification for Control (second edition)},
+  publisher = {Zenodo},
+  year      = {2026},
+  doi       = {10.5281/zenodo.25443438},
+  url       = {https://doi.org/10.5281/zenodo.25443438}
+}
+```
 
 ## License
 

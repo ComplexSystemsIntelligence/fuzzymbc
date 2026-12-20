@@ -5,6 +5,11 @@ title: "fuzzymbc: fuzzy model based control in Python"
 version: "1.2.1"
 date-released: 2026-12-20
 license: MIT
+doi: "10.5281/zenodo.25443438"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25443438"
+    description: "Concept DOI of all versions (Zenodo)"
 repository-code: "https://github.com/ComplexSystemsIntelligence/fuzzymbc"
 url: "https://complexsystemsintelligence.github.io/fuzzymbc"
 authors:

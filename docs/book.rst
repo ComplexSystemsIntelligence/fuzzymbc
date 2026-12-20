@@ -14,6 +14,9 @@ edition is reproduced with the scripts of the :doc:`example gallery
 <auto_examples/index>`, and the book adds the methods developed since. It is
 published under the CC BY 4.0 license.
 
+| **DOI:** `10.5281/zenodo.25443438 <https://doi.org/10.5281/zenodo.25443438>`__ (Zenodo; package and book)
+| **Install the package:** ``pip install fuzzymbc``
+
 `Read it online <book/index.html>`__, with a link to Google Colab next to
 every figure computed by an example script, or download the
 `PDF <fuzzymbc-book.pdf>`__ (266 pages) or the `EPUB <fuzzymbc-book.epub>`__
