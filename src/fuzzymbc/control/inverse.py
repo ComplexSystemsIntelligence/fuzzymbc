@@ -18,7 +18,13 @@ from __future__ import annotations
 import numpy as np
 
 from .._qp import QPError
-from ..identify.consequents import LinearConstraints, project_onto_constraints, regression_matrices
+from ..identify.consequents import (
+    LinearConstraints,
+    project_onto_constraints,
+    regression_matrices,
+    rls_trace_limit,
+    rls_update,
+)
 from .base import Controller, History
 from .mpc import FuzzyMPC, _MPCBase, disturbance_response, dynamic_matrix
 
@@ -270,6 +276,10 @@ class AdaptiveFuzzyMPC(FuzzyMPC):
         Forgetting factor :math:`\lambda\le1`.
     P0 : float
         Initial covariance scale.
+    max_trace : float, "auto" or None
+        The forgetting stops while the trace of the RLS covariance exceeds this limit, so the
+        estimator does not wind up in steady operation. ``"auto"``: ten times the initial
+        trace; ``None``: no protection.
     constraints : LinearConstraints, optional
     estimation : {"global", "local"}
     """
@@ -277,9 +287,10 @@ class AdaptiveFuzzyMPC(FuzzyMPC):
     name = "adaptive fuzzy MPC"
 
     def __init__(self, model, forgetting=0.99, P0=1.0, constraints: LinearConstraints | None = None,
-                 estimation="global", **kw):
+                 estimation="global", max_trace="auto", **kw):
         super().__init__(model, **kw)
         self.forgetting, self.P0 = forgetting, P0
+        self.max_trace = max_trace
         self.constraints = constraints
         self.estimation = estimation
 
@@ -288,6 +299,7 @@ class AdaptiveFuzzyMPC(FuzzyMPC):
         ts = self.model.model_
         self.theta = ts.consequent_vector(0).copy()
         self.P = np.eye(self.theta.size) * self.P0
+        self._trace_limit = rls_trace_limit(self.max_trace, self.P)
         self._phi = None
         self.info["theta"] = []
         return self
@@ -298,12 +310,8 @@ class AdaptiveFuzzyMPC(FuzzyMPC):
             B = ts.firing_strengths(self._phi[None])
             Xe = ts._extend(self._phi[None])
             Phi, t = regression_matrices(B, Xe, np.atleast_1d(y)[:1], self.estimation)
-            lam = self.forgetting
             for phi, tk in zip(Phi, t):
-                Pphi = self.P @ phi
-                den = lam + phi @ Pphi
-                self.theta = self.theta + Pphi * (tk - phi @ self.theta) / den
-                self.P = (self.P - np.outer(Pphi, Pphi) / den) / lam
+                self.theta, self.P = rls_update(self.theta, self.P, phi, tk, self.forgetting, self._trace_limit)
             th = self.theta
             if self.constraints is not None and self.constraints.violation(th) > 1e-9:
                 try:
