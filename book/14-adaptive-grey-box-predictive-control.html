@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>14 Adaptive grey-box predictive control · Fuzzy Model Identification for Control</title>
+<meta name="description" content="When the process changes, the model must follow. This chapter combines the recursive least squares of Chapter 4 with the fuzzy predictive controller of Chapter 11." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/14-adaptive-grey-box-predictive-control.html" />
+<meta property="og:title" content="14 Adaptive grey-box predictive control · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/14-adaptive-grey-box-predictive-control.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="When the process changes, the model must follow. This chapter combines the recursive least squares of Chapter 4 with the fuzzy predictive controller of Chapter 11." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/14-adaptive-grey-box-predictive-control.html#chapter","name":"14 Adaptive grey-box predictive control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/14-adaptive-grey-box-predictive-control.html","description":"When the process changes, the model must follow. This chapter combines the recursive least squares of Chapter 4 with the fuzzy predictive controller of Chapter 11.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/14-adaptive-grey-box-predictive-control.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li class='current'><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 14</span><br/><a id="x20-25200014"></a>Adaptive grey-box predictive control</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   When the process changes, the model must follow. This chapter combines the
+recursive least squares of Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a> with the fuzzy predictive controller of
+Chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11<!-- tex4ht:ref: ch:mpc  --></a>. It first explains why adaptation in closed loop is delicate: the data a
+controller produces are poorly exciting, and an adapted model can drift into
+physically meaningless regions while still predicting the next sample well. The
+remedy is to keep the prior knowledge of Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a> during adaptation, by
+projecting every recursive estimate onto the constraints. The example compares
+three controllers on a two-tank process whose outflow valve is partly closed
+during operation: with a fixed model, with unconstrained adaptation and with
+grey-box adaptation.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">14.1   </span> <a id="x20-25300014.1"></a>Why adaptation needs prior knowledge</h3>
+<!-- l. 7 --><p class="noindent"><span class="paragraphHead"><a id="x20-254000"></a><span class="ec-lmbx-10x-x-109">Adaptation in closed loop.</span></span>
+   Processes change while they run: a valve is throttled, a heat exchanger fouls,
+a catalyst ages. A model identified once becomes wrong, and a model-based
+controller built on it performs worse or fails. Recursive least squares with
+forgetting (Section <a href="04-identification-from-least-squares-to.html#x9-1200004.5">4.5<!-- tex4ht:ref: sec:rls  --></a>) adapts the consequents of a TS model from the data of
+the closed loop at every sample, so the model can follow the change; the
+controller then always works with the current model. This is <span class="ec-lmri-10x-x-109">indirect</span>
+adaptive control: identify, then control with the identified model, at every
+sample.
+</p>
+<!-- l. 9 --><p class="noindent"><span class="paragraphHead"><a id="x20-255000"></a><span class="ec-lmbx-10x-x-109">Why closed-loop data are poor.</span></span>
+   Closed-loop data, however, are poorly exciting. A good controller keeps the process
+near the set point, the input moves little and in a pattern dictated by the controller,
+and the output varies mostly with the noise. In the language of Section <a href="04-identification-from-least-squares-to.html#x9-1090004.2">4.2<!-- tex4ht:ref: sec:ls-linear  --></a>, the matrix
+                                                                     
+
+                                                                     
+<!-- l. 9 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow></math> is nearly
+singular, and the directions of the parameter space that the data do not determine
+are free to drift. With forgetting, old information is discarded continuously, so the
+covariance <!-- l. 9 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>P</mi></mstyle></math>
+grows in these directions (<span class="ec-lmri-10x-x-109">estimator windup</span>), and a single disturbance can then
+move the estimate far. The adapted parameters may describe unstable local
+models or gains of the wrong sign, although the one-step prediction stays good,
+because the data do not test these properties. A predictive controller that uses
+such a model computes wrong moves.
+</p>
+<!-- l. 11 --><p class="noindent"><span class="paragraphHead"><a id="x20-256000"></a><span class="ec-lmbx-10x-x-109">Grey-box adaptation.</span></span>
+   Prior knowledge is exactly the information the closed-loop data lack.
+Projecting the recursive estimate onto the constraints of Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>, stability,
+gain bounds, sign patterns, in the metric of the RLS covariance (<a href="04-identification-from-least-squares-to.html#x9-123001r13">4.13<!-- tex4ht:ref: eq:projection  --></a>), keeps the
+model physically sound: the projection moves the poorly determined directions,
+which the constraints fix, and keeps the well determined ones, which the data fix.
+The adaptation is <span class="ec-lmri-10x-x-109">grey-box</span>: the data adapt what they can determine, and
+knowledge holds the rest (fig. <a href="#x20-256001r1">14.1</a>).
+</p>
+<figure class="figure">
+<!-- l. 15 --><p class="noindent"><img alt="Figure 14.1" src="main_web73x.svg"/>
+<a id="x20-256001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 14.1. </span></span><span class="content"><span class="ec-lmr-10">Adaptive grey-box predictive control. The consequent parameters
+are updated from closed-loop data and projected onto the set allowed by prior
+knowledge before the controller uses them.</span>
+</span></figcaption><!-- tex4ht:label?: x20-256001r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">14.2   </span> <a id="x20-25700014.2"></a>Recursive grey-box adaptation</h3>
+<!-- l. 33 --><p class="noindent">After every sample the regression row of the new data point is formed
+with the current firing strengths: for the global objective it is the row
+</p><table class="equation-star"><tr><td>
+<!-- l. 34 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">[</mo><mrow><msub><mrow><mi>β</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mspace class="nbsp" width="0.33em"></mspace><mo class="MathClass-rel" stretchy="false">⋯</mo><mspace class="nbsp" width="0.33em"></mspace><msub><mrow><mi>β</mi></mrow><mrow>
+<mi>c</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">]</mo></mrow>
+</math></td></tr></table>
+<!-- l. 37 --><p class="indent">   of (<a href="04-identification-from-least-squares-to.html#x9-116001r6">4.6<!-- tex4ht:ref: eq:ts-regression  --></a>), for the local objective one weighted row per rule (Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>). the
+parameters are updated by RLS with forgetting (<a href="04-identification-from-least-squares-to.html#x9-120001r10">4.10<!-- tex4ht:ref: eq:rls  --></a>), and, if the estimate
+violates the prior knowledge, it is replaced by its projection (<a href="04-identification-from-least-squares-to.html#x9-123001r13">4.13<!-- tex4ht:ref: eq:projection  --></a>) in the metric
+of the RLS covariance. The projected model is used by the fuzzy MPC of
+Chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11<!-- tex4ht:ref: ch:mpc  --></a> at the next sample (fig. <a href="#x20-256001r1">14.1</a>). An invalid estimate is never
+published: if the constraints are contradictory, or the solver cannot certify the
+projection, the controller keeps the last valid model and records the sample in
+<span class="ec-lmtt-10x-x-109">info["projection_failed"]</span>. The forgetting factor sets the memory of the estimator:
+with <!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>f</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.99</mn></mrow></math> the
+last about <!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>λ</mi></mrow><mrow><mi>f</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>100</mn></mrow></math>
+samples dominate the estimate. A short memory follows fast changes but
+amplifies the windup of poorly excited directions; with the projection, a shorter
+memory can be afforded, because the constraints bound what the windup can
+do.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web74x.svg"/><a id="x20-257001r1"></a><a id="x20-257002r10"></a><a id="x20-257003r1"></a><a id="x20-257004r2"></a><a id="x20-257005r3"></a><a id="x20-257006r4"></a><a id="x20-257007r5"></a>
+</p><!-- l. 48 --><p class="noindent"><span class="paragraphHead"><a id="x20-258000"></a><span class="ec-lmbx-10x-x-109">In </span><span class="ec-lmtk-10x-x-109">fuzzymbc</span><span class="ec-lmbx-10x-x-109">.</span></span>
+<span class="ec-lmtt-10x-x-109">AdaptiveFuzzyMPC(model, forgetting, P0, constraints, estimation,
+...) </span>implements algorithm <a href="#x20-257001r1">14.1</a>; without <span class="ec-lmtt-10x-x-109">constraints </span>it adapts without
+projection.
+<a id="x20-258001r1"></a>
+</p><!-- l. 50 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 14.1: A two-tank process with a changing outflow (first
+edition, Example 5.9)</span>
+</p><!-- l. 51 --><p class="indent">   A TS model of the two-tank process (fig. <a href="#x20-258002r2">14.2</a>; five rules on the level,
+second-order local models) is identified with stability, gain and sign constraints;
+after 3000 s the outflow valve of the lower tank is partly closed, which raises the
+gain and slows the process:
+</p><!-- l. 52 --><p class="noindent"><img alt="Diagram" src="main_web75x.svg"/>
+<a id="x20-258002r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 14.2. </span></span><span class="content"><span class="ec-lmr-10">The two-tank process: the pump inflow is the input, the level of the
+lower tank the output.</span>
+</span></figcaption><!-- tex4ht:label?: x20-258002r2  -->
+<!-- l. 54 --><pre class="lstinputlisting" id="listing-60"><span class="label"><a id="x20-258004r62"></a></span><span style="color:#000000"><span class="ec-lmtt-9">prior</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= arx_constraints(</span> 
+</span><span class="label"><a id="x20-258005r63"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">5, na=2, nb=1, stable=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">gain=(0.0, 20.0), sign_pattern=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span> 
+<span class="label"><a id="x20-258006r64"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x20-258007r65"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ts</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= TSModel(</span> 
+</span><span class="label"><a id="x20-258008r66"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">antecedent=ant,</span> 
+</span><span class="label"><a id="x20-258009r67"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">antecedent_features=[0],</span> 
+</span><span class="label"><a id="x20-258010r68"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">estimation=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x20-258011r69"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">constraints=prior,</span> 
+</span><span class="label"><a id="x20-258012r70"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x20-258013r71"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= FuzzyNARX(ts, na=2, nb=1).fit(u_id, y_id)</span> 
+</span><span class="label"><a id="x20-258014r72"></a></span><span style="color:#000000"><span class="ec-lmtt-9">settings</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x20-258015r73"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">hp1=1, hp2=12, hc=2, lam=0.5, u_min=0.0, u_max=20.0, imc=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span> 
+<span class="label"><a id="x20-258016r74"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x20-258017r75"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rls</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">forgetting</span></span><span style="color:#000000"><span class="ec-lmtt-9">=0.995,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">P0=10.0)</span> 
+</span><span class="label"><a id="x20-258018r76"></a></span><span style="color:#000000"><span class="ec-lmtt-9">makers</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x20-258019r77"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fixed</span></span><span style="color:#008662"> <span class="ec-lmtt-9">model"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">lambda</span></span><span style="color:#000000"> <span class="ec-lmtt-9">m: FuzzyMPC(m, **settings),</span> 
+</span><span class="label"><a id="x20-258020r78"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">adaptive</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">lambda</span></span><span style="color:#000000"> <span class="ec-lmtt-9">m: AdaptiveFuzzyMPC(m, **rls, **settings),</span> 
+</span><span class="label"><a id="x20-258021r79"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">adaptive</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ prior knowledge"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">lambda</span></span><span style="color:#000000"> <span class="ec-lmtt-9">m: AdaptiveFuzzyMPC(</span> 
+</span><span class="label"><a id="x20-258022r80"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">m, **rls, constraints=prior, **settings</span> 
+</span><span class="label"><a id="x20-258023r81"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">),</span> 
+</span><span class="label"><a id="x20-258024r82"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x20-258025r83"></a></span><span style="color:#000000"><span class="ec-lmtt-9">r</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.repeat([15.0, 25.0, 40.0, 30.0, 20.0, 35.0, 25.0, 45.0], 75)</span> 
+</span><span class="label"><a id="x20-258026r84"></a></span><span style="color:#000000"><span class="ec-lmtt-9">x0</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= plant.steady_state_state([7.0])</span> 
+</span><span class="label"><a id="x20-258027r85"></a></span><span style="color:#000000"><span class="ec-lmtt-9">runs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= []</span> 
+</span><span class="label"><a id="x20-258028r86"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">label, make</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">makers.items():</span> 
+</span><span class="label"><a id="x20-258029r87"></a></span><span style="color:#000000">    </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">a fresh copy of the identified model for every controller</span> 
+</span><span class="label"><a id="x20-258030r88"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">m = FuzzyNARX(ts, na=2, nb=1).fit(u_id, y_id)</span> 
+</span><span class="label"><a id="x20-258031r89"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">plant_k = ValveChange(t_change=3000.0, dt=10.0)</span> 
+</span><span class="label"><a id="x20-258032r90"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">res = simulate_closed_loop(</span> 
+</span><span class="label"><a id="x20-258033r91"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">plant_k, make(m), r, x0=x0, u0=[7.0], label=label</span> 
+</span><span class="label"><a id="x20-258034r92"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x20-258035r93"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">runs.append(res)</span> 
+</span><span class="label"><a id="x20-258036r94"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">res.info[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">controller</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= make</span></span>
+</pre>
+<!-- l. 55 --><p class="noindent">With the fixed model the controller loses the process (integral squared error after the change
+<!-- l. 55 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.776</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>105</mn></mrow></math>); both adaptive
+controllers recover (<!-- l. 55 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2028</mn></mrow></math>
+and <!-- l. 55 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2045</mn></mrow></math>,
+fig. <a href="#x20-258039r3">14.3</a>). The difference is in the model: without projection the adapted parameters
+violate the prior knowledge (stability and gain constraints of all rules, tolerance
+<!-- l. 55 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>6</mn></mrow></msup></mrow></math>) in
+<!-- l. 55 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>38</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>56</mn></mrow></math> % of
+the control samples of the whole run, with projection never. The control
+performance alone would not reveal this; the next disturbance in a poorly excited
+direction could. The first edition ran this controller on the laboratory rig in real
+time; here the rig is simulated.
+</p><!-- l. 56 --><p class="noindent"><img alt="" class="exfig" src="figures/13_adaptive_control/plot_01_adaptive_grey_box_mpc_1.png"/>
+<a id="x20-258039r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 14.3. </span></span><span class="content"><span class="ec-lmr-10">After the outflow valve is partly closed (dotted line) the controller
+with the fixed model fails; both adaptive controllers recover, and the grey-box
+adaptation keeps the model consistent with the prior knowledge.</span>
+</span></figcaption><!-- tex4ht:label?: x20-258039r3  -->
+<!-- l. 59 --><p class="indent">   Constrained recursive identification of fuzzy models is described in [<a id="x20-258040"></a><a href="bibliography.html#cite.0@abonyi:2000:prior">23</a>];
+evolving models, which also adapt the rule base, in Chapter <a href="09-evolving-and-gradient-trained-takagi.html#x14-1860009">9<!-- tex4ht:ref: ch:online  --></a>.
+</p>
+<div class="box summarybox">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Adaptive grey-box MPC</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">RLS  with  forgetting  adapts  the  consequents  in  closed  loop;  the
+     controller always uses the current model.
+     </li>
+<li class="itemize">Closed-loop data are poorly exciting: unconstrained estimates drift in
+     undetermined directions.
+     </li>
+<li class="itemize">Projection onto the prior-knowledge constraints in the metric of the
+     RLS covariance keeps the model physically sound.</li></ul>
+</div>
+<!-- l. 69 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x20-259000"></a>Questions</h3>
+<!-- l. 71 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Why are closed-loop data poorly exciting, and what does this do to
+     the RLS estimate?
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">Why is the projection computed in the metric of the RLS covariance
+     and not in the Euclidean one?
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">How would you choose the forgetting factor for a process that drifts
+     slowly over a day, sampled every 10 s?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch14.html"></a> </p>
+<nav class='pager'><a class='prev' href='13-control-with-block-oriented-fuzzy.html'><small>Previous</small>Control with block-oriented fuzzy models</a><a class='next' href='15-stability-analysis-and-parallel-distributed.html'><small>Next</small>Stability analysis and parallel distributed compensation</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x20-25300014.1'>14.1 Why adaptation needs prior knowledge</a></li><li><a href='#x20-25700014.2'>14.2 Recursive grey-box adaptation</a></li><li><a href='#x20-259000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

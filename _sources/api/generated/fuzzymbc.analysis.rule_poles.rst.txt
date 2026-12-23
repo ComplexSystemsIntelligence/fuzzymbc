@@ -1,0 +1,12 @@
+﻿fuzzymbc.analysis.rule\_poles
+=============================
+
+.. currentmodule:: fuzzymbc.analysis
+
+.. autofunction:: rule_poles
+
+.. include:: fuzzymbc.analysis.rule_poles.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

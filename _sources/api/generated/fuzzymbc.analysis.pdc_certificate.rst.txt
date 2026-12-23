@@ -1,0 +1,12 @@
+﻿fuzzymbc.analysis.pdc\_certificate
+==================================
+
+.. currentmodule:: fuzzymbc.analysis
+
+.. autofunction:: pdc_certificate
+
+.. include:: fuzzymbc.analysis.pdc_certificate.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

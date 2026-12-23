@@ -1,0 +1,192 @@
+
+
+.. _sphx_glr_auto_examples_02_dynamic:
+
+Fuzzy models of dynamical systems
+---------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The pH of the neutralization CSTR of Appendix A.1 is a first-order system whose gain changes by orders of magnitude around the equivalence point. A grid-type zero-order TS model with 4 sets on \mathrm{pH}(k) and 6 sets on F_{NaOH}(k) (24 rules, book eq. 3.22),">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_dynamic/images/thumb/sphx_glr_plot_01_ph_zero_order_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_dynamic/plot_01_ph_zero_order`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Zero-order TS model of a pH process (book Example 3.1)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The first-order Hammerstein system y(k+1)=0.9y(k)+0.1f(u(k)), f(u)=3u^2-5u+6, is modeled by a two-rule TS model with antecedents on u(k) (cores at u=1 and u=2):">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_dynamic/images/thumb/sphx_glr_plot_02_hammerstein_local_global_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_dynamic/plot_02_hammerstein_local_global`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Local and global identification of a Hammerstein system (book Examples 3.2 and 4.2)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The HFCM separates what is known from first principles: the steady-state characteristic (the titration curve, here 9 tabulated points interpolated by a zero-order TS model) and the residence-time distribution of the CSTR, h_j\propto e^{-j\Delta t/\tau}, \tau=V/(F_{NaOH}+F_{HAC}), a gain-independent first-order impulse response. No dynamic data are needed for its identification. The Wiener-type (parallel) prediction and the hybrid series-parallel prediction (with the measured output and the inverse of the static map) are compared with the process and with the zero-order TS model of Example 3.1.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_dynamic/images/thumb/sphx_glr_plot_03_ph_hfcm_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_dynamic/plot_03_ph_hfcm`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Hybrid fuzzy convolution model of the pH process (book Example 3.3)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A discrete-time model can be used in two configurations. In the series-parallel configuration (one-step-ahead prediction, the NARX predictor) the past outputs in the regressor are the measured outputs of the process; in the parallel configuration (simulation, the NOE predictor) they are the model&#x27;s own previous predictions, so errors are fed back and can accumulate.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_dynamic/images/thumb/sphx_glr_plot_04_one_step_vs_simulation_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_dynamic/plot_04_one_step_vs_simulation`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">One-step-ahead prediction and free-run simulation</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The liquid level tank A\,\dot h=F-c\sqrt h is a nonlinear system whose local dynamics change with the level. Linearizing at the steady state (F_s,h_s), F_s=c\sqrt{h_s}, gives a first-order system with">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_dynamic/images/thumb/sphx_glr_plot_05_operating_point_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_dynamic/plot_05_operating_point`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Operating points, local linear models, poles and gains</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Both systems consist of the same two blocks, a static nonlinearity f(\cdot) and a linear dynamic system G(q), in a different order: the Hammerstein system distorts the input before the dynamics (a valve characteristic), the Wiener system distorts the output after them (a sensor or a titration curve).">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_dynamic/images/thumb/sphx_glr_plot_06_block_oriented_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_dynamic/plot_06_block_oriented`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Hammerstein and Wiener systems: where the nonlinearity sits</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Two linear discrete-time models with unit static gain are compared: a first-order model y(k)=0.8\,y(k-1)+0.2\,u(k-1) and a second-order model with the poles 0.7 and 0.8, y(k)=1.5\,y(k-1)-0.56\,y(k-2)+0.06\,u(k-1).">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_dynamic/images/thumb/sphx_glr_plot_07_impulse_step_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_dynamic/plot_07_impulse_step`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Impulse response, step response, gain and FIR models</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The second-order ARX model">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_dynamic/images/thumb/sphx_glr_plot_08_state_space_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_dynamic/plot_08_state_space`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">From an ARX model to state-space form</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The simplified linear model of a high-purity distillation column in LV configuration (Skogestad, 1997) has the steady-state gain matrix">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_dynamic/images/thumb/sphx_glr_plot_09_mimo_arx_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_dynamic/plot_09_mimo_arx`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A two-input two-output ARX model: matrices, interactions and directions</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/02_dynamic/plot_01_ph_zero_order
+   /auto_examples/02_dynamic/plot_02_hammerstein_local_global
+   /auto_examples/02_dynamic/plot_03_ph_hfcm
+   /auto_examples/02_dynamic/plot_04_one_step_vs_simulation
+   /auto_examples/02_dynamic/plot_05_operating_point
+   /auto_examples/02_dynamic/plot_06_block_oriented
+   /auto_examples/02_dynamic/plot_07_impulse_step
+   /auto_examples/02_dynamic/plot_08_state_space
+   /auto_examples/02_dynamic/plot_09_mimo_arx
+

@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>fuzzymbc.control.mpc &#8212; fuzzymbc</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=70ea28cd" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../_static/documentation_options.js?v=fd7cadf9"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/fuzzymbc/control/mpc';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../../_static/new-tab.js?v=4c3773f5"></script>
+    <script async="async" data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/_modules/fuzzymbc/control/mpc.html" />
+    <link rel="icon" href="../../../_static/favicon.png"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="1.2.2" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../../../_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">fuzzymbc</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../auto_examples/index.html">
+    Gallery of examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../choosing.html">
+    Fuzzy model identification and fuzzy control in Python: choosing a package
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../migration.html">
+    Migrating from the MATLAB programs
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-external" href="https://complexsystemsintelligence.github.io/#textbooks">
+    All textbooks
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/fuzzymbc" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../auto_examples/index.html">
+    Gallery of examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../choosing.html">
+    Fuzzy model identification and fuzzy control in Python: choosing a package
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../migration.html">
+    Migrating from the MATLAB programs
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://complexsystemsintelligence.github.io/#textbooks">
+    All textbooks
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/fuzzymbc" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">fuzzymbc.control.mpc</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for fuzzymbc.control.mpc</h1><div class="highlight"><pre>
+<span></span><span class="c1"># SPDX-License-Identifier: MIT</span>
+<span class="c1"># Copyright (c) 2026 János Abonyi</span>
+<span class="sa">r</span><span class="sd">"""Model predictive control with fuzzy models (book Sections 5.3–5.5, 5.7).</span>
+
+<span class="sd">All predictive controllers minimize the generalized predictive control (GPC)</span>
+<span class="sd">cost</span>
+
+<span class="sd">.. math::</span>
+<span class="sd">    J=\sum_{j=H_{p1}}^{H_{p2}}\|\mathbf w(k+j)-\hat{\mathbf y}(k+j)\|^2_{\mathbf Q}</span>
+<span class="sd">    +\sum_{j=0}^{H_c-1}\|\Delta\mathbf u(k+j)\|^2_{\boldsymbol\Lambda}</span>
+
+<span class="sd">subject to bounds on :math:`\mathbf u`, :math:`\Delta\mathbf u` and</span>
+<span class="sd">:math:`\hat{\mathbf y}`, over the moves</span>
+<span class="sd">:math:`\Delta\mathbf u(k),\dots,\Delta\mathbf u(k+H_c-1)` (the input is held</span>
+<span class="sd">afterwards). The prediction is split into a free and a forced response,</span>
+<span class="sd">:math:`\hat{\mathbf y}=\mathbf p+\boldsymbol\Theta\Delta\mathbf U`</span>
+<span class="sd">(book eq. 5.18), which turns every step into a quadratic program.</span>
+
+<span class="sd">:class:`FuzzyMPC` exposes the four design decisions the book analyzes in</span>
+<span class="sd">Example 5.3 (16 configurations):</span>
+
+<span class="sd">* ``linearization``: the local linear model of the forced response is obtained</span>
+<span class="sd">  by the LPV interpretation (``"lpv"``) or by Taylor expansion (``"taylor"``);</span>
+<span class="sd">* ``free_response``: computed with the nonlinear fuzzy model (``"nonlinear"``)</span>
+<span class="sd">  or with the extracted linear model (``"linear"``);</span>
+<span class="sd">* ``imc``: filtered model error modifies the set point (IMC scheme) or not;</span>
+<span class="sd">* the identification method of the model (local/global) is a property of the</span>
+<span class="sd">  model itself (``model.interpretation_``).</span>
+
+<span class="sd">``strategy="nmpc"`` solves the full nonlinear problem by Gauss–Newton</span>
+<span class="sd">sequential quadratic programming on the fuzzy model's own multi-step</span>
+<span class="sd">prediction (successive linearization along the predicted trajectory).</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._qp</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_qp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Controller</span><span class="p">,</span> <span class="n">History</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"dynamic_matrix"</span><span class="p">,</span> <span class="s2">"solve_gpc_qp"</span><span class="p">,</span> <span class="s2">"disturbance_response"</span><span class="p">,</span> <span class="s2">"FuzzyMPC"</span><span class="p">,</span> <span class="s2">"LinearMPC"</span><span class="p">,</span> <span class="s2">"DMC"</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="dynamic_matrix">
+<a class="viewcode-back" href="../../../api/generated/fuzzymbc.control.dynamic_matrix.html#fuzzymbc.control.dynamic_matrix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">dynamic_matrix</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="n">hp1</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">hp2</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">hc</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Block dynamic matrix :math:`\boldsymbol\Theta` from step-response coefficients.</span>
+
+<span class="sd">    ``S[j-1]`` is the :math:`(q\times m)` response of :math:`\mathbf y(k+j)`</span>
+<span class="sd">    to a unit step of :math:`\mathbf u` applied at :math:`k`. Rows</span>
+<span class="sd">    :math:`j=H_{p1},\dots,H_{p2}`, columns :math:`\Delta\mathbf u(k+l)`,</span>
+<span class="sd">    :math:`l=0,\dots,H_c-1`.</span>
+<span class="sd">    """</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">S</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">S</span> <span class="o">=</span> <span class="n">S</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="n">q</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="n">S</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">S</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">Th</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(((</span><span class="n">hp2</span> <span class="o">-</span> <span class="n">hp1</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">q</span><span class="p">,</span> <span class="n">hc</span> <span class="o">*</span> <span class="n">m</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">hp1</span><span class="p">,</span> <span class="n">hp2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">hc</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">j</span> <span class="o">-</span> <span class="n">l</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">Th</span><span class="p">[</span><span class="n">r</span> <span class="o">*</span> <span class="n">q</span><span class="p">:(</span><span class="n">r</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">q</span><span class="p">,</span> <span class="n">l</span> <span class="o">*</span> <span class="n">m</span><span class="p">:(</span><span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">m</span><span class="p">]</span> <span class="o">=</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="n">l</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">Th</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_cum</span><span class="p">(</span><span class="n">hc</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">kron</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">hc</span><span class="p">,</span> <span class="n">hc</span><span class="p">))),</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">m</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="solve_gpc_qp">
+<a class="viewcode-back" href="../../../api/generated/fuzzymbc.control.solve_gpc_qp.html#fuzzymbc.control.solve_gpc_qp">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_gpc_qp</span><span class="p">(</span><span class="n">Theta</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">Qdiag</span><span class="p">,</span> <span class="n">Ldiag</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="n">hc</span><span class="p">,</span> <span class="n">u_min</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">u_max</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">du_max</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">y_min</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">y_max</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">x0</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Solve one GPC step.</span>
+
+<span class="sd">    :math:`\min\|\boldsymbol\Theta\Delta\mathbf U+\mathbf p-\mathbf w\|^2_Q+\|\Delta\mathbf U\|^2_\Lambda`.</span>
+
+<span class="sd">    Returns the move sequence :math:`\Delta\mathbf U` (``hc * m``) and a status string.</span>
+<span class="sd">    """</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">u_prev</span><span class="p">)</span>
+    <span class="n">Qd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">Qdiag</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+    <span class="n">H</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">Theta</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">Qd</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">Theta</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">Ldiag</span><span class="p">))</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">Theta</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">Qd</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">w</span><span class="p">))</span>
+    <span class="n">A</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="n">lb</span> <span class="o">=</span> <span class="n">ub</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">Lc</span> <span class="o">=</span> <span class="n">_cum</span><span class="p">(</span><span class="n">hc</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
+    <span class="n">up</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">u_prev</span><span class="p">),</span> <span class="n">hc</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">u_max</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">A</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Lc</span><span class="p">)</span>
+        <span class="n">b</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">u_max</span><span class="p">,</span> <span class="n">hc</span><span class="p">)</span> <span class="o">-</span> <span class="n">up</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">u_min</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">A</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="n">Lc</span><span class="p">)</span>
+        <span class="n">b</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">up</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">u_min</span><span class="p">,</span> <span class="n">hc</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">du_max</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">ub</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">du_max</span><span class="p">,</span> <span class="n">hc</span><span class="p">)</span>
+        <span class="n">lb</span> <span class="o">=</span> <span class="o">-</span><span class="n">ub</span>
+    <span class="n">unconstrained</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">A</span> <span class="ow">and</span> <span class="n">ub</span> <span class="ow">is</span> <span class="kc">None</span>
+    <span class="n">yA</span><span class="p">,</span> <span class="n">yb</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">y_max</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">yA</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Theta</span><span class="p">)</span>
+        <span class="n">yb</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">y_max</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">))</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">y_min</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">yA</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="n">Theta</span><span class="p">)</span>
+        <span class="n">yb</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">y_min</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)))</span>
+    <span class="k">if</span> <span class="n">unconstrained</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">yA</span><span class="p">:</span>
+        <span class="n">dU</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="o">-</span><span class="n">f</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">dU</span><span class="p">,</span> <span class="s2">"unconstrained"</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">solve_qp</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">A</span> <span class="o">+</span> <span class="n">yA</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">A</span> <span class="ow">or</span> <span class="n">yA</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">b</span> <span class="o">+</span> <span class="n">yb</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">b</span> <span class="ow">or</span> <span class="n">yb</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                   <span class="n">lb</span><span class="o">=</span><span class="n">lb</span><span class="p">,</span> <span class="n">ub</span><span class="o">=</span><span class="n">ub</span><span class="p">,</span> <span class="n">x0</span><span class="o">=</span><span class="n">x0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">status</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"infeasible"</span>
+    <span class="k">if</span> <span class="n">yA</span><span class="p">:</span>   <span class="c1"># output constraints cannot be met: keep only the input constraints</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">solve_qp</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">A</span><span class="p">)</span> <span class="k">if</span> <span class="n">A</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span> <span class="n">lb</span><span class="o">=</span><span class="n">lb</span><span class="p">,</span> <span class="n">ub</span><span class="o">=</span><span class="n">ub</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="s2">"output constraints relaxed"</span>
+    <span class="c1"># no input sequence satisfies the input constraints (e.g. the previous input lies outside</span>
+    <span class="c1"># the bounds by more than the rate limit allows): never use the solver output, apply the</span>
+    <span class="c1"># safest admissible move instead and report it</span>
+    <span class="n">du</span> <span class="o">=</span> <span class="n">_safe_move</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">u_prev</span><span class="p">),</span> <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span><span class="p">)</span>
+    <span class="n">dU</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">hc</span> <span class="o">*</span> <span class="n">m</span><span class="p">)</span>
+    <span class="n">dU</span><span class="p">[:</span><span class="n">m</span><span class="p">]</span> <span class="o">=</span> <span class="n">du</span>
+    <span class="k">return</span> <span class="n">dU</span><span class="p">,</span> <span class="n">status</span> <span class="o">+</span> <span class="s2">": safe move"</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_safe_move</span><span class="p">(</span><span class="n">u_prev</span><span class="p">,</span> <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Move that keeps the input admissible, used when the QP has no feasible solution.</span>
+
+<span class="sd">    The input is held where possible. If the rate limit and the bounds are incompatible,</span>
+<span class="sd">    the bounds (physical limits) take priority and the input moves to the nearest bound.</span>
+<span class="sd">    """</span>
+    <span class="n">lo</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">u_prev</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span> <span class="k">if</span> <span class="n">u_min</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">u_min</span><span class="p">,</span> <span class="n">u_prev</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">u_prev</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span> <span class="k">if</span> <span class="n">u_max</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">u_max</span><span class="p">,</span> <span class="n">u_prev</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">du_max</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">dmax</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">du_max</span><span class="p">,</span> <span class="n">u_prev</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+        <span class="n">rlo</span><span class="p">,</span> <span class="n">rhi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">u_prev</span> <span class="o">-</span> <span class="n">dmax</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">hi</span><span class="p">,</span> <span class="n">u_prev</span> <span class="o">+</span> <span class="n">dmax</span><span class="p">)</span>
+        <span class="n">ok</span> <span class="o">=</span> <span class="n">rlo</span> <span class="o">&lt;=</span> <span class="n">rhi</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ok</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">u_prev</span><span class="p">,</span> <span class="n">rlo</span><span class="p">,</span> <span class="n">rhi</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">u_prev</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">u_prev</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">target</span> <span class="o">-</span> <span class="n">u_prev</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_MPCBase</span><span class="p">(</span><span class="n">Controller</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hp1</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">hp2</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">hc</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">Q</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">u_min</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">u_max</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">du_max</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">y_min</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">y_max</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">imc</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">filter_coef</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">disturbance</span><span class="o">=</span><span class="s2">"output"</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hp1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hp2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hc</span> <span class="o">=</span> <span class="n">hp1</span><span class="p">,</span> <span class="n">hp2</span><span class="p">,</span> <span class="n">hc</span>
+        <span class="k">if</span> <span class="n">disturbance</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"output"</span><span class="p">,</span> <span class="s2">"equation"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"disturbance must be 'output' or 'equation'"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">disturbance</span> <span class="o">=</span> <span class="n">disturbance</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lam</span> <span class="o">=</span> <span class="n">Q</span><span class="p">,</span> <span class="n">lam</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">u_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_max</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">du_max</span> <span class="o">=</span> <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">y_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y_max</span> <span class="o">=</span> <span class="n">y_min</span><span class="p">,</span> <span class="n">y_max</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">imc</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">filter_coef</span> <span class="o">=</span> <span class="n">imc</span><span class="p">,</span> <span class="n">filter_coef</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">preview</span> <span class="o">=</span> <span class="n">hp2</span> <span class="o">+</span> <span class="mi">1</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_weights</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+        <span class="n">nH</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hp2</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">hp1</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">Qd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">),</span> <span class="p">(</span><span class="n">q</span><span class="p">,)),</span> <span class="n">nH</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">Ld</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lam</span><span class="p">),</span> <span class="p">(</span><span class="n">m</span><span class="p">,)),</span> <span class="bp">self</span><span class="o">.</span><span class="n">hc</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Qd</span><span class="p">,</span> <span class="n">Ld</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_reference</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">q</span><span class="p">):</span>
+        <span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">R</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">q</span><span class="p">:</span>
+            <span class="n">R</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+        <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hp1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hp2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">R</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">R</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_bounds</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">b</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="p">(</span><span class="n">m</span><span class="p">,))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">b</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">u_min</span><span class="p">),</span> <span class="n">b</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">u_max</span><span class="p">),</span> <span class="n">b</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">du_max</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_update_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Filtered model error e(k) = y(k) - yhat(k|k-1) (IMC / disturbance estimate)."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_pred</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">imc</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_pred</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filter_coef</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">e_f</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">e_f</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">e</span>
+
+
+<div class="viewcode-block" id="FuzzyMPC">
+<a class="viewcode-back" href="../../../api/generated/fuzzymbc.control.FuzzyMPC.html#fuzzymbc.control.FuzzyMPC">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FuzzyMPC</span><span class="p">(</span><span class="n">_MPCBase</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Predictive controller for fuzzy (and other nonlinear) dynamic models.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    model : FuzzyNARX, HFCM, FuzzyHammerstein or any model with ``forecast``</span>
+<span class="sd">    hp1, hp2, hc : int</span>
+<span class="sd">        Minimum and maximum prediction horizon and control horizon.</span>
+<span class="sd">    Q : float or (q,) array</span>
+<span class="sd">        Output weights. ``lam``: move suppression weights (per input).</span>
+<span class="sd">    linearization : {"lpv", "taylor"}</span>
+<span class="sd">    free_response : {"nonlinear", "linear"}</span>
+<span class="sd">    strategy : {"linearized", "nmpc"}</span>
+<span class="sd">        ``"linearized"``: one linearization per sample (instantaneous</span>
+<span class="sd">        linearization, book Section 5.4); ``"nmpc"``: Gauss–Newton SQP on the</span>
+<span class="sd">        nonlinear multi-step prediction (successive linearization along the</span>
+<span class="sd">        predicted trajectory).</span>
+<span class="sd">    imc : bool</span>
+<span class="sd">        Model-error compensation with the filtered one-step prediction error</span>
+<span class="sd">        (the IMC scheme of the book).</span>
+<span class="sd">    disturbance : {"output", "equation"}</span>
+<span class="sd">        How the model error enters the prediction. ``"output"`` (default, the</span>
+<span class="sd">        book and DMC): a constant offset of the predicted outputs.</span>
+<span class="sd">        ``"equation"``: a constant equation error whose response through the</span>
+<span class="sd">        local autoregressive dynamics is added (:func:`disturbance_response`),</span>
+<span class="sd">        which removes the steady-state offset left by a one-step-ahead error</span>
+<span class="sd">        for slow, well-damped processes; near-integrating processes amplify it.</span>
+<span class="sd">    filter_coef : float in [0, 1)</span>
+<span class="sd">        Coefficient of the first-order error filter :math:`K_f`.</span>
+<span class="sd">    u_min, u_max, du_max, y_min, y_max : array_like, optional</span>
+<span class="sd">        Constraints.</span>
+<span class="sd">    max_iter, tol : int, float</span>
+<span class="sd">        Iterations of the NMPC solver.</span>
+<span class="sd">    record : bool, default=False</span>
+<span class="sd">        Keep, for every sample, the reference trajectory, the free response,</span>
+<span class="sd">        the optimal predicted output and the planned inputs over the horizon</span>
+<span class="sd">        in ``info["predictions"]`` (for analysis and plots).</span>
+<span class="sd">    """</span>
+
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">"fuzzy MPC"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">hp1</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">hp2</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">hc</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">Q</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">linearization</span><span class="o">=</span><span class="s2">"lpv"</span><span class="p">,</span>
+                 <span class="n">free_response</span><span class="o">=</span><span class="s2">"nonlinear"</span><span class="p">,</span> <span class="n">strategy</span><span class="o">=</span><span class="s2">"linearized"</span><span class="p">,</span> <span class="n">imc</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">filter_coef</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+                 <span class="n">u_min</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">u_max</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">du_max</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">y_min</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">y_max</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span>
+                 <span class="n">fd_step</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">disturbance</span><span class="o">=</span><span class="s2">"output"</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">hp1</span><span class="p">,</span> <span class="n">hp2</span><span class="p">,</span> <span class="n">hc</span><span class="p">,</span> <span class="n">Q</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span><span class="p">,</span> <span class="n">y_min</span><span class="p">,</span> <span class="n">y_max</span><span class="p">,</span> <span class="n">imc</span><span class="p">,</span> <span class="n">filter_coef</span><span class="p">,</span>
+                         <span class="n">disturbance</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">record</span> <span class="o">=</span> <span class="n">record</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">linearization</span> <span class="o">=</span> <span class="n">linearization</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">free_response</span> <span class="o">=</span> <span class="n">free_response</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">strategy</span> <span class="o">=</span> <span class="n">strategy</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fd_step</span> <span class="o">=</span> <span class="n">max_iter</span><span class="p">,</span> <span class="n">tol</span><span class="p">,</span> <span class="n">fd_step</span>
+
+    <span class="c1"># ------------------------------------------------------------ model API</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_dims</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"n_outputs_"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">nu</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"n_inputs_"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">q</span><span class="p">,</span> <span class="n">nu</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_hist_len</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"lag_"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"n_irm"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"na"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"nb"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+                   <span class="o">+</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"nk"</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="o">+</span> <span class="mi">2</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_forecast</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Uf</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span>
+        <span class="n">Yh</span><span class="p">,</span> <span class="n">Uh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hist</span><span class="o">.</span><span class="n">Y</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hist</span><span class="o">.</span><span class="n">U</span>
+        <span class="k">if</span> <span class="n">d</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">_accepts</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">forecast</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">):</span>
+            <span class="n">out</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span><span class="n">Yh</span><span class="p">,</span> <span class="n">Uh</span><span class="p">,</span> <span class="n">Uf</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="n">d</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">out</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span><span class="n">Yh</span><span class="p">,</span> <span class="n">Uh</span><span class="p">,</span> <span class="n">Uf</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">Uf</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_local</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Local linear model at the current operating point: step response ``(H, q, m)`` and local ARX.</span>
+
+<span class="sd">        Every dynamic model of the package implements ``local_model``</span>
+<span class="sd">        (:class:`fuzzymbc.dynamic.DynamicModel`); for other models the step</span>
+<span class="sd">        response is obtained by differentiating ``forecast`` numerically.</span>
+<span class="sd">        """</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="s2">"local_model"</span><span class="p">):</span>
+            <span class="n">kw</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">linearization</span><span class="p">}</span>
+            <span class="k">if</span> <span class="n">d</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">kw</span><span class="p">[</span><span class="s2">"d"</span><span class="p">]</span> <span class="o">=</span> <span class="n">d</span>
+            <span class="k">return</span> <span class="n">m</span><span class="o">.</span><span class="n">local_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hist</span><span class="o">.</span><span class="n">Y</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hist</span><span class="o">.</span><span class="n">U</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dims</span><span class="p">()</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forecast</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">u_prev</span><span class="p">,</span> <span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">d</span><span class="p">)</span>
+        <span class="n">S</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">H</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">nu</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nu</span><span class="p">):</span>
+            <span class="n">du</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">nu</span><span class="p">)</span>
+            <span class="n">du</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fd_step</span>
+            <span class="n">S</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_forecast</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">u_prev</span> <span class="o">+</span> <span class="n">du</span><span class="p">,</span> <span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">d</span><span class="p">)</span> <span class="o">-</span> <span class="n">base</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fd_step</span>
+        <span class="k">return</span> <span class="n">S</span><span class="p">,</span> <span class="kc">None</span>
+
+    <span class="c1"># ------------------------------------------------------------- control</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">u0</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dims</span><span class="p">()</span>
+        <span class="n">y0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="k">if</span> <span class="n">y0</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">y0</span><span class="p">)</span>
+        <span class="n">u0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">nu</span><span class="p">)</span> <span class="k">if</span> <span class="n">u0</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">u0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hist</span> <span class="o">=</span> <span class="n">History</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_hist_len</span><span class="p">(),</span> <span class="n">y0</span><span class="p">,</span> <span class="n">u0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">u</span> <span class="o">=</span> <span class="n">u0</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">e_f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_pred</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dU</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">info</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"iterations"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"predictions"</span><span class="p">:</span> <span class="p">[]}</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dims</span><span class="p">()</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_error</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hist</span><span class="o">.</span><span class="n">push_y</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hp2</span>
+        <span class="n">W</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reference</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+        <span class="n">Qd</span><span class="p">,</span> <span class="n">Ld</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_weights</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">nu</span><span class="p">)</span>
+        <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_bounds</span><span class="p">(</span><span class="n">nu</span><span class="p">)</span>
+        <span class="n">u_prev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">S</span><span class="p">,</span> <span class="n">arx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_local</span><span class="p">(</span><span class="n">u_prev</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+        <span class="c1"># model-error compensation: the filtered one-step error acts as a constant equation error</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_corr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">H</span><span class="p">,</span> <span class="n">q</span><span class="p">))</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">imc</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">disturbance</span> <span class="o">==</span> <span class="s2">"output"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_corr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">e_f</span><span class="p">,</span> <span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">imc</span><span class="p">:</span>
+            <span class="n">Dr</span> <span class="o">=</span> <span class="n">disturbance_response</span><span class="p">(</span><span class="n">arx</span><span class="o">.</span><span class="n">A</span><span class="p">,</span> <span class="n">H</span><span class="p">)</span> <span class="k">if</span> <span class="n">arx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">arx</span><span class="o">.</span><span class="n">na</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">q</span><span class="p">),</span> <span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_corr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"hij,j-&gt;hi"</span><span class="p">,</span> <span class="n">Dr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">e_f</span><span class="p">)</span>
+        <span class="n">P_free</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strategy</span> <span class="o">==</span> <span class="s2">"nmpc"</span><span class="p">:</span>
+            <span class="n">dU</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">it</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solve_nmpc</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">Qd</span><span class="p">,</span> <span class="n">Ld</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">free_response</span> <span class="o">==</span> <span class="s2">"linear"</span> <span class="ow">and</span> <span class="n">arx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">P</span> <span class="o">=</span> <span class="n">_arx_free</span><span class="p">(</span><span class="n">arx</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hist</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="n">H</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">P</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forecast</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">u_prev</span><span class="p">,</span> <span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">d</span><span class="p">)</span>
+            <span class="n">P</span> <span class="o">=</span> <span class="n">P</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_corr</span>
+            <span class="n">Theta</span> <span class="o">=</span> <span class="n">dynamic_matrix</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hp1</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hc</span><span class="p">)</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">P</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">hp1</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span><span class="n">H</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+            <span class="n">dU</span><span class="p">,</span> <span class="n">status</span> <span class="o">=</span> <span class="n">solve_gpc_qp</span><span class="p">(</span><span class="n">Theta</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">W</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">Qd</span><span class="p">,</span> <span class="n">Ld</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hc</span><span class="p">,</span> <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span><span class="p">,</span>
+                                      <span class="bp">self</span><span class="o">.</span><span class="n">y_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y_max</span><span class="p">)</span>
+            <span class="n">it</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="n">P_free</span> <span class="o">=</span> <span class="n">P</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">record</span><span class="p">:</span>
+            <span class="n">U_plan</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_inputs</span><span class="p">(</span><span class="n">u_prev</span><span class="p">,</span> <span class="n">dU</span><span class="p">,</span> <span class="n">nu</span><span class="p">)</span>
+            <span class="n">Y_plan</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forecast</span><span class="p">(</span><span class="n">U_plan</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_corr</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"predictions"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"reference"</span><span class="p">:</span> <span class="n">W</span><span class="p">,</span> <span class="s2">"free"</span><span class="p">:</span> <span class="n">P_free</span><span class="p">,</span> <span class="s2">"predicted"</span><span class="p">:</span> <span class="n">Y_plan</span><span class="p">,</span>
+                                             <span class="s2">"inputs"</span><span class="p">:</span> <span class="n">U_plan</span><span class="p">,</span> <span class="s2">"hp1"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">hp1</span><span class="p">})</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">u</span> <span class="o">=</span> <span class="n">u_prev</span> <span class="o">+</span> <span class="n">dU</span><span class="p">[:</span><span class="n">nu</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"iterations"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">it</span><span class="p">)</span>
+        <span class="c1"># one-step prediction yhat(k+1|k) for the model-error estimate of the next sample</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_pred</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forecast</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">d</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">imc</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hist</span><span class="o">.</span><span class="n">push_u</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="n">dU</span><span class="p">,</span> <span class="n">nu</span><span class="p">):</span>
+        <span class="n">U</span> <span class="o">=</span> <span class="n">u_prev</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">dU</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hc</span><span class="p">,</span> <span class="n">nu</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">U</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">U</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hp2</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">hc</span><span class="p">,</span> <span class="mi">1</span><span class="p">))])</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_solve_nmpc</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">W</span><span class="p">,</span> <span class="n">Qd</span><span class="p">,</span> <span class="n">Ld</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span><span class="p">,</span> <span class="n">d</span><span class="p">):</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dims</span><span class="p">()</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hc</span> <span class="o">*</span> <span class="n">nu</span>
+        <span class="n">dU</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dU</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_dU</span><span class="p">[</span><span class="n">nu</span><span class="p">:],</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">nu</span><span class="p">)]</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">outputs</span><span class="p">(</span><span class="n">dU_</span><span class="p">):</span>
+            <span class="n">Y</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forecast</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_inputs</span><span class="p">(</span><span class="n">u_prev</span><span class="p">,</span> <span class="n">dU_</span><span class="p">,</span> <span class="n">nu</span><span class="p">),</span> <span class="n">d</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_corr</span>
+            <span class="k">return</span> <span class="n">Y</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">hp1</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span><span class="bp">self</span><span class="o">.</span><span class="n">hp2</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">dU_</span><span class="p">,</span> <span class="n">Y_</span><span class="p">):</span>
+            <span class="n">e</span> <span class="o">=</span> <span class="n">Y_</span> <span class="o">-</span> <span class="n">w</span>
+            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">e</span> <span class="o">@</span> <span class="p">(</span><span class="n">Qd</span> <span class="o">*</span> <span class="n">e</span><span class="p">)</span> <span class="o">+</span> <span class="n">dU_</span> <span class="o">@</span> <span class="p">(</span><span class="n">Ld</span> <span class="o">*</span> <span class="n">dU_</span><span class="p">))</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">violation</span><span class="p">(</span><span class="n">Y_</span><span class="p">):</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">y_max</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">v</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">Y_</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">y_max</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">Y_</span><span class="p">)),</span> <span class="mf">0.0</span><span class="p">)))</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">y_min</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">v</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">y_min</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">Y_</span><span class="p">))</span> <span class="o">-</span> <span class="n">Y_</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)))</span>
+            <span class="k">return</span> <span class="n">v</span>
+
+        <span class="n">Y</span> <span class="o">=</span> <span class="n">outputs</span><span class="p">(</span><span class="n">dU</span><span class="p">)</span>
+        <span class="n">J</span> <span class="o">=</span> <span class="n">cost</span><span class="p">(</span><span class="n">dU</span><span class="p">,</span> <span class="n">Y</span><span class="p">)</span>
+        <span class="n">V</span> <span class="o">=</span> <span class="n">violation</span><span class="p">(</span><span class="n">Y</span><span class="p">)</span>
+        <span class="n">it</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">"nmpc"</span>
+        <span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>  <span class="c1"># noqa: B007  (the iteration count is reported)</span>
+            <span class="n">Th</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">Y</span><span class="p">),</span> <span class="n">n</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+                <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+                <span class="n">e</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fd_step</span>
+                <span class="n">Th</span><span class="p">[:,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">outputs</span><span class="p">(</span><span class="n">dU</span> <span class="o">+</span> <span class="n">e</span><span class="p">)</span> <span class="o">-</span> <span class="n">Y</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">fd_step</span>
+            <span class="c1"># QP in the full move vector, linearized around the current iterate</span>
+            <span class="n">p_lin</span> <span class="o">=</span> <span class="n">Y</span> <span class="o">-</span> <span class="n">Th</span> <span class="o">@</span> <span class="n">dU</span>
+            <span class="n">dU_new</span><span class="p">,</span> <span class="n">status</span> <span class="o">=</span> <span class="n">solve_gpc_qp</span><span class="p">(</span><span class="n">Th</span><span class="p">,</span> <span class="n">p_lin</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">Qd</span><span class="p">,</span> <span class="n">Ld</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hc</span><span class="p">,</span> <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span><span class="p">,</span>
+                                          <span class="bp">self</span><span class="o">.</span><span class="n">y_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y_max</span><span class="p">,</span> <span class="n">x0</span><span class="o">=</span><span class="n">dU</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">status</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"infeasible"</span><span class="p">):</span>
+                <span class="n">dU</span> <span class="o">=</span> <span class="n">dU_new</span>          <span class="c1"># safe move; the nonlinear iteration cannot continue</span>
+                <span class="k">break</span>
+            <span class="n">step</span> <span class="o">=</span> <span class="n">dU_new</span> <span class="o">-</span> <span class="n">dU</span>
+            <span class="n">t</span> <span class="o">=</span> <span class="mf">1.0</span>
+            <span class="k">while</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="mf">1e-3</span><span class="p">:</span>      <span class="c1"># backtracking line search: feasibility first, then the true cost</span>
+                <span class="n">cand</span> <span class="o">=</span> <span class="n">dU</span> <span class="o">+</span> <span class="n">t</span> <span class="o">*</span> <span class="n">step</span>
+                <span class="n">Yc</span> <span class="o">=</span> <span class="n">outputs</span><span class="p">(</span><span class="n">cand</span><span class="p">)</span>
+                <span class="n">Jc</span><span class="p">,</span> <span class="n">Vc</span> <span class="o">=</span> <span class="n">cost</span><span class="p">(</span><span class="n">cand</span><span class="p">,</span> <span class="n">Yc</span><span class="p">),</span> <span class="n">violation</span><span class="p">(</span><span class="n">Yc</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">Vc</span> <span class="o">&lt;</span> <span class="n">V</span> <span class="o">-</span> <span class="mf">1e-12</span> <span class="ow">or</span> <span class="p">(</span><span class="n">Vc</span> <span class="o">&lt;=</span> <span class="n">V</span> <span class="o">+</span> <span class="mf">1e-12</span> <span class="ow">and</span> <span class="n">Jc</span> <span class="o">&lt;=</span> <span class="n">J</span> <span class="o">+</span> <span class="mf">1e-12</span><span class="p">):</span>
+                    <span class="k">break</span>
+                <span class="n">t</span> <span class="o">*=</span> <span class="mf">0.5</span>
+            <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="mf">1e-3</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">dU</span><span class="p">,</span> <span class="n">Y</span><span class="p">,</span> <span class="n">J</span><span class="p">,</span> <span class="n">V</span> <span class="o">=</span> <span class="n">cand</span><span class="p">,</span> <span class="n">Yc</span><span class="p">,</span> <span class="n">Jc</span><span class="p">,</span> <span class="n">Vc</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">t</span> <span class="o">*</span> <span class="n">step</span><span class="p">))</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span><span class="p">:</span>
+                <span class="k">break</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dU</span> <span class="o">=</span> <span class="n">dU</span>
+        <span class="k">if</span> <span class="n">V</span> <span class="o">&gt;</span> <span class="mf">1e-9</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">status</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"infeasible"</span><span class="p">):</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"nmpc: output constraints violated"</span>
+        <span class="k">return</span> <span class="n">dU</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">it</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">disturbance_response</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">H</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Response of :math:`\mathbf y(k+1..k+H)` to a constant unit equation error, ``(H, q, q)``.</span>
+
+<span class="sd">    For an ARX model :math:`\mathbf y(k)=\sum_i\mathbf A_i\mathbf y(k-i)+\dots+\mathbf d` a constant</span>
+<span class="sd">    one-step error :math:`\mathbf d` accumulates through the autoregressive part; adding its</span>
+<span class="sd">    response to the free response makes the predictive controller offset-free (the role of the</span>
+<span class="sd">    integrated noise model of GPC).</span>
+<span class="sd">    """</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+    <span class="n">na</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">H</span> <span class="o">+</span> <span class="n">na</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">q</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">na</span><span class="p">,</span> <span class="n">H</span> <span class="o">+</span> <span class="n">na</span><span class="p">):</span>
+        <span class="n">Y</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">@</span> <span class="n">Y</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">na</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">Y</span><span class="p">[</span><span class="n">na</span><span class="p">:]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_accepts</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_arx_free</span><span class="p">(</span><span class="n">arx</span><span class="p">,</span> <span class="n">hist</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="n">H</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Free response of a local affine ARX model with the input held at ``u_prev``."""</span>
+    <span class="n">F</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">Hm</span><span class="p">,</span> <span class="n">f</span> <span class="o">=</span> <span class="n">arx</span><span class="o">.</span><span class="n">to_ss</span><span class="p">()</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">arx</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="n">hist</span><span class="o">.</span><span class="n">Y</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">hist</span><span class="o">.</span><span class="n">U</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">H</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">F</span> <span class="o">@</span> <span class="n">x</span> <span class="o">+</span> <span class="n">G</span> <span class="o">@</span> <span class="n">u_prev</span> <span class="o">+</span> <span class="n">f</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Hm</span> <span class="o">@</span> <span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="LinearMPC">
+<a class="viewcode-back" href="../../../api/generated/fuzzymbc.control.LinearMPC.html#fuzzymbc.control.LinearMPC">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LinearMPC</span><span class="p">(</span><span class="n">FuzzyMPC</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""GPC/MPC with a fixed linear (affine) ARX model — the linear benchmark of the case studies."""</span>
+
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">"linear MPC"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arx</span><span class="p">,</span> <span class="n">n_outputs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_inputs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">arx</span> <span class="o">=</span> <span class="n">arx</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">_ARXPredictor</span><span class="p">(</span><span class="n">arx</span><span class="p">),</span> <span class="n">free_response</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_local</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u_prev</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">arx</span><span class="o">.</span><span class="n">step_response</span><span class="p">(</span><span class="n">H</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">arx</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_ARXPredictor</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arx</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">arx</span> <span class="o">=</span> <span class="n">arx</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_outputs_</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_inputs_</span> <span class="o">=</span> <span class="n">arx</span><span class="o">.</span><span class="n">n_outputs</span><span class="p">,</span> <span class="n">arx</span><span class="o">.</span><span class="n">n_inputs</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lag_</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">arx</span><span class="o">.</span><span class="n">na</span><span class="p">,</span> <span class="n">arx</span><span class="o">.</span><span class="n">nk</span> <span class="o">+</span> <span class="n">arx</span><span class="o">.</span><span class="n">nb</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forecast</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Yh</span><span class="p">,</span> <span class="n">Uh</span><span class="p">,</span> <span class="n">Uf</span><span class="p">):</span>
+        <span class="n">F</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="n">Hm</span><span class="p">,</span> <span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">arx</span><span class="o">.</span><span class="n">to_ss</span><span class="p">()</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">arx</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">Yh</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">Uh</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">Uf</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">Uf</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">F</span> <span class="o">@</span> <span class="n">x</span> <span class="o">+</span> <span class="n">G</span> <span class="o">@</span> <span class="n">u</span> <span class="o">+</span> <span class="n">f</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Hm</span> <span class="o">@</span> <span class="n">x</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="DMC">
+<a class="viewcode-back" href="../../../api/generated/fuzzymbc.control.DMC.html#fuzzymbc.control.DMC">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DMC</span><span class="p">(</span><span class="n">_MPCBase</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Dynamic matrix control with a fixed step-response model (SISO or MIMO).</span>
+
+<span class="sd">    The free response is the classical DMC one: the effect of past moves on</span>
+<span class="sd">    the step-response model plus the current model error.</span>
+<span class="sd">    """</span>
+
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">"DMC"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step_response</span><span class="p">,</span> <span class="n">n_model</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+        <span class="n">S</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">step_response</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">S</span> <span class="o">=</span> <span class="n">S</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="k">if</span> <span class="n">S</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">S</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">)</span> <span class="k">if</span> <span class="n">n_model</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">n_model</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">u0</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="k">if</span> <span class="n">u0</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">u0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">past_du</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">N</span><span class="p">,</span> <span class="n">m</span><span class="p">))</span>   <span class="c1"># newest first</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">y_model</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="k">if</span> <span class="n">y0</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">y0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">y0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">y_model</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">info</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="p">[]}</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_free</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">H</span><span class="p">):</span>
+        <span class="n">S</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">S</span>
+        <span class="n">N</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">N</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">S</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">H</span><span class="p">,</span> <span class="n">q</span><span class="p">))</span>
+        <span class="n">Sx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">S</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">S</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">:],</span> <span class="n">H</span> <span class="o">+</span> <span class="n">N</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)])</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">H</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span>
+                <span class="c1"># move made i+1 samples ago contributes S_{j+i+1} - S_{i+1}</span>
+                <span class="n">out</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">Sx</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">Sx</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">past_du</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">out</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hp2</span>
+        <span class="n">W</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reference</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+        <span class="n">P</span> <span class="o">=</span> <span class="n">y</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_free</span><span class="p">(</span><span class="n">H</span><span class="p">)</span>
+        <span class="n">Qd</span><span class="p">,</span> <span class="n">Ld</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_weights</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
+        <span class="n">Theta</span> <span class="o">=</span> <span class="n">dynamic_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">S</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hp1</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hc</span><span class="p">)</span>
+        <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_bounds</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+        <span class="n">dU</span><span class="p">,</span> <span class="n">status</span> <span class="o">=</span> <span class="n">solve_gpc_qp</span><span class="p">(</span><span class="n">Theta</span><span class="p">,</span> <span class="n">P</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">hp1</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span><span class="n">H</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">W</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">Qd</span><span class="p">,</span> <span class="n">Ld</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hc</span><span class="p">,</span>
+                                  <span class="n">u_min</span><span class="p">,</span> <span class="n">u_max</span><span class="p">,</span> <span class="n">du_max</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y_max</span><span class="p">)</span>
+        <span class="n">du</span> <span class="o">=</span> <span class="n">dU</span><span class="p">[:</span><span class="n">m</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">u</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">u</span> <span class="o">+</span> <span class="n">du</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">past_du</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">du</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">past_du</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
+
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, János Abonyi.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

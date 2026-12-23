@@ -1,0 +1,80 @@
+> Orthogonal least squares (OLS) ranks candidate regressors by their error reduction ratio (ERR), the fraction of the output variance that each newly orthogonalized regressor explains (Chen, Billings & Luo 1989).
+
+Source: https://complexsystemsintelligence.github.io/fuzzymbc/auto_examples/04_antecedents_structure/plot_03_ols_structure.html
+
+# Regressor and rule selection by orthogonal least squares (book Section 4.3)
+
+Orthogonal least squares (OLS) ranks candidate regressors by their error reduction ratio (ERR), the fraction of the output variance that each newly orthogonalized regressor explains (Chen, Billings & Luo 1989). Two uses are shown on the Box–Jenkins furnace data (measured):
+
+1. selecting the lagged inputs and outputs of a linear ARX model from a pool of candidates — the classical delay of three samples appears;
+
+2. ranking the rules of a TS model by the ERR of their weighted regressors ([`rule_reduction_ols()`](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.identify.rule_reduction_ols.html#fuzzymbc.identify.rule_reduction_ols)), which reveals rules that can be removed (Abonyi, Roubos, Babuška & Szeifert 2003).
+
+![(a) regressor ranking, (b) rule ranking](https://complexsystemsintelligence.github.io/fuzzymbc/_images/sphx_glr_plot_03_ols_structure_001.png)
+
+```
+   index regressor       ERR  cumulative ERR
+0      0    y(k-1)  0.945754        0.945754
+1      1    y(k-2)  0.037996        0.983750
+2      6    u(k-3)  0.007750        0.991499
+3      9    u(k-6)  0.000700        0.992200
+4      3    y(k-4)  0.000278        0.992478
+5      2    y(k-3)  0.000253        0.992730
+               ERR
+rule
+5     7.260563e-01
+9     1.802588e-01
+1     7.424044e-02
+4     1.244630e-02
+6     2.717372e-03
+8     2.232317e-03
+2     1.992375e-03
+7     9.915600e-07
+3     8.171547e-07
+
+```
+
+```Python
+import matplotlib.pyplot as plt
+
+from fuzzymbc import TSModel, make_regressors
+from fuzzymbc.datasets import [load_box_jenkins](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.datasets.load_box_jenkins.html#fuzzymbc.datasets.load_box_jenkins)
+from fuzzymbc.dynamic import [regressor_names](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.dynamic.regressor_names.html#fuzzymbc.dynamic.regressor_names)
+from fuzzymbc.identify import [ols_selection](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.identify.ols_selection.html#fuzzymbc.identify.ols_selection), [rule_reduction_ols](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.identify.rule_reduction_ols.html#fuzzymbc.identify.rule_reduction_ols)
+from fuzzymbc.plotting import [PALETTE](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.plotting.PALETTE.html#fuzzymbc.plotting.PALETTE)
+
+bj = [load_box_jenkins](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.datasets.load_box_jenkins.html#fuzzymbc.datasets.load_box_jenkins)()
+# [snippet:ols]
+Phi, target, lag = make_regressors(bj.y, bj.u, na=4, nb=6, nk=1)
+names = [regressor_names](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.dynamic.regressor_names.html#fuzzymbc.dynamic.regressor_names)(4, 6, 1)
+ranking = [ols_selection](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.identify.ols_selection.html#fuzzymbc.identify.ols_selection)(
+    Phi - Phi.mean(0), target[:, 0] - target.mean(), n_select=6, names=names
+)
+print(ranking)
+# [/snippet:ols]
+
+# rule ranking of a TS model on the two most important regressors
+cols = [names.index(ranking.regressor[0]), names.index(ranking.regressor[1])]
+ts = TSModel(n_sets=[3, 3], feature_names=[names[c] for c in cols]).fit(
+    Phi[:, cols], target[:, 0]
+)
+rules = [rule_reduction_ols](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.identify.rule_reduction_ols.html#fuzzymbc.identify.rule_reduction_ols)(ts, Phi[:, cols], target[:, 0])
+print(rules)
+
+fig, axes = [plt.subplots](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html#matplotlib.pyplot.subplots)(1, 2, figsize=(9, 3))
+axes[0].bar(ranking.regressor, ranking["ERR"], color=[PALETTE](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.plotting.PALETTE.html#fuzzymbc.plotting.PALETTE)[0])
+axes[0].set_yscale("log")
+axes[0].set_ylabel("ERR")
+axes[0].tick_params(axis="x", rotation=45, labelsize=8)
+axes[0].set_title("(a) regressor ranking", fontsize=9)
+axes[1].bar([f"R{r}" for r in rules.index], rules["ERR"], color=[PALETTE](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.plotting.PALETTE.html#fuzzymbc.plotting.PALETTE)[1])
+axes[1].set_yscale("log")
+axes[1].set_title("(b) rule ranking", fontsize=9)
+fig.tight_layout()
+RESULTS = {"ex_ols_first": ranking.regressor.tolist()[:3]}
+
+```
+
+**Total running time of the script:** (0 minutes 0.387 seconds)
+
+[Gallery generated by Sphinx-Gallery](https://sphinx-gallery.github.io)

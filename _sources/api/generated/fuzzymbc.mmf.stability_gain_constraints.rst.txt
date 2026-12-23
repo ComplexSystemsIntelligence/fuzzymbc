@@ -1,0 +1,12 @@
+﻿fuzzymbc.mmf.stability\_gain\_constraints
+=========================================
+
+.. currentmodule:: fuzzymbc.mmf
+
+.. autofunction:: stability_gain_constraints
+
+.. include:: fuzzymbc.mmf.stability_gain_constraints.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿fuzzymbc.control.solve\_gpc\_qp
+===============================
+
+.. currentmodule:: fuzzymbc.control
+
+.. autofunction:: solve_gpc_qp
+
+.. include:: fuzzymbc.control.solve_gpc_qp.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

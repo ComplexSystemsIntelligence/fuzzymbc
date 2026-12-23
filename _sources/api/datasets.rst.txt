@@ -1,0 +1,34 @@
+``fuzzymbc.datasets``
+=====================
+
+.. currentmodule:: fuzzymbc.datasets
+
+.. automodule:: fuzzymbc.datasets
+   :no-members:
+
+Measured and simulated data of the book examples, nonlinear benchmarks.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   Dataset
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   load_box_jenkins
+   load_ph_identification
+   load_ph_titration
+   load_liquid_level_rig
+   load_distillation_identification
+   load_water_heater_steady_states
+   load_water_heater_fh
+   load_nonlinear_benchmark

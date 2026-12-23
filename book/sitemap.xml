@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/preface.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/notation.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/part-i-fuzzy-models.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/part-ii-identification.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/04-identification-from-least-squares-to.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/05-antecedents-partitions-clusters-and-model.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/06-fuzzy-models-with-multivariate-membership.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/07-identification-of-block-oriented-fuzzy.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/08-identification-of-mimo-fuzzy-models.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/09-evolving-and-gradient-trained-takagi.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/part-iii-control.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/10-inverse-model-and-internal-model.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/11-model-predictive-control-with-fuzzy.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/12-multivariable-fuzzy-predictive-control.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/13-control-with-block-oriented-fuzzy.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/14-adaptive-grey-box-predictive-control.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/15-stability-analysis-and-parallel-distributed.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/a-process-models-of-the-case.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/b-from-the-matlab-programs-to.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/c-the-example-gallery.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/fuzzymbc/book/bibliography.html</loc></url>
+</urlset>

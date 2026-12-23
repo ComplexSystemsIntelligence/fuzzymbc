@@ -1,0 +1,48 @@
+
+
+.. _sphx_glr_auto_examples_11_multivariable_mpc:
+
+Multivariable predictive control
+--------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The MIMO TS model of Example 4.3 (16 rules on the two impurities, second-order local 2 × 2 ARX models, locally estimated) is used in the multivariable GPC with H_{p1}=2, H_{p2}=8, H_c=2 (book values); at every sample the local model at the current operating point is extracted by the LPV interpretation and the QP is solved for both inputs (reflux L and boilup V) at once, which handles the strong interaction and directionality of the column. The move suppression \boldsymbol\Lambda=\mathrm{diag}(0.002,0.003) is ten times smaller than the book&#x27;s \mathrm{diag}(0.02,0.03), which is also shown. The same controller with a single linear MIMO ARX model, identified from the same data, is the benchmark. Three experiments: the reference sequence of the book without disturbances; the same with unmeasured random step disturbances of the feed rate and composition (±10 %); and random set points over a wider range of impurities (0.003–0.018). The fuzzy model pays off when the operating point moves; under the feed disturbances, which the identification experiment did not contain, the linear controller is slightly better — the fuzzy model is only as good as the operating conditions it has seen. Simulated process (Skogestad&#x27;s column A).">
+
+.. only:: html
+
+  .. image:: /auto_examples/11_multivariable_mpc/images/thumb/sphx_glr_plot_01_distillation_mpc_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/11_multivariable_mpc/plot_01_distillation_mpc`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multivariable fuzzy MPC of a distillation column (book Example 5.5)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/11_multivariable_mpc/plot_01_distillation_mpc
+

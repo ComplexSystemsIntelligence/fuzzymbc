@@ -1,0 +1,12 @@
+﻿fuzzymbc.analysis.operating\_point\_analysis
+============================================
+
+.. currentmodule:: fuzzymbc.analysis
+
+.. autofunction:: operating_point_analysis
+
+.. include:: fuzzymbc.analysis.operating_point_analysis.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

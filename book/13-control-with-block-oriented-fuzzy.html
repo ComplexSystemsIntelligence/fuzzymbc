@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>13 Control with block-oriented fuzzy models · Fuzzy Model Identification for Control</title>
+<meta name="description" content="The structure of block-oriented models simplifies their use in control: when the nonlinearity is static and invertible, it can be cancelled, and what remains is linear." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/13-control-with-block-oriented-fuzzy.html" />
+<meta property="og:title" content="13 Control with block-oriented fuzzy models · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/13-control-with-block-oriented-fuzzy.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="The structure of block-oriented models simplifies their use in control: when the nonlinearity is static and invertible, it can be cancelled, and what remains is linear." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/13-control-with-block-oriented-fuzzy.html#chapter","name":"13 Control with block-oriented fuzzy models","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/13-control-with-block-oriented-fuzzy.html","description":"The structure of block-oriented models simplifies their use in control: when the nonlinearity is static and invertible, it can be cancelled, and what remains is linear.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/13-control-with-block-oriented-fuzzy.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li class='current'><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 13</span><br/><a id="x19-24100013"></a>Control with block-oriented fuzzy models</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   The structure of block-oriented models simplifies their use in control: when
+the nonlinearity is static and invertible, it can be cancelled, and what remains is
+linear. This chapter first explains the idea of cancellation and its conditions.
+It then derives three controllers: the predictor–corrector controller, an
+explicit control law from the hybrid fuzzy convolution model that needs no
+optimization; a generalized predictive controller with the same model, whose step
+response is scheduled by the measured flow; and the fuzzy Hammerstein
+model based predictive controller, which turns nonlinear MPC into a
+linear one by inverting the static part, provided the input constraints
+are mapped correctly. All three control the simulated water heater of
+Chapter <a href="07-identification-of-block-oriented-fuzzy.html#x12-1610007">7<!-- tex4ht:ref: ch:block  --></a>.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">13.1   </span> <a id="x19-24200013.1"></a>Cancelling a static nonlinearity</h3>
+<!-- l. 7 --><p class="noindent">If the nonlinearity of a model is static and invertible, the controller can cancel it:
+it computes what the static block should deliver and inverts the static map to obtain
+the input. For the fuzzy Hammerstein model the static map acts on the input,
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, and the
+linear dynamics follow; a controller that computes the desired intermediate signal
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math> and applies
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>f</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>v</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> sees a linear
+process, because <!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msup><mrow><mi>f</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>v</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>v</mi></mrow></math>
+(fig. <a href="#x19-242001r1">13.1</a>). Linear predictive control then applies, with a quadratic program and
+no linearization. For the HFCM the static map acts on the filtered input, so the
+inverse appears in the predictor instead.
+</p><!-- l. 9 --><p class="indent">   Three conditions make the cancellation work. The static map must be
+<span class="ec-lmri-10x-x-109">monotone</span>, so that its inverse exists and is unique; the identification with
+monotonicity constraints of Chapter <a href="07-identification-of-block-oriented-fuzzy.html#x12-1610007">7<!-- tex4ht:ref: ch:block  --></a> guarantees this. It must be <span class="ec-lmri-10x-x-109">accurate</span>,
+because an error of the static map becomes a gain error of the linear
+loop, which the feedback has to correct. And the process must really be
+block-oriented: if its dynamics change with the operating point, as those of the
+heater do with the flow, the linear part must be scheduled, as the HFCM
+                                                                     
+
+                                                                     
+does. Compared with the general fuzzy MPC of Chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11<!-- tex4ht:ref: ch:mpc  --></a>, nothing has
+to be linearized: the cancellation is exact wherever the static map is
+invertible.
+</p>
+<figure class="figure">
+<!-- l. 13 --><p class="noindent"><img alt="Figure 13.1" src="main_web70x.svg"/>
+<a id="x19-242001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 13.1.  </span></span><span class="content"><span class="ec-lmr-10">Cancelling  the  static  nonlinearity  of  a  (fuzzy)  Hammerstein
+model.   The   predictive   controller   works   on   the   intermediate   variable</span>
+<!-- l. 30 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math><span class="ec-lmr-10">,
+for   which   the   model   is   linear;   the   inverse   of   the   static   map   converts</span>
+<!-- l. 30 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math>
+<span class="ec-lmr-10">into the input </span><!-- l. 30 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math><span class="ec-lmr-10">.</span>
+</span></figcaption><!-- tex4ht:label?: x19-242001r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">13.2   </span> <a id="x19-24300013.2"></a>Control with the hybrid fuzzy convolution model</h3>
+<!-- l. 35 --><p class="noindent"><span class="paragraphHead"><a id="x19-244000"></a><span class="ec-lmbx-10x-x-109">The control law.</span></span>
+   The predictor–corrector controller (PCC) [<a id="x19-244001"></a><a href="bibliography.html#cite.0@abonyi:1999:pcc">54</a>] is a predictive
+controller reduced to its simplest form: one future move
+(<!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>), one predicted
+sample (<!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></mrow></math>).
+The input is held constant from now on and chosen so
+that the predicted output reaches the reference trajectory
+<!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></math> samples
+ahead. The prediction is the hybrid HFCM prediction (<a href="03-dynamic-models-from-linear-to.html#x7-99003r22">3.22<!-- tex4ht:ref: eq:hfcmhybrid  --></a>), extended to
+<!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></math> steps: starting from
+the measured output <!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+and the steady input <!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msubsup><mrow><mi>f</mi></mrow><mrow><mi>s</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msubsup><mo class="MathClass-open" stretchy="false">(</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+that would keep it, the output changes by the local gain
+<!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>K</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+times the difference between the filtered future input and
+<!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub></math>,
+</p><table class="equation"><tr><td>
+<!-- l. 36 --><p class="indent">
+</p><!-- l. 36 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x19-244002r1"></mstyle><!-- endlabel --><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><mi>K</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mrow><mo class="MathClass-open" fence="true" mathsize="1.61em">(</mo><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><munderover accent="false" accentunder="false"><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub>
+</mrow></munderover><msub><mrow><mi>h</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><munderover accent="false" accentunder="false"><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><msub><mrow><mi>h</mi></mrow><mrow>
+<mi>i</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mi>i</mi><mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.61em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(13.1)</td></tr></table>
+<!-- l. 39 --><p class="indent">   The first sum is the part of the impulse response that the new, held input
+affects within the horizon, the second the contribution of the past inputs. Setting
+<!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and solving
+                                                                     
+
+                                                                     
+for <!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+gives the explicit law </p><table class="equation"><tr><td>
+<!-- l. 40 --><p class="indent">
+</p><!-- l. 40 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x19-244003r2"></mstyle><!-- endlabel --><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>K</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><munderover accent="false" accentunder="false"><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><msub><mrow><mi>h</mi></mrow><mrow><mi>i</mi></mrow></msub><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>i</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow>
+<mrow><munderover accent="false" accentunder="false"><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></mrow></munderover><msub><mrow><mi>h</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(13.2)</td></tr></table>
+<!-- l. 43 --><p class="noindent"><span class="paragraphHead"><a id="x19-245000"></a><span class="ec-lmbx-10x-x-109">Prediction and correction.</span></span>
+   The name describes the two halves of every sample: the HFCM <span class="ec-lmri-10x-x-109">predicts </span>the effect of
+the input, and the measured output <span class="ec-lmri-10x-x-109">corrects </span>the prediction, because every prediction
+restarts from <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+and from <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msubsup><mrow><mi>f</mi></mrow><mrow><mi>s</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msubsup><mo class="MathClass-open" stretchy="false">(</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+No optimization is needed, and no offset remains: in steady state the law requires
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>y</mi></mrow></math>. The prediction
+horizon <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></math>
+is the only tuning parameter: a short horizon gives a fast, aggressive
+controller, a long one a cautious controller that waits for the
+slow part of the response. The measured flow rate enters through
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>h</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>F</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>f</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">⋅</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>F</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, so
+the controller adapts to it at once (fig. <a href="#x19-245001r2">13.2</a>).
+</p>
+<figure class="figure">
+<!-- l. 47 --><p class="noindent"><img alt="Figure 13.2" src="main_web71x.svg"/>
+<a id="x19-245001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 13.2.               </span></span><span class="content"><span class="ec-lmr-10">Control               with               the               hybrid
+fuzzy convolution model. The measured temperature and flow give the steady input</span>
+<!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub></math>
+<span class="ec-lmr-10">that would keep the present temperature, the local gain and the impulse response;
+the PCC law (or the GPC) computes the input that brings the prediction to the
+reference trajectory.</span>
+</span></figcaption><!-- tex4ht:label?: x19-245001r2  -->
+</figure>
+<!-- l. 68 --><p class="noindent"><span class="paragraphHead"><a id="x19-246000"></a><span class="ec-lmbx-10x-x-109">GPC with the HFCM.</span></span>
+<a id="x19-246000doc"></a>
+   The PCC plans one move and looks at one future sample. The GPC of
+Chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11<!-- tex4ht:ref: ch:mpc  --></a> with the HFCM as prediction model plans several moves, penalizes
+them and respects rate limits. The step response at the current operating point is
+<!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>K</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">≤</mo><mi>j</mi></mrow></msub><msub><mrow><mi>h</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></math>, the
+local gain of the static map times the cumulative normalized impulse response,
+and the free response is the hybrid HFCM prediction with the input
+held (<span class="ec-lmtt-10x-x-109">FuzzyMPC </span>with an <span class="ec-lmtt-10x-x-109">HFCM </span>model). The flow rate schedules both the
+impulse response and the static map, so the controller adapts to it at once
+[<a id="x19-246001"></a><a href="bibliography.html#cite.0@abonyi:2000:hfcmpc">55</a>]. The loop is that of fig. <a href="#x19-245001r2">13.2</a>, with the QP in place of the explicit
+law.
+</p><!-- l. 70 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">13.3   </span> <a id="x19-24700013.3"></a>Fuzzy Hammerstein model based predictive control</h3>
+<!-- l. 71 --><p class="noindent"><span class="paragraphHead"><a id="x19-248000"></a><span class="ec-lmbx-10x-x-109">Control on the intermediate variable.</span></span>
+   With the FH model the GPC runs on the intermediate variable
+<!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> (fig. <a href="#x19-242001r1">13.1</a>): the
+model from <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math>
+to <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi></math> is
+the linear part of the FH model, so the prediction is linear, its dynamic
+matrix is constant, and the optimization is a QP. The input is then
+<!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>f</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>v</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+exact for a monotone static map [<a id="x19-248001"></a><a href="bibliography.html#cite.0@abonyi:2000:fh">21</a>].
+</p>
+<!-- l. 73 --><p class="noindent"><span class="paragraphHead"><a id="x19-249000"></a><span class="ec-lmbx-10x-x-109">Mapping the constraints.</span></span>
+   The constraints are given on <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math>
+but the QP works on <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math>. Input
+                                                                     
+
+                                                                     
+bounds map directly, <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>u</mi></mrow><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>v</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>u</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+because <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> is monotone. Rate
+constraints on <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math> do not map
+to fixed bounds on <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>v</mi></mrow></math>, because
+the gain of <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> changes along
+the horizon: a move of <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1</mn></mrow></math>
+in <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math> is a large
+move of <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math>
+where <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> is
+steep and a small one where it is flat. They are refined iteratively: the bounds on
+<!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>l</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> are recomputed
+from the images of <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>l</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">±</mo><mi mathvariant="normal">Δ</mi><msub><mrow><mi>u</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></mrow></math>
+of the previous solution until the input trajectory satisfies the constraints
+(algorithm <a href="#x19-249001r1">13.1</a>). For the same reason the move suppression can be scaled by the squared
+local gain, <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>λ</mi></mrow><mrow><mn>0</mn></mrow></msub><mi>K</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></math>,
+so that it acts on input moves rather than on moves of
+<!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math>.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web72x.svg"/><a id="x19-249001r1"></a><a id="x19-249002r9"></a><a id="x19-249003r1"></a><a id="x19-249004r2"></a><a id="x19-249005r3"></a><a id="x19-249006r4"></a><a id="x19-249007r5"></a><a id="x19-249008r6"></a>
+</p><!-- l. 86 --><p class="noindent"><span class="paragraphHead"><a id="x19-250000"></a><span class="ec-lmbx-10x-x-109">In </span><span class="ec-lmtk-10x-x-109">fuzzymbc</span><span class="ec-lmbx-10x-x-109">.</span></span>
+<span class="ec-lmtt-10x-x-109">PredictorCorrector(hfcm, hp) </span>implements (<a href="#x19-244003r2">13.2<!-- tex4ht:ref: eq:pcc  --></a>); <span class="ec-lmtt-10x-x-109">FuzzyMPC </span>accepts an
+<span class="ec-lmtt-10x-x-109">HFCM </span>as prediction model; <span class="ec-lmtt-10x-x-109">FuzzyHammersteinMPC(fh, ...) </span>implements
+algorithm <a href="#x19-249001r1">13.1</a>.
+                                                                     
+
+                                                                     
+<a id="x19-250001r1"></a>
+</p><!-- l. 88 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 13.1: PCC and GPC with the HFCM on the water heater
+(first edition, Examples 5.6–5.7)</span>
+</p><!-- l. 89 --><p class="indent">   The outlet temperature of the heater (fig. <a href="07-identification-of-block-oriented-fuzzy.html#x12-163001r1">7.1</a>) follows a sequence of set
+points while the flow rate drops from 70 to 55 l/h. The HFCM of example <a href="07-identification-of-block-oriented-fuzzy.html#x12-172001r1">7.1</a> is
+used in both controllers:  </p><!-- l. 90 --><pre class="lstinputlisting" id="listing-58"><span class="label"><a id="x19-250003r99"></a></span><span style="color:#000000"><span class="ec-lmtt-9">limits</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">u_min</span></span><span style="color:#000000"><span class="ec-lmtt-9">=0.0,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">u_max=1.0)</span> 
+</span><span class="label"><a id="x19-250004r100"></a></span><span style="color:#000000"><span class="ec-lmtt-9">pcc</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= PredictorCorrector(hfcm, hp=8, **limits)</span> 
+</span><span class="label"><a id="x19-250005r101"></a></span><span style="color:#000000"><span class="ec-lmtt-9">gpc</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= FuzzyMPC(</span> 
+</span><span class="label"><a id="x19-250006r102"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">hfcm, hp1=1, hp2=15, hc=2, lam=50.0, imc=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">du_max=0.2, **limits</span> 
+</span><span class="label"><a id="x19-250007r103"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x19-250008r104"></a></span><span style="color:#000000"><span class="ec-lmtt-9">runs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= []</span> 
+</span><span class="label"><a id="x19-250009r105"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">ctrl, label</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[(pcc,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">PCC</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">HFCM</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(gpc,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">GPC</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">HFCM</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">]:</span></span> 
+<span class="label"><a id="x19-250010r106"></a></span><span style="color:#000000">    </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">_Flow passes the measured flow rate to the controller</span> 
+</span><span class="label"><a id="x19-250011r107"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">runs.append(</span> 
+</span><span class="label"><a id="x19-250012r108"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">simulate_closed_loop(</span> 
+</span><span class="label"><a id="x19-250013r109"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">WaterHeater(),</span> 
+</span><span class="label"><a id="x19-250014r110"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">_Flow(ctrl),</span> 
+</span><span class="label"><a id="x19-250015r111"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">r,</span> 
+</span><span class="label"><a id="x19-250016r112"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">disturbance=D,</span> 
+</span><span class="label"><a id="x19-250017r113"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">x0=x0,</span> 
+</span><span class="label"><a id="x19-250018r114"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">u0=[0.4],</span> 
+</span><span class="label"><a id="x19-250019r115"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">label=label,</span> 
+</span><span class="label"><a id="x19-250020r116"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x19-250021r117"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 91 --><p class="noindent">The PCC (integral squared error <!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>448</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>4</mn></mrow></math>,
+sample sum multiplied by <!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub></math>)
+and the GPC-HFCM (<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>386</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn></mrow></math>)
+both clearly outperform a PI controller whose parameters were optimized for this
+experiment (<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1046</mn></mrow></math>,
+fig. <a href="#x19-250024r3">13.3</a>). Between the two model-based controllers there is a
+trade-off rather than a winner: the GPC-HFCM has the smaller
+error, the PCC the smoother input (total variation of the input
+<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.244</mn></mrow></math> against
+<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.150</mn></mrow></math>; PI
+<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.818</mn></mrow></math>). The
+first edition ran the PCC on the laboratory heater in real time; here the heater is
+simulated.
+</p><!-- l. 92 --><p class="noindent"><img alt="" class="exfig" src="figures/12_block_oriented_control/plot_01_water_heater_pcc_gpc_1.png"/>
+<a id="x19-250024r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 13.3. </span></span><span class="content"><span class="ec-lmr-10">The predictor–corrector controller and the GPC with the HFCM
+follow the set points of the water heater, also after the flow rate drops at 600 s; an
+optimized PI controller is slower.</span>
+</span></figcaption><!-- tex4ht:label?: x19-250024r3  -->
+<p><a id="x19-250025r2"></a>
+</p><!-- l. 95 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 13.2: Fuzzy Hammerstein MPC of the water heater (first
+edition, Example 5.8)</span>
+</p><!-- l. 96 --><p class="indent">   The FH model of example <a href="07-identification-of-block-oriented-fuzzy.html#x12-172026r2">7.2</a> controls the heater in the GPC with input bounds and
+a rate limit <!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-rel" stretchy="false">|</mo><mo class="MathClass-rel" stretchy="false">≤</mo><mn>0.1</mn></mrow></math>;
+a GPC with a linear ARX model of the same data, tuned for a smooth response,
+is the benchmark:  </p><!-- l. 97 --><pre class="lstinputlisting" id="listing-59"><span class="label"><a id="x19-250027r57"></a></span><span style="color:#000000"><span class="ec-lmtt-9">common</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x19-250028r58"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">hp1=3,</span> 
+</span><span class="label"><a id="x19-250029r59"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">hp2=15,</span> 
+</span><span class="label"><a id="x19-250030r60"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">hc=2,</span> 
+</span><span class="label"><a id="x19-250031r61"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">u_min=0.0,</span> 
+</span><span class="label"><a id="x19-250032r62"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">u_max=1.0,</span> 
+</span><span class="label"><a id="x19-250033r63"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">du_max=0.1,</span> 
+</span><span class="label"><a id="x19-250034r64"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">imc=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x19-250035r65"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">disturbance=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">equation</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x19-250036r66"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">filter_coef=0.8,</span> 
+</span><span class="label"><a id="x19-250037r67"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x19-250038r68"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fhmpc</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= FuzzyHammersteinMPC(fh, lam=0.05, **common)</span> 
+</span><span class="label"><a id="x19-250039r69"></a></span><span style="color:#000000"><span class="ec-lmtt-9">gpc</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= LinearMPC(arx, lam=50.0, **common)</span> 
+</span><span class="label"><a id="x19-250040r70"></a></span><span style="color:#000000"><span class="ec-lmtt-9">runs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span> 
+</span><span class="label"><a id="x19-250041r71"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">simulate_closed_loop(WaterHeater(), ctrl, r, x0=x0, u0=[0.2], label=label)</span> 
+</span><span class="label"><a id="x19-250042r72"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">ctrl, label</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[(fhmpc,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">FH</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">MPC</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(gpc,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">linear</span></span><span style="color:#008662"> <span class="ec-lmtt-9">GPC"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x19-250043r73"></a></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span>
+   </pre>
+<!-- l. 98 --><p class="noindent">The FH-MPC reaches an integral squared error of
+<!-- l. 98 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>804</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>8</mn></mrow></math>, the linear
+GPC <!-- l. 98 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1030</mn></mrow></math>
+(fig. <a href="#x19-250046r4">13.4</a>). Both controllers predict with one-step-ahead models; the filtered
+model error is therefore handled as a constant equation error and propagated
+through the linear dynamics (<span class="ec-lmtt-10x-x-109">disturbance="equation"</span>, the CARIMA
+assumption of example <a href="11-model-predictive-control-with-fuzzy.html#x17-219001r1">11.1</a>), since a constant output offset would leave a
+steady-state error; the error is low-pass filtered because the propagation amplifies
+its sample-to-sample fluctuations. In most samples the unconstrained solution is
+feasible; the constraint refinement is needed during large set-point changes. If the
+refined QP has no feasible solution, <span class="ec-lmtt-10x-x-109">fuzzymbc </span>keeps the intermediate variable at
+its previous value and clips the input to its bounds; such samples are recorded in
+<span class="ec-lmtt-10x-x-109">info["infeasible"]</span>.
+</p><!-- l. 99 --><p class="noindent"><img alt="" class="exfig" src="figures/12_block_oriented_control/plot_02_water_heater_fh_mpc_1.png"/>
+<a id="x19-250046r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 13.4. </span></span><span class="content"><span class="ec-lmr-10">The FH-MPC cancels the static nonlinearity of the heating power
+and respects the rate limit; the linear GPC with one gain responds less evenly across
+the operating range.</span>
+</span></figcaption><!-- tex4ht:label?: x19-250046r4  -->
+<!-- l. 102 --><p class="indent">   The PCC with the Wiener-type fuzzy convolution model is described in [<a id="x19-250047"></a><a href="bibliography.html#cite.0@abonyi:1999:pcc">54</a>],
+GPC with the HFCM in [<a id="x19-250048"></a><a href="bibliography.html#cite.0@abonyi:2000:hfcmpc">55</a>], and FH-model based MPC with constraint
+handling in [<a id="x19-250049"></a><a href="bibliography.html#cite.0@abonyi:2000:fh">21</a>].
+</p>
+<div class="box summarybox">
+<!-- l. 104 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Control with block-oriented models</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">A monotone, accurate static map can be cancelled by its inverse; the
+     controller then sees linear dynamics.
+     </li>
+<li class="itemize">PCC: explicit <!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></math>-step
+     inverse of the hybrid HFCM prediction; prediction from the model,
+     correction from the measurement; no optimization.
+     </li>
+<li class="itemize">GPC-HFCM: step response scheduled by the measured flow through
+     the impulse response and the static gain.
+     </li>
+<li class="itemize">FH-MPC: linear GPC on the intermediate variable, exact inversion,
+     iterative mapping of rate constraints.</li></ul>
+</div>
+<!-- l. 113 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x19-251000"></a>Questions</h3>
+<!-- l. 115 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Why does the PCC need no optimization? Which tuning parameter
+     remains?
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">Why do rate constraints on <!-- l. 116 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math>
+     not map to fixed bounds on <!-- l. 116 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>v</mi></mrow></math>?
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">When would the cancellation of the static nonlinearity fail?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch13.html"></a> </p>
+<nav class='pager'><a class='prev' href='12-multivariable-fuzzy-predictive-control.html'><small>Previous</small>Multivariable fuzzy predictive control</a><a class='next' href='14-adaptive-grey-box-predictive-control.html'><small>Next</small>Adaptive grey-box predictive control</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x19-24200013.1'>13.1 Cancelling a static nonlinearity</a></li><li><a href='#x19-24300013.2'>13.2 Control with the hybrid fuzzy convolution model</a></li><li><a href='#x19-24700013.3'>13.3 Fuzzy Hammerstein model based predictive control</a></li><li><a href='#x19-251000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

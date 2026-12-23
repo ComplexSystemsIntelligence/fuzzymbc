@@ -1,0 +1,66 @@
+
+
+.. _sphx_glr_auto_examples_14_stability_pdc:
+
+Stability analysis and PDC design
+---------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Two local models \mathbf x(k+1)=\mathbf F_i\mathbf x(k) are both stable (spectral radius 0.9), but the fuzzy model that blends them with equal weights, \mathbf F=0.5\mathbf F_1+0.5\mathbf F_2, is unstable, and so is the model that switches between them. Stability of the rules is not stability of the model. A common quadratic Lyapunov function does not exist for this pair; for a second pair it does, and it proves stability for every weighting of the rules.">
+
+.. only:: html
+
+  .. image:: /auto_examples/14_stability_pdc/images/thumb/sphx_glr_plot_00_stable_rules_unstable_model_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/14_stability_pdc/plot_00_stable_rules_unstable_model`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Stable rules, unstable fuzzy model</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The control-theoretic body of work on TS models that the 2003 book did not cover: quadratic stability and parallel distributed compensation (PDC) by linear matrix inequalities. A locally identified fuzzy NARX model of the two-tank process (five rules on the level, second-order local models) is realized in state space rule by rule — the states are past outputs and inputs, all measured. The LMIs give">
+
+.. only:: html
+
+  .. image:: /auto_examples/14_stability_pdc/images/thumb/sphx_glr_plot_01_pdc_design_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/14_stability_pdc/plot_01_pdc_design`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Lyapunov stability and PDC design for a fuzzy NARX model (Tanaka & Wang 2001)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/14_stability_pdc/plot_00_stable_rules_unstable_model
+   /auto_examples/14_stability_pdc/plot_01_pdc_design
+

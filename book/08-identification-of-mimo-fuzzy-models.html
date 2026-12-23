@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>8 Identification of MIMO fuzzy models · Fuzzy Model Identification for Control</title>
+<meta name="description" content="Multivariable processes add interaction and directionality to nonlinearity. This chapter identifies a MIMO Takagi–Sugeno model of a high-purity distillation column, the most demanding case study of the book." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/08-identification-of-mimo-fuzzy-models.html" />
+<meta property="og:title" content="8 Identification of MIMO fuzzy models · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/08-identification-of-mimo-fuzzy-models.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="Multivariable processes add interaction and directionality to nonlinearity. This chapter identifies a MIMO Takagi–Sugeno model of a high-purity distillation column, the most demanding case study of the book." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/08-identification-of-mimo-fuzzy-models.html#chapter","name":"8 Identification of MIMO fuzzy models","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/08-identification-of-mimo-fuzzy-models.html","description":"Multivariable processes add interaction and directionality to nonlinearity. This chapter identifies a MIMO Takagi–Sugeno model of a high-purity distillation column, the most demanding case study of the book.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/08-identification-of-mimo-fuzzy-models.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li class='current'><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 8</span><br/><a id="x13-1740008"></a>Identification of MIMO fuzzy models</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Multivariable processes add interaction and directionality to nonlinearity.
+This chapter identifies a MIMO Takagi–Sugeno model of a high-purity
+distillation column, the most demanding case study of the book. It first explains
+what directionality means for identification and why data from ordinary
+experiments are not informative enough. It then shows how the experiment is
+designed for the purpose, how the rule base is chosen from knowledge about the
+nonlinearity, and how the local MIMO ARX models are estimated by local least
+squares and checked for stability. The example validates the model and analyzes
+its local gain matrices. The model is used by the multivariable predictive
+controller of Chapter <a href="12-multivariable-fuzzy-predictive-control.html#x18-23300012">12<!-- tex4ht:ref: ch:mimompc  --></a>.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">8.1   </span> <a id="x13-1750008.1"></a>Interaction and directionality</h3>
+<!-- l. 7 --><p class="noindent"><span class="paragraphHead"><a id="x13-176000"></a><span class="ec-lmbx-10x-x-109">The column.</span></span>
+   A binary distillation column (fig. <a href="#x13-176001r1">8.1</a>, Appendix <a href="a-process-models-of-the-case.html#x22-274000A.3">A.3<!-- tex4ht:ref: sec:column  --></a>) separates
+a feed into a light top product, the distillate, and a heavy bottom
+product. In the LV configuration two flows are manipulated: the reflux
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>L</mi></math>,
+liquid returned from the condenser to the top, and the boilup
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi> </mrow></math>, vapor
+generated in the reboiler. The controlled outputs are the impurities of the two products,
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>y</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>D</mi></mrow></msub></mrow></math> at the
+top and <!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>y</mi></mrow><mrow><mn>2</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>x</mi></mrow><mrow><mi>B</mi></mrow></msub></mrow></math>
+at the bottom. Every input moves both outputs: more reflux makes the top purer
+but also pushes light component down to the bottom. The process is a
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>2</mn></mrow></math>
+multivariable system with strong interaction, and it is strongly nonlinear,
+because its gains change by orders of magnitude with the purity of the
+products.
+</p>
+<figure class="figure">
+<!-- l. 10 --><p class="noindent"><img alt="Figure 8.1" src="main_web53x.svg"/>
+<a id="x13-176001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.1.    </span></span><span class="content"><span class="ec-lmr-10">The    distillation    column    in    LV    configuration:    reflux</span>
+<!-- l. 11 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>L</mi></math>
+<span class="ec-lmr-10">and                                                                                               boilup</span>
+<!-- l. 11 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi> </mrow></math>
+<span class="ec-lmr-10">are  the  inputs,  the  top  and  bottom  impurities  the  outputs;  feed  flow  and
+composition are disturbances.</span>
+</span></figcaption><!-- tex4ht:label?: x13-176001r1  -->
+</figure>
+<!-- l. 15 --><p class="noindent"><span class="paragraphHead"><a id="x13-177000"></a><span class="ec-lmbx-10x-x-109">Directionality.</span></span>
+   The steady-state gain matrix <!-- l. 15 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>K</mi></mstyle></math>
+of a multivariable process maps input changes to output changes,
+<!-- l. 15 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><msub><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mi>s</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>K</mi></mstyle><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>u</mi></mstyle></mrow></math>. Its singular value
+decomposition, <!-- l. 15 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>K</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>σ</mi></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><msubsup><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup></mrow></math>, finds
+the input directions <!-- l. 15 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math>
+that the process amplifies most and least; the singular values
+<!-- l. 15 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>σ</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">≥</mo><msub><mrow><mi>σ</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math> are
+the gains in these directions, and their ratio, the condition number, measures
+how differently the process responds to differently directed moves. For the
+column, moving reflux and boilup in the same direction changes the internal
+flows but hardly the separation, so the purities change little: this is the low-gain
+direction. Moving them in opposite directions changes the split between the
+products and the purities a lot: the high-gain direction (fig. <a href="#x13-177001r2">8.2</a>). Example <a href="03-dynamic-models-from-linear-to.html#x7-84003r6">3.6</a>
+found a condition number above one hundred for the linear model of the
+column.
+</p>
+<figure class="figure">
+<!-- l. 19 --><p class="noindent"><img alt="Figure 8.2" src="main_web54x.svg"/>
+<a id="x13-177001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.2.  </span></span><span class="content"><span class="ec-lmr-10">Directionality  of  a  high-purity  distillation  column.  Moving  reflux</span>
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>L</mi></math>
+<span class="ec-lmr-10">and                                                                                               boilup</span>
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi> </mrow></math>
+<span class="ec-lmr-10">together changes the purities little (low gain); moving them in opposite directions
+changes them a lot (high gain). A model must be identified from data that excite
+both directions.</span>
+</span></figcaption><!-- tex4ht:label?: x13-177001r2  -->
+</figure>
+<!-- l. 36 --><p class="noindent"><span class="paragraphHead"><a id="x13-178000"></a><span class="ec-lmbx-10x-x-109">Why directionality is an identification problem.</span></span>
+   In an open-loop experiment both inputs are moved independently, and the
+outputs respond mostly to the high-gain component of the moves; the low-gain
+component disappears in the noise. The data then determine the high-gain
+behavior well and the low-gain behavior poorly, and a model identified from them
+may even get the sign of the small singular value wrong. A controller, however,
+needs exactly the low-gain behavior: to make both products purer at the same
+time it must move the inputs in the low-gain direction, and an error there turns
+into large, wrong input moves [<a id="x13-178001"></a><a href="bibliography.html#cite.0@skogestad:1997">17</a>]. In the language of Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>, the matrix
+<!-- l. 36 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow></math> is
+nearly singular in the low-gain direction, and the estimate is uncertain exactly
+where precision matters.
+</p><!-- l. 38 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">8.2   </span> <a id="x13-1790008.2"></a>Designing the experiment</h3>
+<!-- l. 39 --><p class="noindent">The remedy is to excite the low-gain direction deliberately. A closed-loop
+experiment does this naturally: two simple controllers keep both impurities near
+their set points, and the set points change randomly and independently. To
+change both impurities in the same direction, the controllers must move
+the inputs in the low-gain direction, with large moves because the gain
+is small, so this direction is excited as strongly as the other. Feedback
+correlates the inputs with past noise, which biases some estimators, but
+with the high signal-to-noise ratio of composition measurements and the
+large set-point changes the effect is small [<a id="x13-179001"></a><a href="bibliography.html#cite.0@ljung:1999">14</a>]. The identification data
+of the first edition, 10 000 samples at a sampling time of 2 min from
+Skogestad’s column A, were produced this way; they are distributed with
+<span class="ec-lmtt-10x-x-109">fuzzymbc</span>.
+</p><!-- l. 41 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">8.3   </span> <a id="x13-1800008.3"></a>A MIMO TS model with shared rules</h3>
+<!-- l. 42 --><p class="noindent"><span class="paragraphHead"><a id="x13-181000"></a><span class="ec-lmbx-10x-x-109">The rule base.</span></span>
+   The rules are defined on the variables that change the gains, the top and
+bottom impurities themselves, with four triangular sets on each (cores
+<!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.0025</mn></mrow></math>,
+<!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.005</mn></mrow></math>,
+<!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.01</mn></mrow></math>,
+<!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.0125</mn></mrow></math>). The
+16 rules are
+<!-- tex4ht:inline --></p><!-- l. 43 --><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mtable class="multline" displaystyle="true">
+<mtr><mtd class="multline"></mtd><mtd><msub><mrow><mi>R</mi></mrow><mrow><msub><mrow><mi>i</mi></mrow><mrow><mn>1</mn></mrow></msub><msub><mrow><mi>i</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></msub> <mo class="MathClass-punc" stretchy="false">:</mo> <mspace class="nbsp" width="0.33em"></mspace><mstyle class="text"><mtext>IF </mtext></mstyle><msub><mrow><mi>y</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mstyle class="text"><mtext> is </mtext></mstyle><msub><mrow><mi>A</mi></mrow><mrow><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>i</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></msub><mstyle class="text"><mtext> AND </mtext></mstyle><msub><mrow><mi>y</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mstyle class="text"><mtext> is </mtext></mstyle><msub><mrow><mi>A</mi></mrow><mrow><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>i</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></msub>
+</mtd></mtr><mtr><mtd class="multline"></mtd><mtd><mstyle class="text"><mtext> THEN </mtext></mstyle><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub>
+</mrow></munderover><msub><mrow><mstyle mathvariant="bold"><mi>A</mi></mstyle></mrow><mrow><msub><mrow><mi>i</mi></mrow><mrow><mn>1</mn></mrow></msub><msub><mrow><mi>i</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub>
+</mrow></munderover><msub><mrow><mstyle mathvariant="bold"><mi>B</mi></mstyle></mrow><mrow><msub><mrow><mi>i</mi></mrow><mrow><mn>1</mn></mrow></msub><msub><mrow><mi>i</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><mstyle mathvariant="bold"><mi>u</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow> <mstyle mathvariant="bold"><mi>c</mi></mstyle></mrow><mrow><msub><mrow><mi>i</mi></mrow><mrow><mn>1</mn></mrow></msub><msub><mrow><mi>i</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mstyle class="label" id="x13-181001r1"></mstyle><!-- endlabel --><mi>q</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi mathvariant="italic">mimo</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi mathvariant="italic">rules</mi></mtd><mtd><mstyle class="maketag"><mtext>(8.1)</mtext></mstyle><mspace class="nbsp" width="0.33em"></mspace></mtd></mtr></mtable>
+</mrow></math>
+<!-- l. 45 --><p class="nopar">with inputs <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>u</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mi>L</mi><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mi>V</mi> <mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math>.
+Each rule carries a complete local MIMO ARX model (<a href="03-dynamic-models-from-linear-to.html#x7-84001r15">3.15<!-- tex4ht:ref: eq:mimo-arx  --></a>), with its own gains,
+interactions and directionality. Both outputs share the antecedents: the operating
+regime is a property of the column, not of one product.
+</p>
+<!-- l. 48 --><p class="noindent"><span class="paragraphHead"><a id="x13-182000"></a><span class="ec-lmbx-10x-x-109">Local estimation.</span></span>
+                                                                     
+
+                                                                     
+   The consequents are estimated by local weighted least squares (<a href="04-identification-from-least-squares-to.html#x9-118002r9">4.9<!-- tex4ht:ref: eq:local-solution  --></a>). With the
+regressor <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold"><mi>u</mi></mstyle><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math>
+the problem decouples per rule and per output: row
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>o</mi></math> of the local
+model of rule <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+is </p><table class="equation"><tr><td>
+<!-- l. 49 --><p class="indent">
+</p><!-- l. 49 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x13-182001r2"></mstyle><!-- endlabel --><msub><mrow><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>o</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msub><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow>
+<mi>i</mi></mrow></msub><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msub><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow>
+<mi>i</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mi>o</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(8.2)</td></tr></table>
+<!-- l. 52 --><p class="indent">   so the 16 rules and two outputs give 32 small regressions with the same
+weighted regression matrix per rule. Local estimation keeps the rules
+interpretable as local linearizations, which the LPV-type predictive controller of
+Chapter <a href="12-multivariable-fuzzy-predictive-control.html#x18-23300012">12<!-- tex4ht:ref: ch:mimompc  --></a> needs: it uses the local models, blended at the current operating
+point, as the linear model of the plant.
+</p>
+<!-- l. 54 --><p class="noindent"><span class="paragraphHead"><a id="x13-183000"></a><span class="ec-lmbx-10x-x-109">Local stability.</span></span>
+   A local MIMO ARX model is stable if all eigenvalues of its companion
+matrix, </p><table class="equation"><tr><td>
+<!-- l. 55 --><p class="indent">
+</p><!-- l. 55 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x13-183001r3"></mstyle><!-- endlabel --><msub><mrow><mstyle mathvariant="bold"><mi>F</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix"> [</mo><mrow><mtable align="axis" class="array" columnlines="none none none none none none none none none" displaystyle="true" equalcolumns="false" equalrows="false" style=""> <mtr class="array-row"><mtd class="array-td" columnalign="center"><msub><mrow> <mstyle mathvariant="bold"><mi>A</mi></mstyle></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub> </mtd><mtd class="array-td" columnalign="center"><msub><mrow> <mstyle mathvariant="bold"><mi>A</mi></mstyle></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn></mrow></msub> </mtd><mtd class="array-td" columnalign="center"> <mo class="MathClass-rel" stretchy="false">⋯</mo> </mtd><mtd class="array-td" columnalign="center"><msub><mrow> <mstyle mathvariant="bold"><mi>A</mi></mstyle></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub></mrow></msub> </mtd>
+</mtr> <mtr class="array-row"><mtd class="array-td" columnalign="center"> <mstyle mathvariant="bold"><mi>I</mi></mstyle> </mtd><mtd class="array-td" columnalign="center"> <mstyle mathvariant="bold"><mn>0</mn></mstyle> </mtd><mtd class="array-td" columnalign="center"> <mo class="MathClass-rel" stretchy="false">⋯</mo> </mtd><mtd class="array-td" columnalign="center"> <mstyle mathvariant="bold"><mn>0</mn></mstyle> </mtd></mtr> <mtr class="array-row"><mtd class="array-td" columnalign="center"> </mtd> <mtd class="array-td" columnalign="center"> <mo class="MathClass-rel" stretchy="false">⋱</mo> </mtd> <mtd class="array-td" columnalign="center"> </mtd> <mtd class="array-td" columnalign="center"> <mi>⋮</mi></mtd>
+</mtr> <!-- *\c@MaxMatrixCols c --></mtable> </mrow><mo fence="true" form="postfix">]</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(8.3)</td></tr></table>
+<!-- l. 58 --><p class="indent">   lie inside the unit circle (<span class="ec-lmtt-10x-x-109">rule_poles</span>). Rules whose regions the data hardly visit
+may come out unstable; they do no harm where the process operates, but they must
+be watched, or stabilized by the constraints of Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>. The local static gain
+matrix <!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>K</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>I</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mi>A</mi></mstyle></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><msub><mrow><mo> ∑</mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mi>B</mi></mstyle></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub></mrow></math>
+of every stable rule shows how the gains and the directionality change over the
+operating range.
+</p>
+<!-- l. 60 --><p class="noindent"><span class="paragraphHead"><a id="x13-184000"></a><span class="ec-lmbx-10x-x-109">Reproducing the first edition.</span></span>
+   The file of the first edition stores <!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+and <!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>u</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+in the same row; with this alignment and without regularization
+the local estimates of <span class="ec-lmtt-10x-x-109">fuzzymbc </span>reproduce the coefficients of the
+MATLAB model of the first edition: the largest absolute differences are
+<!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.2</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math> in the autoregressive
+matrices, <!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>9.4</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>7</mn></mrow></msup></mrow></math> in the
+input matrices and <!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.4</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>7</mn></mrow></msup></mrow></math>
+in the offsets, and the test suite checks them with the tolerances
+<!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math> (absolute)
+and <!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>
+(relative). The example below uses the default ridge term
+<!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>9</mn></mrow></msup></mrow></math>,
+which changes the coefficients slightly (largest difference 0.08 in
+<!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>A</mi></mstyle></math>).
+<a id="x13-184001r1"></a>
+</p><!-- l. 62 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 8.1: A MIMO model of the distillation column (first edition,
+Example 4.3)</span>
+</p><!-- l. 63 --><p class="indent">   Local models of first and second order are identified from the closed-loop data
+and validated in free run on new data that excite both gain directions:
+</p><!-- l. 64 --><pre class="lstinputlisting" id="listing-43"><span class="label"><a id="x13-184003r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cores</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [0.0025, 0.005, 0.01, 0.0125]</span> 
+</span><span class="label"><a id="x13-184004r46"></a></span><span style="color:#000000"><span class="ec-lmtt-9">parts</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [Partition.ruspini(cores, name=f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">y</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">o</span></span><span style="color:#008662"><span class="ec-lmtt-9">}(</span></span><span style="color:#008662"><span class="ec-lmtt-9">k</span></span><span style="color:#008662"><span class="ec-lmtt-9">-1)</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">o</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(1, 2)]</span> 
+</span><span class="label"><a id="x13-184005r47"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ts</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= TSModel(</span> 
+</span><span class="label"><a id="x13-184006r48"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">RuleAntecedent(parts), antecedent_features=[0, 1], estimation=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">local</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span> 
+<span class="label"><a id="x13-184007r49"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-184008r50"></a></span><span style="color:#000000"><span class="ec-lmtt-9">names</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">output_names</span></span><span style="color:#000000"><span class="ec-lmtt-9">=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">y1</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">y2</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">input_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">L</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">V</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span> 
+<span class="label"><a id="x13-184009r51"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x13-184010r52"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">order</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(2, 1):</span> 
+</span><span class="label"><a id="x13-184011r53"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">m = FuzzyNARX(ts, na=order, nb=order, nk=1, **names)</span> 
+</span><span class="label"><a id="x13-184012r54"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">models[order] = m.fit(data.u, data.y)</span> 
+</span><span class="label"><a id="x13-184013r55"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">r2 = m.score(data.u[:2000], data.y[:2000], mode=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">prediction</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-184014r56"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_unstable =</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">int</span></span><span style="color:#000000"><span class="ec-lmtt-9">((~</span></span><span style="color:#000000"><span class="ec-lmtt-9">rule_poles</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">m</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">stable</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-184015r57"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x13-184016r58"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">na</span></span><span style="color:#008662"> <span class="ec-lmtt-9">= nb = {order}: one-step R2 = {r2:.6f}, "</span> 
+</span><span class="label"><a id="x13-184017r59"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">unstable</span></span><span style="color:#008662"> <span class="ec-lmtt-9">local models: {n_unstable} of 16"</span> 
+</span><span class="label"><a id="x13-184018r60"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x13-184019r61"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= models[2]</span></span>
+   </pre>
+<!-- l. 65 --><p class="noindent">The second-order local models (<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>)
+of the first edition predict best (free-run RMSE
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.674</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> and
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.552</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math>
+for the two impurities; first-order local models:
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.069</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> and
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.228</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math>, fig. <a href="#x13-184022r3">8.3</a>). The local
+stability analysis finds <!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mn>3</mn></math>
+unstable local models among the 16 second-order ones: rules at the corners of the
+grid that the closed-loop experiment hardly visits (fig. <a href="#x13-184023r4">8.4</a>).
+</p><!-- l. 66 --><p class="noindent"><img alt="" class="exfig" src="figures/07_mimo/plot_01_distillation_identification_1.png"/>
+<a id="x13-184022r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.3. </span></span><span class="content"><span class="ec-lmr-10">The MIMO TS model predicts both impurities in free run under input
+moves in both gain directions.</span>
+</span></figcaption><!-- tex4ht:label?: x13-184022r3  -->
+<p><img alt="" class="exfig" src="figures/07_mimo/plot_01_distillation_identification_2.png"/>
+<a id="x13-184023r4"></a>
+</p><figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.4. </span></span><span class="content"><span class="ec-lmr-10">The closed-loop experiment covers the region of the inner rules; the
+corners of the grid see few data.</span>
+</span></figcaption><!-- tex4ht:label?: x13-184023r4  --><p>
+The local gain matrices of the stable rules show the directionality across the
+operating range:  </p><!-- l. 69 --><pre class="lstinputlisting" id="listing-44"><span class="label"><a id="x13-184025r65"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">static gain matrix of every local model: K = (I - A1 - A2)^-1 (B1 + B2)</span> 
+</span><span class="label"><a id="x13-184026r66"></a></span><span style="color:#000000"><span class="ec-lmtt-9">stable</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= rule_poles(model)[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">stable</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">].</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_numpy</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span> 
+<span class="label"><a id="x13-184027r67"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cond</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= []</span> 
+</span><span class="label"><a id="x13-184028r68"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i, C</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">enumerate</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">model_</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">coef_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x13-184029r69"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">A = C[:, 0:2] + C[:, 2:4]</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">y1, y2 at k-1 and k-2</span> 
+</span><span class="label"><a id="x13-184030r70"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">B = C[:, 4:6] + C[:, 6:8]</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">L, V at k-1 and k-2</span> 
+</span><span class="label"><a id="x13-184031r71"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">K = np.linalg.solve(np.eye(2) - A, B)</span> 
+</span><span class="label"><a id="x13-184032r72"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">sv = np.linalg.svd(K, compute_uv=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-184033r73"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">stable[i]:</span> 
+</span><span class="label"><a id="x13-184034r74"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">cond.append((i, sv[0], sv[1], sv[0] / sv[1]))</span> 
+</span><span class="label"><a id="x13-184035r75"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x13-184036r76"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">rule</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{i:2d}: singular values {sv[0]:.2e}, {sv[1]:.2e}, "</span> 
+</span><span class="label"><a id="x13-184037r77"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">condition</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{sv[0] / sv[1]:6.1f}"</span> 
+</span><span class="label"><a id="x13-184038r78"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span></span>
+</pre>
+<!-- l. 70 --><p class="noindent">The condition numbers range from <!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>70</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>34</mn></mrow></math>
+to <!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>657</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>2</mn></mrow></math>,
+and the small singular value, the gain in the low-gain direction, from
+<!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.754</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math> to
+<!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.02076</mn></mrow></math>. The
+column is ill-conditioned everywhere, and how much differs from regime
+to regime; a single linear model cannot capture this, the fuzzy model
+can.
+                                                                     
+
+                                                                     
+</p><!-- l. 73 --><p class="indent">   Skogestad’s tutorial [<a id="x13-184041"></a><a href="bibliography.html#cite.0@skogestad:1997">17</a>] explains the dynamics and directionality of
+distillation columns; the column model of Appendix <a href="a-process-models-of-the-case.html#x22-274000A.3">A.3<!-- tex4ht:ref: sec:column  --></a> is his column A. MIMO
+TS models identified by fuzzy clustering are treated in [<a id="x13-184042"></a><a href="bibliography.html#cite.0@abonyi:2007:cluster">25</a>].
+</p>
+<div class="box summarybox">
+<!-- l. 75 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: MIMO identification</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Interaction and directionality: the singular values of the gain matrix
+     are the gains in the most and least amplified input directions; their
+     ratio is the condition number.
+     </li>
+<li class="itemize">Open-loop data determine the low-gain direction poorly; a closed-loop
+     experiment with random set points excites it.
+     </li>
+<li class="itemize">Schedule the rules on the variables that change the gains, share them
+     among the outputs, and estimate the local MIMO ARX models by
+     local least squares.
+     </li>
+<li class="itemize">Check the local poles and gain matrices; rules without data may be
+     unstable.</li></ul>
+</div>
+<!-- l. 84 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x13-185000"></a>Questions</h3>
+<!-- l. 86 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Why do the impurities, and not the reflux and the boilup, schedule
+     the rules of the column model?
+     </dd><dt class="enumerate-enumitem">
+                                                                     
+
+                                                                     
+   2. </dt><dd class="enumerate-enumitem">Why does a closed-loop experiment with changing set points excite
+     the low-gain direction?
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">Show that local least squares for a MIMO model decouples per output.
+     Does global least squares decouple too?
+     </dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem">What would you do with the unstable local models at the corners of
+     the grid if the controller had to operate there?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch8.html"></a> </p>
+<nav class='pager'><a class='prev' href='07-identification-of-block-oriented-fuzzy.html'><small>Previous</small>Identification of block-oriented fuzzy models</a><a class='next' href='09-evolving-and-gradient-trained-takagi.html'><small>Next</small>Evolving and gradient-trained Takagi–Sugeno models</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x13-1750008.1'>8.1 Interaction and directionality</a></li><li><a href='#x13-1790008.2'>8.2 Designing the experiment</a></li><li><a href='#x13-1800008.3'>8.3 A MIMO TS model with shared rules</a></li><li><a href='#x13-185000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

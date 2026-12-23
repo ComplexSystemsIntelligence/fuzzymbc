@@ -1,0 +1,12 @@
+﻿fuzzymbc.analysis.common\_lyapunov
+==================================
+
+.. currentmodule:: fuzzymbc.analysis
+
+.. autofunction:: common_lyapunov
+
+.. include:: fuzzymbc.analysis.common_lyapunov.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿fuzzymbc.analysis.pdc\_gains
+============================
+
+.. currentmodule:: fuzzymbc.analysis
+
+.. autofunction:: pdc_gains
+
+.. include:: fuzzymbc.analysis.pdc_gains.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

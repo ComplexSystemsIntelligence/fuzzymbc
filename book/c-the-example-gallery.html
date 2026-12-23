@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>C The example gallery · Fuzzy Model Identification for Control</title>
+<meta name="description" content="Every example of the first edition and every new method of the package has a runnable script." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/c-the-example-gallery.html" />
+<meta property="og:title" content="C The example gallery · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/c-the-example-gallery.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="Every example of the first edition and every new method of the package has a runnable script." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/c-the-example-gallery.html#chapter","name":"C The example gallery","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/c-the-example-gallery.html","description":"Every example of the first edition and every new method of the package has a runnable script.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/c-the-example-gallery.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li class='current'><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="appendixHead"><span class="titlemark">Appendix C</span><br/><a id="x24-278000C"></a>The example gallery</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Every example of the first edition and every new method of the package has a
+runnable script. The scripts load the data distributed with the package or
+simulate it (and say so on the figure), explain the method in their comments
+and print the numbers quoted in the text. The same scripts produce the
+gallery of the online documentation, the Jupyter notebooks, and every
+computed figure and code listing of this book. The tables below list them by
+folder of <span class="ec-lmtt-10x-x-109">examples/</span>, with the first figure of the book that each script
+produced.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">C.1   </span> <a id="x24-279000C.1"></a>Fuzzy systems and their Python representation</h3>
+<!-- l. 7 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/00_fuzzy_systems/</span>. The methods are described in
+chapter <a href="02-fuzzy-systems-and-their-python.html#x6-420002">2</a>.
+</p><!-- l. 9 --><p class="indent">
+<a id="x24-279001r1"></a></p> <!-- l. 10 --><div class="longtable"> <table class="longtable" id="TBL-61"><colgroup id="TBL-61-1g"><col id="TBL-61-1"/><col id="TBL-61-2"/><col id="TBL-61-3"/></colgroup>
+<tr id="TBL-61-1-"><td class="td01" colspan="3" id="TBL-61-1-1" style="text-align:left;"></td></tr><tr id="TBL-61-2-"><td class="td01" id="TBL-61-2-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-61-2-2" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-61-2-3" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-61-3-"><td class="td01" colspan="3" id="TBL-61-3-1" style="text-align:left;"></td></tr><tr id="TBL-61-4-"><td class="td01" id="TBL-61-4-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-61-5-"><td class="td01" id="TBL-61-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-61-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-61-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-61-14-"><td class="td01" id="TBL-61-14-1" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmtt-10">plot_01_membership_functions.py</span> </p> </td><td class="td11" id="TBL-61-14-2" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmr-10">Membership
+  functions
+  and
+  linguistic
+  variables</span> </p></td><td class="td10" id="TBL-61-14-3" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><a href="02-fuzzy-systems-and-their-python.html#x6-45001r2"><span class="ec-lmr-10">2.2</span><!-- tex4ht:ref: fig:fz-mfs  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-61-15-"><td class="td01" id="TBL-61-15-1" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmtt-10">plot_02_mamdani_shower.py</span> </p></td><td class="td11" id="TBL-61-15-2" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmr-10">Mamdani
+  inference
+  step
+  by
+  step:
+  adjusting
+  a
+  shower</span> </p></td><td class="td10" id="TBL-61-15-3" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><a href="02-fuzzy-systems-and-their-python.html#x6-51061r8"><span class="ec-lmr-10">2.8</span><!-- tex4ht:ref: fig:fz-surface  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-61-16-"><td class="td01" id="TBL-61-16-1" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmtt-10">plot_03_takagi_sugeno.py</span> </p></td><td class="td11" id="TBL-61-16-2" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmr-10">Takagi–Sugeno
+  inference:
+  interpolation
+  of
+  local
+  models</span> </p></td><td class="td10" id="TBL-61-16-3" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-61-17-"><td class="td01" id="TBL-61-17-1" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmtt-10">plot_04_local_global.py</span> </p></td><td class="td11" id="TBL-61-17-2" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmr-10">Local
+  and
+  global
+  interpretation
+  of
+  Takagi–Sugeno
+  models</span> </p></td><td class="td10" id="TBL-61-17-3" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-61-18-"><td class="td01" id="TBL-61-18-1" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"><span class="ec-lmtt-10">plot_05_inversion.py</span> </p></td><td class="td11" id="TBL-61-18-2" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"><span class="ec-lmr-10">Inversion
+  of
+  a
+  fuzzy
+  model</span> </p></td><td class="td10" id="TBL-61-18-3" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-61-19-"><td class="td01" id="TBL-61-19-1" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><span class="ec-lmtt-10">plot_06_python_representation.py</span> </p> </td><td class="td11" id="TBL-61-19-2" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><span class="ec-lmr-10">One
+  representation
+  for
+  every
+  fuzzy
+  model</span> </p></td><td class="td10" id="TBL-61-19-3" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-61-20-"><td class="td01" id="TBL-61-20-1" style="text-align:left;">
+<!-- l. 19 --><p class="noindent"><span class="ec-lmtt-10">plot_07_build_by_hand.py</span> </p></td><td class="td11" id="TBL-61-20-2" style="text-align:left;">
+<!-- l. 19 --><p class="noindent"><span class="ec-lmr-10">Writing
+  a
+  Takagi–Sugeno
+  model
+  by
+  hand</span> </p></td><td class="td10" id="TBL-61-20-3" style="text-align:left;">
+<!-- l. 19 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-61-21-"><td class="td01" id="TBL-61-21-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmtt-10">plot_08_accuracy_interpretability.py</span> </p> </td><td class="td11" id="TBL-61-21-2" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmr-10">Accuracy
+  and
+  interpretability:
+  how
+  many
+  rules?</span> </p></td><td class="td10" id="TBL-61-21-3" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-61-24-"><td class="td01" id="TBL-61-24-1" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-61-25-"><td class="td01" id="TBL-61-25-1" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-61-26-"><td class="td01" id="TBL-61-26-1" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-61-11-"><td class="td01" colspan="3" id="TBL-61-11-1" style="text-align:left;"></td></tr><tr id="TBL-61-12-"><td class="td01" id="TBL-61-12-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-61-13-"><td class="td01" id="TBL-61-13-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 23 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.2   </span> <a id="x24-280000C.2"></a>Fuzzy model structures</h3>
+<!-- l. 24 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/01_structures/</span>. The methods are described in chapter <a href="02-fuzzy-systems-and-their-python.html#x6-420002">2</a>.
+</p><!-- l. 26 --><p class="indent">
+<a id="x24-280001r2"></a></p> <!-- l. 27 --><div class="longtable"> <table class="longtable" id="TBL-62"><colgroup id="TBL-62-1g"><col id="TBL-62-1"/><col id="TBL-62-2"/><col id="TBL-62-3"/></colgroup>
+<tr id="TBL-62-1-"><td class="td01" colspan="3" id="TBL-62-1-1" style="text-align:left;"></td></tr><tr id="TBL-62-2-"><td class="td01" id="TBL-62-2-1" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-62-2-2" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-62-2-3" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-62-3-"><td class="td01" colspan="3" id="TBL-62-3-1" style="text-align:left;"></td></tr><tr id="TBL-62-4-"><td class="td01" id="TBL-62-4-1" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-62-5-"><td class="td01" id="TBL-62-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-62-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-62-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-62-14-"><td class="td01" id="TBL-62-14-1" style="text-align:left;">
+<!-- l. 30 --><p class="noindent"><span class="ec-lmtt-10">plot_01_siso_ts.py</span> </p></td><td class="td11" id="TBL-62-14-2" style="text-align:left;">
+<!-- l. 30 --><p class="noindent"><span class="ec-lmr-10">Crisp
+  and
+  fuzzy
+  rules
+  of
+  a
+  SISO
+  Takagi–Sugeno
+  model
+  (book
+  Example
+  2.1)</span> </p></td><td class="td10" id="TBL-62-14-3" style="text-align:left;">
+<!-- l. 30 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-62-15-"><td class="td01" id="TBL-62-15-1" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><span class="ec-lmtt-10">plot_02_ruspini_grid.py</span> </p></td><td class="td11" id="TBL-62-15-2" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><span class="ec-lmr-10">Ruspini
+  partition
+  of
+  a
+  two-dimensional
+  input
+  space
+  (book
+  Example
+  2.2)</span> </p></td><td class="td10" id="TBL-62-15-3" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-62-16-"><td class="td01" id="TBL-62-16-1" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><span class="ec-lmtt-10">plot_03_mmf_membership.py</span> </p></td><td class="td11" id="TBL-62-16-2" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><span class="ec-lmr-10">A
+  two-dimensional
+  (multivariate)
+  membership
+  function
+  (book
+  Example
+  2.3)</span> </p></td><td class="td10" id="TBL-62-16-3" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-62-17-"><td class="td01" id="TBL-62-17-1" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmtt-10">plot_04_derivatives.py</span> </p></td><td class="td11" id="TBL-62-17-2" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmr-10">Derivatives
+  of
+  grid-type
+  fuzzy
+  models
+  (book
+  Example
+  2.4)</span> </p></td><td class="td10" id="TBL-62-17-3" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><a href="02-fuzzy-systems-and-their-python.html#x6-59001r18"><span class="ec-lmr-10">2.18</span><!-- tex4ht:ref: fig:ex24  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-62-20-"><td class="td01" id="TBL-62-20-1" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-62-21-"><td class="td01" id="TBL-62-21-1" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-62-22-"><td class="td01" id="TBL-62-22-1" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-62-11-"><td class="td01" colspan="3" id="TBL-62-11-1" style="text-align:left;"></td></tr><tr id="TBL-62-12-"><td class="td01" id="TBL-62-12-1" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-62-13-"><td class="td01" id="TBL-62-13-1" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 36 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.3   </span> <a id="x24-281000C.3"></a>Dynamic models and dynamic fuzzy models</h3>
+<!-- l. 37 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/02_dynamic/</span>. The methods are described in chapter <a href="03-dynamic-models-from-linear-to.html#x7-650003">3</a>.
+</p><!-- l. 39 --><p class="indent">
+<a id="x24-281001r3"></a></p> <!-- l. 40 --><div class="longtable"> <table class="longtable" id="TBL-63"><colgroup id="TBL-63-1g"><col id="TBL-63-1"/><col id="TBL-63-2"/><col id="TBL-63-3"/></colgroup>
+<tr id="TBL-63-1-"><td class="td01" colspan="3" id="TBL-63-1-1" style="text-align:left;"></td></tr><tr id="TBL-63-2-"><td class="td01" id="TBL-63-2-1" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-63-2-2" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-63-2-3" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-63-3-"><td class="td01" colspan="3" id="TBL-63-3-1" style="text-align:left;"></td></tr><tr id="TBL-63-4-"><td class="td01" id="TBL-63-4-1" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-63-5-"><td class="td01" id="TBL-63-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-63-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-63-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-63-14-"><td class="td01" id="TBL-63-14-1" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmtt-10">plot_01_ph_zero_order.py</span> </p></td><td class="td11" id="TBL-63-14-2" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmr-10">Zero-order
+  TS
+  model
+  of
+  a
+  pH
+  process
+  (book
+  Example
+  3.1)</span> </p></td><td class="td10" id="TBL-63-14-3" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-63-15-"><td class="td01" id="TBL-63-15-1" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><span class="ec-lmtt-10">plot_02_hammerstein_local_global.py</span> </p> </td><td class="td11" id="TBL-63-15-2" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><span class="ec-lmr-10">Local
+  and
+  global
+  identification
+  of
+  a
+  Hammerstein
+  system
+  (book
+  Examples
+  3.2
+  and
+  4.2)</span> </p></td><td class="td10" id="TBL-63-15-3" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-63-16-"><td class="td01" id="TBL-63-16-1" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"><span class="ec-lmtt-10">plot_03_ph_hfcm.py</span> </p></td><td class="td11" id="TBL-63-16-2" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"><span class="ec-lmr-10">Hybrid
+  fuzzy
+  convolution
+  model
+  of
+  the
+  pH
+  process
+  (book
+  Example
+  3.3)</span> </p></td><td class="td10" id="TBL-63-16-3" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-63-17-"><td class="td01" id="TBL-63-17-1" style="text-align:left;">
+<!-- l. 46 --><p class="noindent"><span class="ec-lmtt-10">plot_04_one_step_vs_simulation.py</span> </p> </td><td class="td11" id="TBL-63-17-2" style="text-align:left;">
+<!-- l. 46 --><p class="noindent"><span class="ec-lmr-10">One-step-ahead
+  prediction
+  and
+  free-run
+  simulation</span> </p></td><td class="td10" id="TBL-63-17-3" style="text-align:left;">
+<!-- l. 46 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-63-18-"><td class="td01" id="TBL-63-18-1" style="text-align:left;">
+<!-- l. 47 --><p class="noindent"><span class="ec-lmtt-10">plot_05_operating_point.py</span> </p></td><td class="td11" id="TBL-63-18-2" style="text-align:left;">
+<!-- l. 47 --><p class="noindent"><span class="ec-lmr-10">Operating
+  points,
+  local
+  linear
+  models,
+  poles
+  and
+  gains</span> </p></td><td class="td10" id="TBL-63-18-3" style="text-align:left;">
+<!-- l. 47 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-63-19-"><td class="td01" id="TBL-63-19-1" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmtt-10">plot_06_block_oriented.py</span> </p></td><td class="td11" id="TBL-63-19-2" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmr-10">Hammerstein
+  and
+  Wiener
+  systems:
+  where
+  the
+  nonlinearity
+  sits</span> </p></td><td class="td10" id="TBL-63-19-3" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-63-20-"><td class="td01" id="TBL-63-20-1" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"><span class="ec-lmtt-10">plot_07_impulse_step.py</span> </p></td><td class="td11" id="TBL-63-20-2" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"><span class="ec-lmr-10">Impulse
+  response,
+  step
+  response,
+  gain
+  and
+  FIR
+  models</span> </p></td><td class="td10" id="TBL-63-20-3" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-63-21-"><td class="td01" id="TBL-63-21-1" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"><span class="ec-lmtt-10">plot_08_state_space.py</span> </p></td><td class="td11" id="TBL-63-21-2" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"><span class="ec-lmr-10">From
+  an
+  ARX
+  model
+  to
+  state-space
+  form</span> </p></td><td class="td10" id="TBL-63-21-3" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-63-22-"><td class="td01" id="TBL-63-22-1" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmtt-10">plot_09_mimo_arx.py</span> </p></td><td class="td11" id="TBL-63-22-2" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmr-10">A
+  two-input
+  two-output
+  ARX
+  model:
+  matrices,
+  interactions
+  and
+  directions</span> </p></td><td class="td10" id="TBL-63-22-3" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-63-25-"><td class="td01" id="TBL-63-25-1" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-63-26-"><td class="td01" id="TBL-63-26-1" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-63-27-"><td class="td01" id="TBL-63-27-1" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-63-11-"><td class="td01" colspan="3" id="TBL-63-11-1" style="text-align:left;"></td></tr><tr id="TBL-63-12-"><td class="td01" id="TBL-63-12-1" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-63-13-"><td class="td01" id="TBL-63-13-1" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 54 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.4   </span> <a id="x24-282000C.4"></a>Identification with prior knowledge</h3>
+<!-- l. 55 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/03_prior_knowledge/</span>. The methods are described in
+chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4</a>.
+</p><!-- l. 57 --><p class="indent">
+<a id="x24-282001r4"></a></p> <!-- l. 58 --><div class="longtable"> <table class="longtable" id="TBL-64"><colgroup id="TBL-64-1g"><col id="TBL-64-1"/><col id="TBL-64-2"/><col id="TBL-64-3"/></colgroup>
+<tr id="TBL-64-1-"><td class="td01" colspan="3" id="TBL-64-1-1" style="text-align:left;"></td></tr><tr id="TBL-64-2-"><td class="td01" id="TBL-64-2-1" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-64-2-2" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-64-2-3" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-64-3-"><td class="td01" colspan="3" id="TBL-64-3-1" style="text-align:left;"></td></tr><tr id="TBL-64-4-"><td class="td01" id="TBL-64-4-1" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-64-5-"><td class="td01" id="TBL-64-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-64-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-64-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-64-14-"><td class="td01" id="TBL-64-14-1" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmtt-10">plot_00_global_local_ls.py</span> </p></td><td class="td11" id="TBL-64-14-2" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmr-10">Global
+  and
+  local
+  least
+  squares
+  for
+  a
+  fuzzy
+  model,
+  by
+  hand
+  and
+  with
+  the
+  package</span> </p></td><td class="td10" id="TBL-64-14-3" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-64-15-"><td class="td01" id="TBL-64-15-1" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><span class="ec-lmtt-10">plot_01_arx_least_squares.py</span> </p></td><td class="td11" id="TBL-64-15-2" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><span class="ec-lmr-10">Least-squares
+  estimation
+  of
+  a
+  linear
+  ARX
+  model
+  (book
+  Example
+  4.1)</span> </p></td><td class="td10" id="TBL-64-15-3" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-64-16-"><td class="td01" id="TBL-64-16-1" style="text-align:left;">
+<!-- l. 63 --><p class="noindent"><span class="ec-lmtt-10">plot_02_hammerstein_prior.py</span> </p></td><td class="td11" id="TBL-64-16-2" style="text-align:left;">
+<!-- l. 63 --><p class="noindent"><span class="ec-lmr-10">Identification
+  of
+  a
+  Hammerstein
+  system
+  with
+  prior
+  knowledge
+  (book
+  Example
+  4.2)</span> </p></td><td class="td10" id="TBL-64-16-3" style="text-align:left;">
+<!-- l. 63 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-64-17-"><td class="td01" id="TBL-64-17-1" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"><span class="ec-lmtt-10">plot_03_stability_region.py</span> </p></td><td class="td11" id="TBL-64-17-2" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"><span class="ec-lmr-10">Stability
+  of
+  a
+  second-order
+  local
+  model
+  as
+  linear
+  constraints
+  (book
+  Example
+  4.4)</span> </p></td><td class="td10" id="TBL-64-17-3" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-64-18-"><td class="td01" id="TBL-64-18-1" style="text-align:left;">
+<!-- l. 65 --><p class="noindent"><span class="ec-lmtt-10">plot_04_liquid_level_rig.py</span> </p></td><td class="td11" id="TBL-64-18-2" style="text-align:left;">
+<!-- l. 65 --><p class="noindent"><span class="ec-lmr-10">Grey-box
+  identification
+  of
+  a
+  liquid
+  level
+  process
+  from
+  measured
+  data
+  (book
+  Examples
+  4.5–4.6)</span> </p></td><td class="td10" id="TBL-64-18-3" style="text-align:left;">
+<!-- l. 65 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-64-19-"><td class="td01" id="TBL-64-19-1" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><span class="ec-lmtt-10">plot_05_box_jenkins_monotone.py</span> </p> </td><td class="td11" id="TBL-64-19-2" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><span class="ec-lmr-10">Monotonicity
+  constraints
+  on
+  a
+  grid-type
+  model:
+  Box–Jenkins
+  furnace
+  (book
+  Example
+  4.8)</span> </p></td><td class="td10" id="TBL-64-19-3" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-64-20-"><td class="td01" id="TBL-64-20-1" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><span class="ec-lmtt-10">plot_06_recursive_ls.py</span> </p></td><td class="td11" id="TBL-64-20-2" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><span class="ec-lmr-10">Recursive
+  least
+  squares
+  and
+  forgetting</span> </p></td><td class="td10" id="TBL-64-20-3" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-64-23-"><td class="td01" id="TBL-64-23-1" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-64-24-"><td class="td01" id="TBL-64-24-1" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-64-25-"><td class="td01" id="TBL-64-25-1" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-64-11-"><td class="td01" colspan="3" id="TBL-64-11-1" style="text-align:left;"></td></tr><tr id="TBL-64-12-"><td class="td01" id="TBL-64-12-1" style="text-align:left;">
+<!-- l. 60 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-64-13-"><td class="td01" id="TBL-64-13-1" style="text-align:left;">
+<!-- l. 60 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 70 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.5   </span> <a id="x24-283000C.5"></a>Antecedent identification and structure selection</h3>
+<!-- l. 71 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/04_antecedents_structure/</span>. The methods are described in
+chapter <a href="05-antecedents-partitions-clusters-and-model.html#x10-1260005">5</a>.
+</p><!-- l. 73 --><p class="indent">
+<a id="x24-283001r5"></a></p> <!-- l. 74 --><div class="longtable"> <table class="longtable" id="TBL-65"><colgroup id="TBL-65-1g"><col id="TBL-65-1"/><col id="TBL-65-2"/><col id="TBL-65-3"/></colgroup>
+<tr id="TBL-65-1-"><td class="td01" colspan="3" id="TBL-65-1-1" style="text-align:left;"></td></tr><tr id="TBL-65-2-"><td class="td01" id="TBL-65-2-1" style="text-align:left;">
+<!-- l. 74 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-65-2-2" style="text-align:left;">
+<!-- l. 74 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-65-2-3" style="text-align:left;">
+<!-- l. 74 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-65-3-"><td class="td01" colspan="3" id="TBL-65-3-1" style="text-align:left;"></td></tr><tr id="TBL-65-4-"><td class="td01" id="TBL-65-4-1" style="text-align:left;">
+<!-- l. 74 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-65-5-"><td class="td01" id="TBL-65-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-65-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-65-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-65-14-"><td class="td01" id="TBL-65-14-1" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"><span class="ec-lmtt-10">plot_01_clustering_antecedents.py</span> </p> </td><td class="td11" id="TBL-65-14-2" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"><span class="ec-lmr-10">Antecedents
+  from
+  product-space
+  fuzzy
+  clustering
+  (book
+  Section
+  4.4)</span> </p></td><td class="td10" id="TBL-65-14-3" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-65-15-"><td class="td01" id="TBL-65-15-1" style="text-align:left;">
+<!-- l. 78 --><p class="noindent"><span class="ec-lmtt-10">plot_02_model_order.py</span> </p></td><td class="td11" id="TBL-65-15-2" style="text-align:left;">
+<!-- l. 78 --><p class="noindent"><span class="ec-lmr-10">Model
+  order
+  selection
+  by
+  false
+  nearest
+  neighbors
+  (Feil,
+  Abonyi
+  &amp;
+  Szeifert
+  2004)</span> </p></td><td class="td10" id="TBL-65-15-3" style="text-align:left;">
+<!-- l. 78 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-65-16-"><td class="td01" id="TBL-65-16-1" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"><span class="ec-lmtt-10">plot_03_ols_structure.py</span> </p></td><td class="td11" id="TBL-65-16-2" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"><span class="ec-lmr-10">Regressor
+  and
+  rule
+  selection
+  by
+  orthogonal
+  least
+  squares
+  (book
+  Section
+  4.3)</span> </p></td><td class="td10" id="TBL-65-16-3" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-65-17-"><td class="td01" id="TBL-65-17-1" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"><span class="ec-lmtt-10">plot_04_linguistic_interpretability.py</span> </p> </td><td class="td11" id="TBL-65-17-2" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"><span class="ec-lmr-10">Keeping
+  the
+  linguistic
+  meaning
+  of
+  tuned
+  membership
+  functions
+  (book
+  Example
+  4.7)</span> </p></td><td class="td10" id="TBL-65-17-3" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-65-18-"><td class="td01" id="TBL-65-18-1" style="text-align:left;">
+<!-- l. 81 --><p class="noindent"><span class="ec-lmtt-10">plot_05_clusters_to_rules.py</span> </p></td><td class="td11" id="TBL-65-18-2" style="text-align:left;">
+<!-- l. 81 --><p class="noindent"><span class="ec-lmr-10">From
+  fuzzy
+  clusters
+  to
+  fuzzy
+  rules</span> </p></td><td class="td10" id="TBL-65-18-3" style="text-align:left;">
+<!-- l. 81 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-65-19-"><td class="td01" id="TBL-65-19-1" style="text-align:left;">
+<!-- l. 82 --><p class="noindent"><span class="ec-lmtt-10">plot_06_number_of_rules.py</span> </p></td><td class="td11" id="TBL-65-19-2" style="text-align:left;">
+<!-- l. 82 --><p class="noindent"><span class="ec-lmr-10">How
+  many
+  rules?
+  Cluster
+  validity
+  and
+  model
+  error</span> </p></td><td class="td10" id="TBL-65-19-3" style="text-align:left;">
+<!-- l. 82 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-65-22-"><td class="td01" id="TBL-65-22-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-65-23-"><td class="td01" id="TBL-65-23-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-65-24-"><td class="td01" id="TBL-65-24-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-65-11-"><td class="td01" colspan="3" id="TBL-65-11-1" style="text-align:left;"></td></tr><tr id="TBL-65-12-"><td class="td01" id="TBL-65-12-1" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-65-13-"><td class="td01" id="TBL-65-13-1" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 85 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.6   </span> <a id="x24-284000C.6"></a>Delaunay-based (MMF) models</h3>
+<!-- l. 86 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/05_mmf/</span>. The methods are described in chapter <a href="06-fuzzy-models-with-multivariate-membership.html#x11-1500006">6</a>.
+</p><!-- l. 88 --><p class="indent">
+<a id="x24-284001r6"></a></p> <!-- l. 89 --><div class="longtable"> <table class="longtable" id="TBL-66"><colgroup id="TBL-66-1g"><col id="TBL-66-1"/><col id="TBL-66-2"/><col id="TBL-66-3"/></colgroup>
+<tr id="TBL-66-1-"><td class="td01" colspan="3" id="TBL-66-1-1" style="text-align:left;"></td></tr><tr id="TBL-66-2-"><td class="td01" id="TBL-66-2-1" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-66-2-2" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-66-2-3" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-66-3-"><td class="td01" colspan="3" id="TBL-66-3-1" style="text-align:left;"></td></tr><tr id="TBL-66-4-"><td class="td01" id="TBL-66-4-1" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-66-5-"><td class="td01" id="TBL-66-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-66-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-66-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-66-14-"><td class="td01" id="TBL-66-14-1" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"><span class="ec-lmtt-10">plot_00_barycentric.py</span> </p></td><td class="td11" id="TBL-66-14-2" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"><span class="ec-lmr-10">Multivariate
+  membership
+  functions:
+  barycentric
+  coordinates
+  by
+  hand</span> </p></td><td class="td10" id="TBL-66-14-3" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-66-15-"><td class="td01" id="TBL-66-15-1" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmtt-10">plot_01_box_jenkins_mmf.py</span> </p></td><td class="td11" id="TBL-66-15-2" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmr-10">Step-wise
+  construction
+  of
+  an
+  MMF
+  model:
+  Box–Jenkins
+  furnace
+  (book
+  Example
+  4.9)</span> </p></td><td class="td10" id="TBL-66-15-3" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-66-16-"><td class="td01" id="TBL-66-16-1" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmtt-10">plot_02_ph_mmf_prior.py</span> </p></td><td class="td11" id="TBL-66-16-2" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmr-10">MMF
+  model
+  of
+  the
+  pH
+  process
+  with
+  prior
+  knowledge
+  (book
+  Example
+  4.10)</span> </p></td><td class="td10" id="TBL-66-16-3" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-66-19-"><td class="td01" id="TBL-66-19-1" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-66-20-"><td class="td01" id="TBL-66-20-1" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-66-21-"><td class="td01" id="TBL-66-21-1" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-66-11-"><td class="td01" colspan="3" id="TBL-66-11-1" style="text-align:left;"></td></tr><tr id="TBL-66-12-"><td class="td01" id="TBL-66-12-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-66-13-"><td class="td01" id="TBL-66-13-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 97 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.7   </span> <a id="x24-285000C.7"></a>Block-oriented fuzzy models</h3>
+<!-- l. 98 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/06_block_oriented/</span>. The methods are described in
+chapter <a href="07-identification-of-block-oriented-fuzzy.html#x12-1610007">7</a>.
+</p><!-- l. 100 --><p class="indent">
+<a id="x24-285001r7"></a></p> <!-- l. 101 --><div class="longtable"> <table class="longtable" id="TBL-67"><colgroup id="TBL-67-1g"><col id="TBL-67-1"/><col id="TBL-67-2"/><col id="TBL-67-3"/></colgroup>
+<tr id="TBL-67-1-"><td class="td01" colspan="3" id="TBL-67-1-1" style="text-align:left;"></td></tr><tr id="TBL-67-2-"><td class="td01" id="TBL-67-2-1" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-67-2-2" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-67-2-3" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-67-3-"><td class="td01" colspan="3" id="TBL-67-3-1" style="text-align:left;"></td></tr><tr id="TBL-67-4-"><td class="td01" id="TBL-67-4-1" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-67-5-"><td class="td01" id="TBL-67-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-67-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-67-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-67-14-"><td class="td01" id="TBL-67-14-1" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"><span class="ec-lmtt-10">plot_01_water_heater_hfcm.py</span> </p></td><td class="td11" id="TBL-67-14-2" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"><span class="ec-lmr-10">HFCM
+  of
+  an
+  electrical
+  water
+  heater
+  (book
+  Example
+  4.11)</span> </p></td><td class="td10" id="TBL-67-14-3" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-67-15-"><td class="td01" id="TBL-67-15-1" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmtt-10">plot_02_water_heater_fh.py</span> </p></td><td class="td11" id="TBL-67-15-2" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmr-10">Fuzzy
+  Hammerstein
+  model
+  of
+  the
+  water
+  heater
+  (book
+  Examples
+  4.12–4.13)</span> </p></td><td class="td10" id="TBL-67-15-3" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-67-18-"><td class="td01" id="TBL-67-18-1" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-67-19-"><td class="td01" id="TBL-67-19-1" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-67-20-"><td class="td01" id="TBL-67-20-1" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-67-11-"><td class="td01" colspan="3" id="TBL-67-11-1" style="text-align:left;"></td></tr><tr id="TBL-67-12-"><td class="td01" id="TBL-67-12-1" style="text-align:left;">
+<!-- l. 103 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-67-13-"><td class="td01" id="TBL-67-13-1" style="text-align:left;">
+<!-- l. 103 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 108 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.8   </span> <a id="x24-286000C.8"></a>Multivariable fuzzy models</h3>
+<!-- l. 109 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/07_mimo/</span>. The methods are described in chapter <a href="08-identification-of-mimo-fuzzy-models.html#x13-1740008">8</a>.
+</p><!-- l. 111 --><p class="indent">
+<a id="x24-286001r8"></a></p> <!-- l. 112 --><div class="longtable"> <table class="longtable" id="TBL-68"><colgroup id="TBL-68-1g"><col id="TBL-68-1"/><col id="TBL-68-2"/><col id="TBL-68-3"/></colgroup>
+<tr id="TBL-68-1-"><td class="td01" colspan="3" id="TBL-68-1-1" style="text-align:left;"></td></tr><tr id="TBL-68-2-"><td class="td01" id="TBL-68-2-1" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-68-2-2" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-68-2-3" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-68-3-"><td class="td01" colspan="3" id="TBL-68-3-1" style="text-align:left;"></td></tr><tr id="TBL-68-4-"><td class="td01" id="TBL-68-4-1" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-68-5-"><td class="td01" id="TBL-68-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-68-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-68-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-68-14-"><td class="td01" id="TBL-68-14-1" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"><span class="ec-lmtt-10">plot_01_distillation_identification.py</span> </p> </td><td class="td11" id="TBL-68-14-2" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"><span class="ec-lmr-10">MIMO
+  TS
+  model
+  of
+  a
+  high-purity
+  distillation
+  column
+  (book
+  Example
+  4.3)</span> </p></td><td class="td10" id="TBL-68-14-3" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-68-17-"><td class="td01" id="TBL-68-17-1" style="text-align:left;">
+<!-- l. 116 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-68-18-"><td class="td01" id="TBL-68-18-1" style="text-align:left;">
+<!-- l. 116 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-68-19-"><td class="td01" id="TBL-68-19-1" style="text-align:left;">
+<!-- l. 116 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-68-11-"><td class="td01" colspan="3" id="TBL-68-11-1" style="text-align:left;"></td></tr><tr id="TBL-68-12-"><td class="td01" id="TBL-68-12-1" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-68-13-"><td class="td01" id="TBL-68-13-1" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 118 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.9   </span> <a id="x24-287000C.9"></a>Evolving and gradient-trained models</h3>
+<!-- l. 119 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/08_online_learning/</span>. The methods are described in
+chapter <a href="09-evolving-and-gradient-trained-takagi.html#x14-1860009">9</a>.
+</p><!-- l. 121 --><p class="indent">
+<a id="x24-287001r9"></a></p> <!-- l. 122 --><div class="longtable"> <table class="longtable" id="TBL-69"><colgroup id="TBL-69-1g"><col id="TBL-69-1"/><col id="TBL-69-2"/><col id="TBL-69-3"/></colgroup>
+<tr id="TBL-69-1-"><td class="td01" colspan="3" id="TBL-69-1-1" style="text-align:left;"></td></tr><tr id="TBL-69-2-"><td class="td01" id="TBL-69-2-1" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-69-2-2" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-69-2-3" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-69-3-"><td class="td01" colspan="3" id="TBL-69-3-1" style="text-align:left;"></td></tr><tr id="TBL-69-4-"><td class="td01" id="TBL-69-4-1" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-69-5-"><td class="td01" id="TBL-69-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-69-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-69-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-69-14-"><td class="td01" id="TBL-69-14-1" style="text-align:left;">
+<!-- l. 125 --><p class="noindent"><span class="ec-lmtt-10">plot_01_evolving_ts.py</span> </p></td><td class="td11" id="TBL-69-14-2" style="text-align:left;">
+<!-- l. 125 --><p class="noindent"><span class="ec-lmr-10">Evolving
+  TS
+  model
+  on
+  a
+  drifting
+  process
+  (Angelov
+  &amp;
+  Filev
+  2004)</span> </p></td><td class="td10" id="TBL-69-14-3" style="text-align:left;">
+<!-- l. 125 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-69-15-"><td class="td01" id="TBL-69-15-1" style="text-align:left;">
+<!-- l. 126 --><p class="noindent"><span class="ec-lmtt-10">plot_02_gradient_tsk.py</span> </p></td><td class="td11" id="TBL-69-15-2" style="text-align:left;">
+<!-- l. 126 --><p class="noindent"><span class="ec-lmr-10">Gradient-trained
+  TSK
+  models:
+  MBGD-RDA
+  (Wu
+  et
+  al.
+  2020)</span> </p></td><td class="td10" id="TBL-69-15-3" style="text-align:left;">
+<!-- l. 126 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-69-18-"><td class="td01" id="TBL-69-18-1" style="text-align:left;">
+<!-- l. 127 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-69-19-"><td class="td01" id="TBL-69-19-1" style="text-align:left;">
+<!-- l. 127 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-69-20-"><td class="td01" id="TBL-69-20-1" style="text-align:left;">
+<!-- l. 127 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-69-11-"><td class="td01" colspan="3" id="TBL-69-11-1" style="text-align:left;"></td></tr><tr id="TBL-69-12-"><td class="td01" id="TBL-69-12-1" style="text-align:left;">
+<!-- l. 124 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-69-13-"><td class="td01" id="TBL-69-13-1" style="text-align:left;">
+<!-- l. 124 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 129 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.10   </span> <a id="x24-288000C.10"></a>Inverse-model and internal-model control</h3>
+<!-- l. 130 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/09_inverse_control/</span>. The methods are described in
+chapter <a href="10-inverse-model-and-internal-model.html#x16-20000010">10</a>.
+</p><!-- l. 132 --><p class="indent">
+<a id="x24-288001r10"></a></p> <!-- l. 133 --><div class="longtable"> <table class="longtable" id="TBL-70"><colgroup id="TBL-70-1g"><col id="TBL-70-1"/><col id="TBL-70-2"/><col id="TBL-70-3"/></colgroup>
+<tr id="TBL-70-1-"><td class="td01" colspan="3" id="TBL-70-1-1" style="text-align:left;"></td></tr><tr id="TBL-70-2-"><td class="td01" id="TBL-70-2-1" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-70-2-2" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-70-2-3" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-70-3-"><td class="td01" colspan="3" id="TBL-70-3-1" style="text-align:left;"></td></tr><tr id="TBL-70-4-"><td class="td01" id="TBL-70-4-1" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-70-5-"><td class="td01" id="TBL-70-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-70-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-70-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-70-14-"><td class="td01" id="TBL-70-14-1" style="text-align:left;">
+<!-- l. 136 --><p class="noindent"><span class="ec-lmtt-10">plot_00_fuzzy_pi_control.py</span> </p></td><td class="td11" id="TBL-70-14-2" style="text-align:left;">
+<!-- l. 136 --><p class="noindent"><span class="ec-lmr-10">A
+  fuzzy
+  PI
+  controller
+  in
+  the
+  loop</span> </p></td><td class="td10" id="TBL-70-14-3" style="text-align:left;">
+<!-- l. 136 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-70-15-"><td class="td01" id="TBL-70-15-1" style="text-align:left;">
+<!-- l. 137 --><p class="noindent"><span class="ec-lmtt-10">plot_01_ph_mmf_imc.py</span> </p></td><td class="td11" id="TBL-70-15-2" style="text-align:left;">
+<!-- l. 137 --><p class="noindent"><span class="ec-lmr-10">Inverse
+  MMF-model
+  based
+  IMC
+  of
+  the
+  pH
+  process
+  (book
+  Example
+  5.1)</span> </p></td><td class="td10" id="TBL-70-15-3" style="text-align:left;">
+<!-- l. 137 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-70-16-"><td class="td01" id="TBL-70-16-1" style="text-align:left;">
+<!-- l. 138 --><p class="noindent"><span class="ec-lmtt-10">plot_02_liquid_level_inverse.py</span> </p> </td><td class="td11" id="TBL-70-16-2" style="text-align:left;">
+<!-- l. 138 --><p class="noindent"><span class="ec-lmr-10">Inverse
+  fuzzy
+  model
+  based
+  control
+  of
+  a
+  liquid
+  level
+  process
+  (book
+  Example
+  5.2)</span> </p></td><td class="td10" id="TBL-70-16-3" style="text-align:left;">
+<!-- l. 138 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-70-17-"><td class="td01" id="TBL-70-17-1" style="text-align:left;">
+<!-- l. 139 --><p class="noindent"><span class="ec-lmtt-10">plot_03_fuzzy_pi_surface.py</span> </p></td><td class="td11" id="TBL-70-17-2" style="text-align:left;">
+<!-- l. 139 --><p class="noindent"><span class="ec-lmr-10">A
+  fuzzy
+  PI-type
+  controller</span> </p></td><td class="td10" id="TBL-70-17-3" style="text-align:left;">
+<!-- l. 139 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-70-20-"><td class="td01" id="TBL-70-20-1" style="text-align:left;">
+<!-- l. 140 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-70-21-"><td class="td01" id="TBL-70-21-1" style="text-align:left;">
+<!-- l. 140 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-70-22-"><td class="td01" id="TBL-70-22-1" style="text-align:left;">
+<!-- l. 140 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-70-11-"><td class="td01" colspan="3" id="TBL-70-11-1" style="text-align:left;"></td></tr><tr id="TBL-70-12-"><td class="td01" id="TBL-70-12-1" style="text-align:left;">
+<!-- l. 135 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-70-13-"><td class="td01" id="TBL-70-13-1" style="text-align:left;">
+<!-- l. 135 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 142 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.11   </span> <a id="x24-289000C.11"></a>Fuzzy model predictive control</h3>
+<!-- l. 143 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/10_predictive_control/</span>. The methods are described in
+chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11</a>.
+</p><!-- l. 145 --><p class="indent">
+<a id="x24-289001r11"></a></p> <!-- l. 146 --><div class="longtable"> <table class="longtable" id="TBL-71"><colgroup id="TBL-71-1g"><col id="TBL-71-1"/><col id="TBL-71-2"/><col id="TBL-71-3"/></colgroup>
+<tr id="TBL-71-1-"><td class="td01" colspan="3" id="TBL-71-1-1" style="text-align:left;"></td></tr><tr id="TBL-71-2-"><td class="td01" id="TBL-71-2-1" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-71-2-2" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-71-2-3" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-71-3-"><td class="td01" colspan="3" id="TBL-71-3-1" style="text-align:left;"></td></tr><tr id="TBL-71-4-"><td class="td01" id="TBL-71-4-1" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-71-5-"><td class="td01" id="TBL-71-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-71-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-71-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-71-14-"><td class="td01" id="TBL-71-14-1" style="text-align:left;">
+<!-- l. 149 --><p class="noindent"><span class="ec-lmtt-10">plot_00_receding_horizon.py</span> </p></td><td class="td11" id="TBL-71-14-2" style="text-align:left;">
+<!-- l. 149 --><p class="noindent"><span class="ec-lmr-10">The
+  receding-horizon
+  principle
+  and
+  the
+  tuning
+  parameters
+  of
+  MPC</span> </p></td><td class="td10" id="TBL-71-14-3" style="text-align:left;">
+<!-- l. 149 --><p class="noindent"><a href="11-model-predictive-control-with-fuzzy.html#x17-214002r2"><span class="ec-lmr-10">11.2</span><!-- tex4ht:ref: fig:mpc-snapshot  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-71-15-"><td class="td01" id="TBL-71-15-1" style="text-align:left;">
+<!-- l. 150 --><p class="noindent"><span class="ec-lmtt-10">plot_01_sixteen_configurations.py</span> </p> </td><td class="td11" id="TBL-71-15-2" style="text-align:left;">
+<!-- l. 150 --><p class="noindent"><span class="ec-lmr-10">Model
+  application
+  versus
+  model
+  identification:
+  16
+  fuzzy
+  MPC
+  configurations
+  (book
+  Example
+  5.3)</span> </p></td><td class="td10" id="TBL-71-15-3" style="text-align:left;">
+<!-- l. 150 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-71-16-"><td class="td01" id="TBL-71-16-1" style="text-align:left;">
+<!-- l. 151 --><p class="noindent"><span class="ec-lmtt-10">plot_02_ph_mpc.py</span> </p></td><td class="td11" id="TBL-71-16-2" style="text-align:left;">
+<!-- l. 151 --><p class="noindent"><span class="ec-lmr-10">Fuzzy
+  model
+  based
+  predictive
+  control
+  of
+  the
+  pH
+  process
+  (book
+  Example
+  5.4)</span> </p></td><td class="td10" id="TBL-71-16-3" style="text-align:left;">
+<!-- l. 151 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-71-17-"><td class="td01" id="TBL-71-17-1" style="text-align:left;">
+<!-- l. 152 --><p class="noindent"><span class="ec-lmtt-10">plot_03_gpc_diophantine.py</span> </p></td><td class="td11" id="TBL-71-17-2" style="text-align:left;">
+<!-- l. 152 --><p class="noindent"><span class="ec-lmr-10">The
+  GPC
+  predictor
+  from
+  the
+  Diophantine
+  equation</span> </p></td><td class="td10" id="TBL-71-17-3" style="text-align:left;">
+<!-- l. 152 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-71-20-"><td class="td01" id="TBL-71-20-1" style="text-align:left;">
+<!-- l. 153 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-71-21-"><td class="td01" id="TBL-71-21-1" style="text-align:left;">
+<!-- l. 153 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-71-22-"><td class="td01" id="TBL-71-22-1" style="text-align:left;">
+<!-- l. 153 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-71-11-"><td class="td01" colspan="3" id="TBL-71-11-1" style="text-align:left;"></td></tr><tr id="TBL-71-12-"><td class="td01" id="TBL-71-12-1" style="text-align:left;">
+<!-- l. 148 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-71-13-"><td class="td01" id="TBL-71-13-1" style="text-align:left;">
+<!-- l. 148 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 155 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.12   </span> <a id="x24-290000C.12"></a>Multivariable predictive control</h3>
+<!-- l. 156 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/11_multivariable_mpc/</span>. The methods are described in
+chapter <a href="12-multivariable-fuzzy-predictive-control.html#x18-23300012">12</a>.
+</p><!-- l. 158 --><p class="indent">
+<a id="x24-290001r12"></a></p> <!-- l. 159 --><div class="longtable"> <table class="longtable" id="TBL-72"><colgroup id="TBL-72-1g"><col id="TBL-72-1"/><col id="TBL-72-2"/><col id="TBL-72-3"/></colgroup>
+<tr id="TBL-72-1-"><td class="td01" colspan="3" id="TBL-72-1-1" style="text-align:left;"></td></tr><tr id="TBL-72-2-"><td class="td01" id="TBL-72-2-1" style="text-align:left;">
+<!-- l. 159 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-72-2-2" style="text-align:left;">
+<!-- l. 159 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-72-2-3" style="text-align:left;">
+<!-- l. 159 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-72-3-"><td class="td01" colspan="3" id="TBL-72-3-1" style="text-align:left;"></td></tr><tr id="TBL-72-4-"><td class="td01" id="TBL-72-4-1" style="text-align:left;">
+<!-- l. 159 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-72-5-"><td class="td01" id="TBL-72-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-72-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-72-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-72-14-"><td class="td01" id="TBL-72-14-1" style="text-align:left;">
+<!-- l. 162 --><p class="noindent"><span class="ec-lmtt-10">plot_01_distillation_mpc.py</span> </p></td><td class="td11" id="TBL-72-14-2" style="text-align:left;">
+<!-- l. 162 --><p class="noindent"><span class="ec-lmr-10">Multivariable
+  fuzzy
+  MPC
+  of
+  a
+  distillation
+  column
+  (book
+  Example
+  5.5)</span> </p></td><td class="td10" id="TBL-72-14-3" style="text-align:left;">
+<!-- l. 162 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-72-17-"><td class="td01" id="TBL-72-17-1" style="text-align:left;">
+<!-- l. 163 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-72-18-"><td class="td01" id="TBL-72-18-1" style="text-align:left;">
+<!-- l. 163 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-72-19-"><td class="td01" id="TBL-72-19-1" style="text-align:left;">
+<!-- l. 163 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-72-11-"><td class="td01" colspan="3" id="TBL-72-11-1" style="text-align:left;"></td></tr><tr id="TBL-72-12-"><td class="td01" id="TBL-72-12-1" style="text-align:left;">
+<!-- l. 161 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-72-13-"><td class="td01" id="TBL-72-13-1" style="text-align:left;">
+<!-- l. 161 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 165 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.13   </span> <a id="x24-291000C.13"></a>Control with block-oriented models</h3>
+<!-- l. 166 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/12_block_oriented_control/</span>. The methods are described in
+chapter <a href="13-control-with-block-oriented-fuzzy.html#x19-24100013">13</a>.
+</p><!-- l. 168 --><p class="indent">
+<a id="x24-291001r13"></a></p> <!-- l. 169 --><div class="longtable"> <table class="longtable" id="TBL-73"><colgroup id="TBL-73-1g"><col id="TBL-73-1"/><col id="TBL-73-2"/><col id="TBL-73-3"/></colgroup>
+<tr id="TBL-73-1-"><td class="td01" colspan="3" id="TBL-73-1-1" style="text-align:left;"></td></tr><tr id="TBL-73-2-"><td class="td01" id="TBL-73-2-1" style="text-align:left;">
+<!-- l. 169 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-73-2-2" style="text-align:left;">
+<!-- l. 169 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-73-2-3" style="text-align:left;">
+<!-- l. 169 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-73-3-"><td class="td01" colspan="3" id="TBL-73-3-1" style="text-align:left;"></td></tr><tr id="TBL-73-4-"><td class="td01" id="TBL-73-4-1" style="text-align:left;">
+<!-- l. 169 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-73-5-"><td class="td01" id="TBL-73-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-73-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-73-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-73-14-"><td class="td01" id="TBL-73-14-1" style="text-align:left;">
+<!-- l. 172 --><p class="noindent"><span class="ec-lmtt-10">plot_01_water_heater_pcc_gpc.py</span> </p> </td><td class="td11" id="TBL-73-14-2" style="text-align:left;">
+<!-- l. 172 --><p class="noindent"><span class="ec-lmr-10">Predictor–corrector
+  and
+  GPC
+  control
+  with
+  the
+  HFCM:
+  water
+  heater
+  (book
+  Examples
+  5.6–5.7)</span> </p></td><td class="td10" id="TBL-73-14-3" style="text-align:left;">
+<!-- l. 172 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-73-15-"><td class="td01" id="TBL-73-15-1" style="text-align:left;">
+<!-- l. 173 --><p class="noindent"><span class="ec-lmtt-10">plot_02_water_heater_fh_mpc.py</span> </p> </td><td class="td11" id="TBL-73-15-2" style="text-align:left;">
+<!-- l. 173 --><p class="noindent"><span class="ec-lmr-10">Fuzzy
+  Hammerstein
+  model
+  based
+  predictive
+  control
+  of
+  the
+  water
+  heater
+  (book
+  Example
+  5.8)</span> </p></td><td class="td10" id="TBL-73-15-3" style="text-align:left;">
+<!-- l. 173 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-73-18-"><td class="td01" id="TBL-73-18-1" style="text-align:left;">
+<!-- l. 174 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-73-19-"><td class="td01" id="TBL-73-19-1" style="text-align:left;">
+<!-- l. 174 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-73-20-"><td class="td01" id="TBL-73-20-1" style="text-align:left;">
+<!-- l. 174 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-73-11-"><td class="td01" colspan="3" id="TBL-73-11-1" style="text-align:left;"></td></tr><tr id="TBL-73-12-"><td class="td01" id="TBL-73-12-1" style="text-align:left;">
+<!-- l. 171 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-73-13-"><td class="td01" id="TBL-73-13-1" style="text-align:left;">
+<!-- l. 171 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 176 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.14   </span> <a id="x24-292000C.14"></a>Adaptive control with prior knowledge</h3>
+<!-- l. 177 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/13_adaptive_control/</span>. The methods are described in
+chapter <a href="14-adaptive-grey-box-predictive-control.html#x20-25200014">14</a>.
+</p><!-- l. 179 --><p class="indent">
+<a id="x24-292001r14"></a></p> <!-- l. 180 --><div class="longtable"> <table class="longtable" id="TBL-74"><colgroup id="TBL-74-1g"><col id="TBL-74-1"/><col id="TBL-74-2"/><col id="TBL-74-3"/></colgroup>
+<tr id="TBL-74-1-"><td class="td01" colspan="3" id="TBL-74-1-1" style="text-align:left;"></td></tr><tr id="TBL-74-2-"><td class="td01" id="TBL-74-2-1" style="text-align:left;">
+<!-- l. 180 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-74-2-2" style="text-align:left;">
+<!-- l. 180 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-74-2-3" style="text-align:left;">
+<!-- l. 180 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-74-3-"><td class="td01" colspan="3" id="TBL-74-3-1" style="text-align:left;"></td></tr><tr id="TBL-74-4-"><td class="td01" id="TBL-74-4-1" style="text-align:left;">
+<!-- l. 180 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-74-5-"><td class="td01" id="TBL-74-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-74-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-74-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-74-14-"><td class="td01" id="TBL-74-14-1" style="text-align:left;">
+<!-- l. 183 --><p class="noindent"><span class="ec-lmtt-10">plot_01_adaptive_grey_box_mpc.py</span> </p> </td><td class="td11" id="TBL-74-14-2" style="text-align:left;">
+<!-- l. 183 --><p class="noindent"><span class="ec-lmr-10">Adaptive
+  grey-box
+  fuzzy
+  MPC
+  of
+  a
+  liquid
+  level
+  process
+  (book
+  Example
+  5.9)</span> </p></td><td class="td10" id="TBL-74-14-3" style="text-align:left;">
+<!-- l. 183 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-74-17-"><td class="td01" id="TBL-74-17-1" style="text-align:left;">
+<!-- l. 184 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-74-18-"><td class="td01" id="TBL-74-18-1" style="text-align:left;">
+<!-- l. 184 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-74-19-"><td class="td01" id="TBL-74-19-1" style="text-align:left;">
+<!-- l. 184 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-74-11-"><td class="td01" colspan="3" id="TBL-74-11-1" style="text-align:left;"></td></tr><tr id="TBL-74-12-"><td class="td01" id="TBL-74-12-1" style="text-align:left;">
+<!-- l. 182 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-74-13-"><td class="td01" id="TBL-74-13-1" style="text-align:left;">
+<!-- l. 182 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 186 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.15   </span> <a id="x24-293000C.15"></a>Stability and parallel distributed compensation</h3>
+<!-- l. 187 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/14_stability_pdc/</span>. The methods are described in
+chapter <a href="15-stability-analysis-and-parallel-distributed.html#x21-26000015">15</a>.
+</p><!-- l. 189 --><p class="indent">
+<a id="x24-293001r15"></a></p> <!-- l. 190 --><div class="longtable"> <table class="longtable" id="TBL-75"><colgroup id="TBL-75-1g"><col id="TBL-75-1"/><col id="TBL-75-2"/><col id="TBL-75-3"/></colgroup>
+<tr id="TBL-75-1-"><td class="td01" colspan="3" id="TBL-75-1-1" style="text-align:left;"></td></tr><tr id="TBL-75-2-"><td class="td01" id="TBL-75-2-1" style="text-align:left;">
+<!-- l. 190 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-75-2-2" style="text-align:left;">
+<!-- l. 190 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-75-2-3" style="text-align:left;">
+<!-- l. 190 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-75-3-"><td class="td01" colspan="3" id="TBL-75-3-1" style="text-align:left;"></td></tr><tr id="TBL-75-4-"><td class="td01" id="TBL-75-4-1" style="text-align:left;">
+<!-- l. 190 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-75-5-"><td class="td01" id="TBL-75-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-75-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-75-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-75-14-"><td class="td01" id="TBL-75-14-1" style="text-align:left;">
+<!-- l. 193 --><p class="noindent"><span class="ec-lmtt-10">plot_00_stable_rules_unstable_model.py</span> </p> </td><td class="td11" id="TBL-75-14-2" style="text-align:left;">
+<!-- l. 193 --><p class="noindent"><span class="ec-lmr-10">Stable
+  rules,
+  unstable
+  fuzzy
+  model</span> </p></td><td class="td10" id="TBL-75-14-3" style="text-align:left;">
+<!-- l. 193 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-75-15-"><td class="td01" id="TBL-75-15-1" style="text-align:left;">
+<!-- l. 194 --><p class="noindent"><span class="ec-lmtt-10">plot_01_pdc_design.py</span> </p></td><td class="td11" id="TBL-75-15-2" style="text-align:left;">
+<!-- l. 194 --><p class="noindent"><span class="ec-lmr-10">Lyapunov
+  stability
+  and
+  PDC
+  design
+  for
+  a
+  fuzzy
+  NARX
+  model
+  (Tanaka
+  &amp;
+  Wang
+  2001)</span> </p></td><td class="td10" id="TBL-75-15-3" style="text-align:left;">
+<!-- l. 194 --><p class="noindent"><span class="ec-lmr-10">—</span></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-75-18-"><td class="td01" id="TBL-75-18-1" style="text-align:left;">
+<!-- l. 195 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-75-19-"><td class="td01" id="TBL-75-19-1" style="text-align:left;">
+<!-- l. 195 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-75-20-"><td class="td01" id="TBL-75-20-1" style="text-align:left;">
+<!-- l. 195 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-75-11-"><td class="td01" colspan="3" id="TBL-75-11-1" style="text-align:left;"></td></tr><tr id="TBL-75-12-"><td class="td01" id="TBL-75-12-1" style="text-align:left;">
+<!-- l. 192 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-75-13-"><td class="td01" id="TBL-75-13-1" style="text-align:left;">
+<!-- l. 192 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 56 -->
+<!-- l. 56 --><p class="indent"> <a id="tailmain_webap3.html"></a> </p>
+<nav class='pager'><a class='prev' href='b-from-the-matlab-programs-to.html'><small>Previous</small>From the MATLAB programs to fuzzymbc</a><a class='next' href='bibliography.html'><small>Next</small>Bibliography</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x24-279000C.1'>C.1 Fuzzy systems and their Python representation</a></li><li><a href='#x24-280000C.2'>C.2 Fuzzy model structures</a></li><li><a href='#x24-281000C.3'>C.3 Dynamic models and dynamic fuzzy models</a></li><li><a href='#x24-282000C.4'>C.4 Identification with prior knowledge</a></li><li><a href='#x24-283000C.5'>C.5 Antecedent identification and structure selection</a></li><li><a href='#x24-284000C.6'>C.6 Delaunay-based (MMF) models</a></li><li><a href='#x24-285000C.7'>C.7 Block-oriented fuzzy models</a></li><li><a href='#x24-286000C.8'>C.8 Multivariable fuzzy models</a></li><li><a href='#x24-287000C.9'>C.9 Evolving and gradient-trained models</a></li><li><a href='#x24-288000C.10'>C.10 Inverse-model and internal-model control</a></li><li><a href='#x24-289000C.11'>C.11 Fuzzy model predictive control</a></li><li><a href='#x24-290000C.12'>C.12 Multivariable predictive control</a></li><li><a href='#x24-291000C.13'>C.13 Control with block-oriented models</a></li><li><a href='#x24-292000C.14'>C.14 Adaptive control with prior knowledge</a></li><li><a href='#x24-293000C.15'>C.15 Stability and parallel distributed compensation</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

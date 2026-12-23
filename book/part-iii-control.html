@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>III Control · Fuzzy Model Identification for Control</title>
+<meta name="description" content="Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/part-iii-control.html" />
+<meta property="og:title" content="III Control · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/part-iii-control.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/part-iii-control.html#chapter","name":"III Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/part-iii-control.html","description":"Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/part-iii-control.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 45 -->
+<h1 class="partHead"><span class="titlemark">Part III<br/></span><a id="x15-199000III"></a>Control</h1>
+<!-- l. 45 --><p class="noindent">
+</p><!-- l. 45 --><p class="indent">
+</p><!-- l. 1 --><p class="indent">
+</p>
+<div class="chapterTOCS">
+<span class="chapterToc">10 <a href="10-inverse-model-and-internal-model.html#x16-20000010">Inverse-model and internal model control</a></span>
+<br/> <span class="sectionToc">10.1 <a href="10-inverse-model-and-internal-model.html#x16-20100010.1">Rule-based fuzzy control: the fuzzy PI controller</a></span>
+<br/> <span class="sectionToc">10.2 <a href="10-inverse-model-and-internal-model.html#x16-20400010.2">Model-based control</a></span>
+<br/> <span class="sectionToc">10.3 <a href="10-inverse-model-and-internal-model.html#x16-20500010.3">Inverse-model control</a></span>
+<br/> <span class="sectionToc">10.4 <a href="10-inverse-model-and-internal-model.html#x16-20900010.4">Internal model control</a></span>
+<br/> <span class="likesectionToc"><a href="10-inverse-model-and-internal-model.html#x16-212000">Questions</a></span>
+<br/> <span class="chapterToc">11 <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">Model predictive control with fuzzy models</a></span>
+<br/> <span class="sectionToc">11.1 <a href="11-model-predictive-control-with-fuzzy.html#x17-21400011.1">The receding-horizon principle</a></span>
+<br/> <span class="sectionToc">11.2 <a href="11-model-predictive-control-with-fuzzy.html#x17-21500011.2">The elements of a predictive controller</a></span>
+<br/> <span class="sectionToc">11.3 <a href="11-model-predictive-control-with-fuzzy.html#x17-21600011.3">The framework and the classical algorithms: DMC and GPC</a></span>
+<br/> <span class="sectionToc">11.4 <a href="11-model-predictive-control-with-fuzzy.html#x17-22000011.4">Prediction with a linear model</a></span>
+<br/> <span class="sectionToc">11.5 <a href="11-model-predictive-control-with-fuzzy.html#x17-22300011.5">The cost function and the tuning parameters</a></span>
+<br/> <span class="sectionToc">11.6 <a href="11-model-predictive-control-with-fuzzy.html#x17-22500011.6">Constraints and the quadratic program</a></span>
+<br/> <span class="sectionToc">11.7 <a href="11-model-predictive-control-with-fuzzy.html#x17-22700011.7">Offset-free predictive control</a></span>
+<br/> <span class="sectionToc">11.8 <a href="11-model-predictive-control-with-fuzzy.html#x17-22800011.8">Predictive control with fuzzy models</a></span>
+<br/> <span class="sectionToc">11.9 <a href="11-model-predictive-control-with-fuzzy.html#x17-23000011.9">Nonlinear MPC</a></span>
+<br/> <span class="sectionToc">11.10 <a href="11-model-predictive-control-with-fuzzy.html#x17-23100011.10">Predictive controllers in <span class="ec-lmtt-10x-x-109">fuzzymbc</span></a></span>
+<br/> <span class="likesectionToc"><a href="11-model-predictive-control-with-fuzzy.html#x17-232000">Questions</a></span>
+<br/> <span class="chapterToc">12 <a href="12-multivariable-fuzzy-predictive-control.html#x18-23300012">Multivariable fuzzy predictive control</a></span>
+<br/> <span class="sectionToc">12.1 <a href="12-multivariable-fuzzy-predictive-control.html#x18-23400012.1">Why multivariable control</a></span>
+<br/> <span class="sectionToc">12.2 <a href="12-multivariable-fuzzy-predictive-control.html#x18-23800012.2">MIMO GPC with local linear models</a></span>
+<br/> <span class="likesectionToc"><a href="12-multivariable-fuzzy-predictive-control.html#x18-240000">Questions</a></span>
+<br/> <span class="chapterToc">13 <a href="13-control-with-block-oriented-fuzzy.html#x19-24100013">Control with block-oriented fuzzy models</a></span>
+<br/> <span class="sectionToc">13.1 <a href="13-control-with-block-oriented-fuzzy.html#x19-24200013.1">Cancelling a static nonlinearity</a></span>
+<br/> <span class="sectionToc">13.2 <a href="13-control-with-block-oriented-fuzzy.html#x19-24300013.2">Control with the hybrid fuzzy convolution model</a></span>
+<br/> <span class="sectionToc">13.3 <a href="13-control-with-block-oriented-fuzzy.html#x19-24700013.3">Fuzzy Hammerstein model based predictive control</a></span>
+<br/> <span class="likesectionToc"><a href="13-control-with-block-oriented-fuzzy.html#x19-251000">Questions</a></span>
+<br/> <span class="chapterToc">14 <a href="14-adaptive-grey-box-predictive-control.html#x20-25200014">Adaptive grey-box predictive control</a></span>
+<br/> <span class="sectionToc">14.1 <a href="14-adaptive-grey-box-predictive-control.html#x20-25300014.1">Why adaptation needs prior knowledge</a></span>
+<br/> <span class="sectionToc">14.2 <a href="14-adaptive-grey-box-predictive-control.html#x20-25700014.2">Recursive grey-box adaptation</a></span>
+<br/> <span class="likesectionToc"><a href="14-adaptive-grey-box-predictive-control.html#x20-259000">Questions</a></span>
+<br/> <span class="chapterToc">15 <a href="15-stability-analysis-and-parallel-distributed.html#x21-26000015">Stability analysis and parallel distributed compensation</a></span>
+<br/> <span class="sectionToc">15.1 <a href="15-stability-analysis-and-parallel-distributed.html#x21-26100015.1">Why stability must be analyzed</a></span>
+<br/> <span class="sectionToc">15.2 <a href="15-stability-analysis-and-parallel-distributed.html#x21-26400015.2">Quadratic stability</a></span>
+<br/> <span class="sectionToc">15.3 <a href="15-stability-analysis-and-parallel-distributed.html#x21-26500015.3">Parallel distributed compensation</a></span>
+<br/> <span class="likesectionToc"><a href="15-stability-analysis-and-parallel-distributed.html#x21-270000">Questions</a></span>
+<br/> <span class="appendixToc">A <a href="a-process-models-of-the-case.html#x22-271000A">Process models of the case studies</a></span>
+<br/> <span class="sectionToc">A.1 <a href="a-process-models-of-the-case.html#x22-272000A.1">pH neutralization reactor</a></span>
+<br/> <span class="sectionToc">A.2 <a href="a-process-models-of-the-case.html#x22-273000A.2">Electrical water heater</a></span>
+<br/> <span class="sectionToc">A.3 <a href="a-process-models-of-the-case.html#x22-274000A.3">Distillation column</a></span>
+<br/> <span class="sectionToc">A.4 <a href="a-process-models-of-the-case.html#x22-275000A.4">Liquid level processes</a></span>
+<br/> <span class="sectionToc">A.5 <a href="a-process-models-of-the-case.html#x22-276000A.5">Hammerstein test system</a></span>
+<br/> <span class="appendixToc">B <a href="b-from-the-matlab-programs-to.html#x23-277000B">From the MATLAB programs to <span class="ec-lmtt-10x-x-109">fuzzymbc</span></a></span>
+<br/> <span class="appendixToc">C <a href="c-the-example-gallery.html#x24-278000C">The example gallery</a></span>
+<br/> <span class="sectionToc">C.1 <a href="c-the-example-gallery.html#x24-279000C.1">Fuzzy systems</a></span>
+<br/> <span class="sectionToc">C.2 <a href="c-the-example-gallery.html#x24-280000C.2">Fuzzy model structures</a></span>
+<br/> <span class="sectionToc">C.3 <a href="c-the-example-gallery.html#x24-281000C.3">Dynamic models and dynamic fuzzy models</a></span>
+<br/> <span class="sectionToc">C.4 <a href="c-the-example-gallery.html#x24-282000C.4">Identification with prior knowledge</a></span>
+<br/> <span class="sectionToc">C.5 <a href="c-the-example-gallery.html#x24-283000C.5">Antecedent identification</a></span>
+<br/> <span class="sectionToc">C.6 <a href="c-the-example-gallery.html#x24-284000C.6">Delaunay-based (MMF) models</a></span>
+<br/> <span class="sectionToc">C.7 <a href="c-the-example-gallery.html#x24-285000C.7">Block-oriented fuzzy models</a></span>
+<br/> <span class="sectionToc">C.8 <a href="c-the-example-gallery.html#x24-286000C.8">Multivariable fuzzy models</a></span>
+<br/> <span class="sectionToc">C.9 <a href="c-the-example-gallery.html#x24-287000C.9">Evolving and gradient-trained models</a></span>
+<br/> <span class="sectionToc">C.10 <a href="c-the-example-gallery.html#x24-288000C.10">Inverse-model and internal-model control</a></span>
+<br/> <span class="sectionToc">C.11 <a href="c-the-example-gallery.html#x24-289000C.11">Fuzzy model predictive control</a></span>
+<br/> <span class="sectionToc">C.12 <a href="c-the-example-gallery.html#x24-290000C.12">Multivariable predictive control</a></span>
+<br/> <span class="sectionToc">C.13 <a href="c-the-example-gallery.html#x24-291000C.13">Control with block-oriented models</a></span>
+<br/> <span class="sectionToc">C.14 <a href="c-the-example-gallery.html#x24-292000C.14">Adaptive control with prior knowledge</a></span>
+<br/> <span class="sectionToc">C.15 <a href="c-the-example-gallery.html#x24-293000C.15">Stability</a></span>
+<br/> <span class="likechapterToc"><a href="bibliography.html#x25-294000">Bibliography</a></span>
+<br/> <span class="chapterToc"> <a href="bibliography.html#Q1-25-518">Bibliography</a></span>
+</div>
+<!-- l. 1 --><p class="indent">
+<a id="x15-270004r468"></a>
+</p>
+<p><a id="x15-276002r468"></a>
+<a id="x15-277003r468"></a>
+</p><!-- l. 57 -->
+<!-- l. 57 --><p class="indent"> <a id="tailmain_webpa3.html"></a> </p>
+<nav class='pager'><a class='prev' href='09-evolving-and-gradient-trained-takagi.html'><small>Previous</small>Evolving and gradient-trained Takagi–Sugeno models</a><a class='next' href='10-inverse-model-and-internal-model.html'><small>Next</small>Inverse-model and internal model control</a></nav>
+</main>
+<aside class="right"></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

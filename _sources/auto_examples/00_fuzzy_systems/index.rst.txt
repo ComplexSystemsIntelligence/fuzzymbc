@@ -1,0 +1,179 @@
+
+
+.. _sphx_glr_auto_examples_00_fuzzy_systems:
+
+Fuzzy sets, rules and inference
+-------------------------------
+
+The building blocks of every fuzzy model: membership functions, linguistic
+variables, Mamdani and Takagi–Sugeno inference, the interpolation of local
+models, linearization and inversion, and the Python representation of a
+fuzzy model in ``fuzzymbc.fuzzy``.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The six membership function classes of fuzzymbc.fuzzy.sets and two ways to partition the range of a variable into linguistic terms: a Ruspini partition of triangles (the memberships of every value sum to one) and a partition of Gaussian sets. A crisp value is fuzzified by reading its membership in every term.">
+
+.. only:: html
+
+  .. image:: /auto_examples/00_fuzzy_systems/images/thumb/sphx_glr_plot_01_membership_functions_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/00_fuzzy_systems/plot_01_membership_functions`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Membership functions and linguistic variables</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Everybody has controlled a shower. The knowledge used is linguistic: if the water is cold and the flow is weak, open the hot tap much; if the water is hot, close the hot tap. A Mamdani fuzzy system turns such rules into a computation.">
+
+.. only:: html
+
+  .. image:: /auto_examples/00_fuzzy_systems/images/thumb/sphx_glr_plot_02_mamdani_shower_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/00_fuzzy_systems/plot_02_mamdani_shower`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Mamdani inference step by step: adjusting a shower</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A Takagi–Sugeno model describes a nonlinear function by local models, each valid in a fuzzy region of the input space, and blends them with the normalized degrees of fulfillment \beta_i(x):">
+
+.. only:: html
+
+  .. image:: /auto_examples/00_fuzzy_systems/images/thumb/sphx_glr_plot_03_takagi_sugeno_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/00_fuzzy_systems/plot_03_takagi_sugeno`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Takagi–Sugeno inference: interpolation of local models</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The consequents of a Takagi–Sugeno model can be estimated in two ways (Abonyi and Babuška, 2000). Global least squares minimizes the error of the model output; the local models are then only building blocks, and a rule may be far from the behavior of the system in its region. Local (weighted) least squares fits every rule to the data of its own region; each local model then approximates the local linearization of the system, at the price of a somewhat larger output error.">
+
+.. only:: html
+
+  .. image:: /auto_examples/00_fuzzy_systems/images/thumb/sphx_glr_plot_04_local_global_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/00_fuzzy_systems/plot_04_local_global`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Local and global interpretation of Takagi–Sugeno models</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A model y=f(x) answers the question what output does this input give? A controller asks the opposite question: which input gives the desired output? The answer is the inverse function, x^=f^{-1}(y^).">
+
+.. only:: html
+
+  .. image:: /auto_examples/00_fuzzy_systems/images/thumb/sphx_glr_plot_05_inversion_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/00_fuzzy_systems/plot_05_inversion`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Inversion of a fuzzy model</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Whether written by an expert or identified from data, every Takagi–Sugeno model of the package can be read and edited as a FuzzySystem: linguistic variables with their membership functions, rules with antecedents and consequents, and inference settings. The example identifies a model of the steady-state characteristic of the pH reactor of the book by Gustafson–Kessel clustering, prints its rule base, changes the consequent of one rule by hand and compares the two models.">
+
+.. only:: html
+
+  .. image:: /auto_examples/00_fuzzy_systems/images/thumb/sphx_glr_plot_06_python_representation_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/00_fuzzy_systems/plot_06_python_representation`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">One representation for every fuzzy model</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A process engineer knows that the outlet temperature of a heater rises with the heating power, and that the rise per unit power is larger at low flow (the water stays longer in the heater). Three rules express this knowledge, with the flow as scheduling variable and the power in the affine consequents:">
+
+.. only:: html
+
+  .. image:: /auto_examples/00_fuzzy_systems/images/thumb/sphx_glr_plot_07_build_by_hand_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/00_fuzzy_systems/plot_07_build_by_hand`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Writing a Takagi–Sugeno model by hand</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Fuzzy models are universal approximators: with enough rules they fit any continuous function. A model for control has a second requirement, however: its rules should remain readable local models. The two goals pull in different directions.">
+
+.. only:: html
+
+  .. image:: /auto_examples/00_fuzzy_systems/images/thumb/sphx_glr_plot_08_accuracy_interpretability_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/00_fuzzy_systems/plot_08_accuracy_interpretability`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Accuracy and interpretability: how many rules?</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/00_fuzzy_systems/plot_01_membership_functions
+   /auto_examples/00_fuzzy_systems/plot_02_mamdani_shower
+   /auto_examples/00_fuzzy_systems/plot_03_takagi_sugeno
+   /auto_examples/00_fuzzy_systems/plot_04_local_global
+   /auto_examples/00_fuzzy_systems/plot_05_inversion
+   /auto_examples/00_fuzzy_systems/plot_06_python_representation
+   /auto_examples/00_fuzzy_systems/plot_07_build_by_hand
+   /auto_examples/00_fuzzy_systems/plot_08_accuracy_interpretability
+

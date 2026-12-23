@@ -1,0 +1,156 @@
+
+
+.. _sphx_glr_auto_examples_03_prior_knowledge:
+
+Consequent identification with prior knowledge
+----------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The consequents of a Takagi–Sugeno model with fixed antecedents are linear in their parameters, so they are estimated by least squares. Two objectives are possible. Global least squares fits the output of the whole model, \min\|\mathbf y-\boldsymbol\Phi_g\boldsymbol\theta\|^2, with the regression matrix \boldsymbol\Phi_g=[\beta_1\mathbf X_e\ \cdots\ \beta_c\mathbf X_e]. Local (weighted) least squares fits every rule to the data of its own region, \min\sum_k\beta_i(k)(y(k)-\mathbf x_e(k)^T\boldsymbol\theta_i)^2 for each rule separately.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_prior_knowledge/images/thumb/sphx_glr_plot_00_global_local_ls_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_prior_knowledge/plot_00_global_local_ls`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Global and local least squares for a fuzzy model, by hand and with the package</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The consequent identification of TS models rests on linear least squares. For a linear ARX model y(k)=\boldsymbol\theta^T\mathbf x(k) with \mathbf x(k)=[y(k-1),\dots,y(k-n_a),u(k-n_k),\dots,1]^T the quadratic criterion has the explicit minimizer \hat{\boldsymbol\theta}=(\mathbf X^T\mathbf X)^{-1}\mathbf X^T\mathbf y; one Gauss–Newton step with unit step size from any starting point lands on it. A local linear model of the two-tank process (Appendix-style simulator) is identified around an operating point and compared with the analytic linearization of the process.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_prior_knowledge/images/thumb/sphx_glr_plot_01_arx_least_squares_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_prior_knowledge/plot_01_arx_least_squares`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Least-squares estimation of a linear ARX model (book Example 4.1)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Continuing Example 3.2, the two-rule model of the Hammerstein system is identified with prior knowledge. Knowing that the process is of Hammerstein type, the autoregressive parameters of the two rules must be equal (a^1=a^2), and knowing that the process is stable with positive gain gives further linear constraints. The constrained global estimate is a quadratic program (~fuzzymbc.estimate_consequents with arx_constraints). The constraints remove the physically meaningless degree of freedom of the global estimate: the local models of the constrained global fit share the dynamics, and the model keeps its exact steady state. A smooth blending of the two local linearizations (the &quot;smoothing&quot; of the book, MATLAB polytsmooth.m) is shown for reference.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_prior_knowledge/images/thumb/sphx_glr_plot_02_hammerstein_prior_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_prior_knowledge/plot_02_hammerstein_prior`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Identification of a Hammerstein system with prior knowledge (book Example 4.2)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="For y(k+1)=a_1y(k)+a_2y(k-1)+b_1u(k)+c the local model is stable if and only if (a_1,a_2) lies in the interior of the stability triangle a_2&gt;-1,\ a_1+a_2&lt;1,\ a_2-a_1&lt;1 — linear inequalities, imposed with a small margin so that a root on the unit circle is excluded (``stable=&quot;exact&quot;``). The MATLAB code of the book (``gener.m``) adds the coefficient conditions of a shifted polynomial (``stable=&quot;book&quot;``): they cut out an inner part of the triangle, which still contains complex poles. For higher orders these legacy conditions are not sufficient; a fourth-order counterexample is checked at the end.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_prior_knowledge/images/thumb/sphx_glr_plot_03_stability_region_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_prior_knowledge/plot_03_stability_region`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Stability of a second-order local model as linear constraints (book Example 4.4)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The laboratory rig consists of two cascaded tanks; the level of the lower tank is modeled by a TS model with six rules on y(k) and second-order local models (sampling time 2.5 s),">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_prior_knowledge/images/thumb/sphx_glr_plot_04_liquid_level_rig_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_prior_knowledge/plot_04_liquid_level_rig`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Grey-box identification of a liquid level process from measured data (book Examples 4.5–4.6)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The gas furnace data of Box and Jenkins (measured, 296 samples) are modeled by a zero-order grid model y(k+1)=f(u(k-2),y(k)) with 4 × 4 rules. Physical knowledge says that the CO\ 2 concentration increases with its previous value and decreases with the methane feed (the output is the CO\ 2 content of the outlet gas). Unconstrained least squares fits the data, but rules that receive few data get arbitrary consequents and the surface is not monotonic. With grid_monotonicity the consequents of neighboring rules are forced to increase by at least 0.25 in the y(k) direction and to decrease in the u(k-2) direction.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_prior_knowledge/images/thumb/sphx_glr_plot_05_box_jenkins_monotone_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_prior_knowledge/plot_05_box_jenkins_monotone`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Monotonicity constraints on a grid-type model: Box–Jenkins furnace (book Example 4.8)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The parameters of a first-order process y(k)=a\,y(k-1)+b\,u(k-1)+e(k) are estimated sample by sample with recursive least squares (RLS). At k=400 the gain of the process doubles (b from 0.2 to 0.4). Without forgetting (\lambda=1) the estimator weighs the old data as much as the new ones and adapts only slowly; with the forgetting factor \lambda=0.98 it effectively remembers the last 1/(1-\lambda)=50 samples and follows the change, at the price of noisier estimates.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_prior_knowledge/images/thumb/sphx_glr_plot_06_recursive_ls_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_prior_knowledge/plot_06_recursive_ls`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Recursive least squares and forgetting</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/03_prior_knowledge/plot_00_global_local_ls
+   /auto_examples/03_prior_knowledge/plot_01_arx_least_squares
+   /auto_examples/03_prior_knowledge/plot_02_hammerstein_prior
+   /auto_examples/03_prior_knowledge/plot_03_stability_region
+   /auto_examples/03_prior_knowledge/plot_04_liquid_level_rig
+   /auto_examples/03_prior_knowledge/plot_05_box_jenkins_monotone
+   /auto_examples/03_prior_knowledge/plot_06_recursive_ls
+

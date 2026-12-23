@@ -1,0 +1,12 @@
+﻿fuzzymbc.dynamic.regressor\_names
+=================================
+
+.. currentmodule:: fuzzymbc.dynamic
+
+.. autofunction:: regressor_names
+
+.. include:: fuzzymbc.dynamic.regressor_names.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

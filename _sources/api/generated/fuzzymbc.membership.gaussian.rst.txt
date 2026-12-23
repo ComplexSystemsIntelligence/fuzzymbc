@@ -1,0 +1,12 @@
+﻿fuzzymbc.membership.gaussian
+============================
+
+.. currentmodule:: fuzzymbc.membership
+
+.. autofunction:: gaussian
+
+.. include:: fuzzymbc.membership.gaussian.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

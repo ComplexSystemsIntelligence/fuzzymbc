@@ -1,0 +1,12 @@
+﻿fuzzymbc.control.dynamic\_matrix
+================================
+
+.. currentmodule:: fuzzymbc.control
+
+.. autofunction:: dynamic_matrix
+
+.. include:: fuzzymbc.control.dynamic_matrix.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿fuzzymbc.control.simulate\_closed\_loop
+=======================================
+
+.. currentmodule:: fuzzymbc.control
+
+.. autofunction:: simulate_closed_loop
+
+.. include:: fuzzymbc.control.simulate_closed_loop.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

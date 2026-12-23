@@ -1,0 +1,102 @@
+
+
+.. _sphx_glr_auto_examples_09_inverse_control:
+
+Inverse model based control
+---------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The rule-based fuzzy PI controller of Chapter 2 (nine rules on the error and its change, five output terms, Mamdani inference) is used in velocity form, u(k)=u(k-1)+K_{\Delta u}f(K_e e(k), K_{\Delta e}\Delta e(k)), to control the level of the tank of Appendix A. The scaling factors are chosen so that near the set point it has the same gains as the linear PI controller of the inverse-control example (K=0.6, T_i=60 s). Away from the set point the rule table makes the controller nonlinear: for errors beyond the span of the scaled error the integral action saturates. Neither controller uses a model of the process.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_inverse_control/images/thumb/sphx_glr_plot_00_fuzzy_pi_control_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_inverse_control/plot_00_fuzzy_pi_control`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A fuzzy PI controller in the loop</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The three MMF models of Example 4.10 (data only; monotone and stable; additionally with steady-state gain constraints) are inverted in an internal model control (IMC) scheme: the control signal solves f(\mathrm{pH}(k),F(k))=w_f(k)-e_f(k), with the filtered reference w_f and the filtered difference e_f between the process and the internal model. Because every simplex is an affine local model, the inverse is exact and cheap. A fourth controller uses a linear ARX model (an IMC with a linear model is equivalent to a PID controller). Performance is measured by the integral squared error (ISE, book eq. 5.6) over 250 min of set-point changes. Simulated process.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_inverse_control/images/thumb/sphx_glr_plot_01_ph_mmf_imc_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_inverse_control/plot_01_ph_mmf_imc`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Inverse MMF-model based IMC of the pH process (book Example 5.1)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The level h of the tank of Appendix A.4 is controlled by the inflow (0–15 units). The process is first order, so the fuzzy model is h(k)=f(h(k-1),F(k-1)) with a 5 × 5 grid of rules, identified by least squares from 2500 samples of uniformly distributed inflow (sampling time 10 s; PRBS signals would not excite the nonlinearity). The book used zero-order rules; first-order (local linear) consequents describe the square-root nonlinearity with the same 25 rules much better (one-step R^2 0.9999 instead of 0.977), which pays off in control. The inverse of the model is a nonlinear controller; in the IMC structure the filtered model error removes the steady-state offset. The task of the benchmark: set-point changes in the low (10–15 cm) and in the high (90–95 cm) region, where the process gain and time constant differ by a factor of three. A fixed PI controller tuned in the low region is shown for comparison. Simulated process.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_inverse_control/images/thumb/sphx_glr_plot_02_liquid_level_inverse_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_inverse_control/plot_02_liquid_level_inverse`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Inverse fuzzy model based control of a liquid level process (book Example 5.2)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A fuzzy controller with two inputs, the control error e(k) and its change \Delta e(k), and one output, the change of the manipulated variable \Delta u(k). Each input has three linguistic terms (negative, zero, positive), the output five, and nine rules form the classical diagonal rule table. Since the output is the change of the input, the controller is a nonlinear PI-type controller in velocity form.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_inverse_control/images/thumb/sphx_glr_plot_03_fuzzy_pi_surface_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_inverse_control/plot_03_fuzzy_pi_surface`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A fuzzy PI-type controller</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/09_inverse_control/plot_00_fuzzy_pi_control
+   /auto_examples/09_inverse_control/plot_01_ph_mmf_imc
+   /auto_examples/09_inverse_control/plot_02_liquid_level_inverse
+   /auto_examples/09_inverse_control/plot_03_fuzzy_pi_surface
+

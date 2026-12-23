@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>9 Evolving and gradient-trained Takagi–Sugeno models · Fuzzy Model Identification for Control</title>
+<meta name="description" content="The identification methods of the previous chapters work in batch: the data are collected, the model is built, and it stays as it is. Two lines of research that matured after the first edition relax this." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/09-evolving-and-gradient-trained-takagi.html" />
+<meta property="og:title" content="9 Evolving and gradient-trained Takagi–Sugeno models · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/09-evolving-and-gradient-trained-takagi.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="The identification methods of the previous chapters work in batch: the data are collected, the model is built, and it stays as it is. Two lines of research that matured after the first edition relax this." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/09-evolving-and-gradient-trained-takagi.html#chapter","name":"9 Evolving and gradient-trained Takagi–Sugeno models","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/09-evolving-and-gradient-trained-takagi.html","description":"The identification methods of the previous chapters work in batch: the data are collected, the model is built, and it stays as it is. Two lines of research that matured after the first edition relax this.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/09-evolving-and-gradient-trained-takagi.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li class='current'><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 9</span><br/><a id="x14-1860009"></a>Evolving and gradient-trained Takagi–Sugeno models</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   The identification methods of the previous chapters work in batch: the data
+are collected, the model is built, and it stays as it is. Two lines of research that
+matured after the first edition relax this. Evolving Takagi–Sugeno models grow
+and change their rule base while data arrive and so follow a process that drifts
+into new operating regions; gradient-trained TSK models optimize all their
+parameters, the fuzzy sets included, the way neural networks are trained. The
+chapter first explains when each is needed, then presents one representative of
+each, the eTS algorithm and the MBGD-RDA training method, with their
+equations, and finally discusses how their rules may be read and used in control.
+Both are implemented in <span class="ec-lmtt-10x-x-109">fuzzymbc </span>with the same interface as the other
+models.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">9.1   </span> <a id="x14-1870009.1"></a>Models that learn while the process runs</h3>
+<!-- l. 7 --><p class="noindent">Processes change: catalysts age, heat exchangers foul, the product mix changes, a
+unit is operated in a range it never saw during identification. A model identified
+once must then be adapted. If the process stays within the operating regimes of
+the rule base and only its parameters drift, updating the consequents by recursive
+least squares is enough (Section <a href="04-identification-from-least-squares-to.html#x9-1200004.5">4.5<!-- tex4ht:ref: sec:rls  --></a>); Chapter <a href="14-adaptive-grey-box-predictive-control.html#x20-25200014">14<!-- tex4ht:ref: ch:adaptive  --></a> builds a controller on this. If
+the process moves into regions that no rule covers, however, adapting the
+consequents is not enough: the fuzzy sets do not reach the new data, and new
+rules are needed. <span class="ec-lmri-10x-x-109">Evolving </span>fuzzy models create, modify and remove rules on line,
+from the stream of data, without storing the data and without a batch
+re-identification.
+</p><!-- l. 9 --><p class="indent">   At the other end stands the case in which plenty of data are available and the
+model is needed only for prediction, not for interpretation. Then the separation
+of Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>, antecedents first and consequents by least squares, is not
+necessary: all parameters can be optimized jointly by gradient descent, as in
+neural networks (Section <a href="05-antecedents-partitions-clusters-and-model.html#x10-1400005.4">5.4<!-- tex4ht:ref: sec:rbf  --></a>). The difficulty is that gradient training of fuzzy
+models is easily trapped in poor local minima and overfits; recent methods make
+it robust.
+                                                                     
+
+                                                                     
+</p><!-- l. 11 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">9.2   </span> <a id="x14-1880009.2"></a>Evolving Takagi–Sugeno models</h3>
+<!-- l. 12 --><p class="noindent"><span class="paragraphHead"><a id="x14-189000"></a><span class="ec-lmbx-10x-x-109">The potential of a sample.</span></span>
+   The eTS algorithm of Angelov and Filev [<a id="x14-189001"></a><a href="bibliography.html#cite.0@angelov:2004">42</a>] decides about the rule
+base with a density measure. The <span class="ec-lmri-10x-x-109">potential </span>of a sample is high if
+many past samples lie close to it in the normalized product space
+<!-- l. 12 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><msup><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mspace class="nbsp" width="0.33em"></mspace><mi>y</mi><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math> of
+inputs and output. With a Cauchy-type kernel it is </p><table class="equation"><tr><td>
+<!-- l. 13 --><p class="indent">
+</p><!-- l. 13 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x14-189002r1"></mstyle><!-- endlabel --><msub><mrow><mi>P</mi></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></mfrac><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></munderover><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></mrow><mrow><mi>l</mi></mrow></msub></mrow><mo fence="true" form="postfix">‖</mo></mrow> </mrow><mrow><mn>2</mn></mrow></msup></mrow></mfrac> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow>
+<mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>𝜗</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>σ</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><msub><mrow><mi>ν</mi></mrow><mrow><mi>k</mi></mrow></msub></mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(9.1)</td></tr></table>
+<!-- l. 17 --><p class="indent">   with <!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>𝜗</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow></msub></mrow><mo fence="true" form="postfix">‖</mo></mrow> </mrow><mrow><mn>2</mn></mrow></msup></mrow></math>,
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>σ</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>k</mi></mrow></msub><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></mrow><mrow><mi>l</mi></mrow></msub></mrow><mo fence="true" form="postfix">‖</mo></mrow> </mrow><mrow><mn>2</mn></mrow></msup></mrow></math> and
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>ν</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msubsup><mrow> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>k</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></mrow><mrow><mi>l</mi></mrow></msub></mrow></math>.
+The second form shows why the method works on a stream: the mean
+squared distance to all past samples needs only two running sums,
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>σ</mi></mrow><mrow><mi>k</mi></mrow></msub></math> and
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>l</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></mrow><mrow><mi>l</mi></mrow></msub></mrow></math>,
+which are updated with every sample. The potentials of the existing focal points,
+the centers of the rules, are updated recursively as well, because the new sample
+changes their neighborhoods.
+</p>
+<!-- l. 19 --><p class="noindent"><span class="paragraphHead"><a id="x14-190000"></a><span class="ec-lmbx-10x-x-109">Creating and replacing rules.</span></span>
+                                                                     
+
+                                                                     
+   A sample whose potential exceeds the potential of every focal point describes
+the data better than any existing rule: it becomes a new focal point, unless it lies
+close to an existing one, which it then replaces. The eTS+ extension [<a id="x14-190001"></a><a href="bibliography.html#cite.0@angelov:2010">43</a>] adds a
+second criterion: a sample whose potential is <span class="ec-lmri-10x-x-109">lower </span>than that of every focal point
+and that is far from all rules also starts a new rule. This lets the model
+follow a drift into a new region before many data have accumulated there;
+samples of low potential near existing rules are treated as noise. eTS+ also
+removes rules that have lost their support and adapts the widths of the
+fuzzy sets; <span class="ec-lmtt-10x-x-109">fuzzymbc </span>implements the two creation criteria with fixed
+widths. Each rule has Gaussian antecedents centered at its focal point
+(fig. <a href="#x14-191001r1">9.1</a>).
+</p>
+<!-- l. 21 --><p class="noindent"><span class="paragraphHead"><a id="x14-191000"></a><span class="ec-lmbx-10x-x-109">Updating the consequents.</span></span>
+   Between changes of the rule base the consequents are updated by fuzzily
+weighted recursive least squares, one RLS recursion (<a href="04-identification-from-least-squares-to.html#x9-120001r10">4.10<!-- tex4ht:ref: eq:rls  --></a>) per rule with the
+normalized degree of fulfillment as weight: the local objective (<a href="04-identification-from-least-squares-to.html#x9-118001r8">4.8<!-- tex4ht:ref: eq:local  --></a>) in recursive
+form. When a rule is added, its consequent is initialized from the weighted
+average of the existing ones and its covariance matrix with a large value, so that
+it learns quickly. The rules therefore remain local models, usable by the
+LPV-type controllers of Part III.
+</p>
+<figure class="figure">
+<!-- l. 25 --><p class="noindent"><img alt="Figure 9.1" src="main_web55x.svg"/>
+<a id="x14-191001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.1. </span></span><span class="content"><span class="ec-lmr-10">One step of an evolving TS model: the density (potential) of the new
+sample decides about the rule base, recursive least squares updates the consequents.</span>
+</span></figcaption><!-- tex4ht:label?: x14-191001r1  -->
+</figure>
+<p><img alt="Algorithm" class="algobox" src="main_web56x.svg"/><a id="x14-191002r1"></a><a id="x14-191003r6"></a><a id="x14-191004r1"></a><a id="x14-191005r2"></a><a id="x14-191006r3"></a><a id="x14-191007r4"></a><a id="x14-191008r5"></a><a id="x14-191009r6"></a><a id="x14-191010r7"></a><a id="x14-191011r8"></a>
+</p><h3 class="sectionHead"><span class="titlemark">9.3   </span> <a id="x14-1920009.3"></a>Gradient training of TSK models</h3>
+<!-- l. 51 --><p class="noindent"><span class="paragraphHead"><a id="x14-193000"></a><span class="ec-lmbx-10x-x-109">The gradients.</span></span>
+   A first-order TSK model with Gaussian antecedents and product conjunction,
+</p><table class="equation"><tr><td>
+<!-- l. 52 --><p class="indent">
+</p><!-- l. 52 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x14-193001r2"></mstyle><!-- endlabel --><mi>ŷ</mi> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>c</mi></mrow></munderover><msub><mrow><mi>β</mi></mrow><mrow>
+<mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="quad" width="1em"></mspace><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msubsup><mrow> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow>
+<mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="quad" width="1em"></mspace><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><msub><mrow><mi>w</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow>
+<mrow><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mi>w</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mo> ∏</mo>
+</mrow><mrow><mi>j</mi></mrow></msub><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>v</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><msubsup><mrow><mi>σ</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mo class="MathClass-close" stretchy="false">)</mo></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(9.2)</td></tr></table>
+<!-- l. 55 --><p class="indent">   is differentiable in all its parameters. By the chain rule, with
+<!-- l. 55 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>∂</mi><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mi>∂</mi><msub><mrow><mi>w</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></math> taken
+into account through the normalization, </p><table class="equation"><tr><td>
+<!-- l. 56 --><p class="indent">
+</p><!-- l. 56 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x14-193002r3"></mstyle><!-- endlabel --><mfrac><mrow><mi mathvariant="italic">∂ŷ</mi></mrow>
+<mrow><mi>∂</mi><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mi>i</mi></mrow></msub></mrow></mfrac> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace> <mfrac><mrow><mi mathvariant="italic">∂ŷ</mi></mrow>
+<mrow><mi>∂</mi><msub><mrow><mi>v</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub></mrow></mfrac> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>ŷ</mi><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mfrac><mrow><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>v</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub></mrow>
+<mrow><msubsup><mrow><mi>σ</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow><mrow><mn>2</mn></mrow></msubsup></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace> <mfrac><mrow><mi mathvariant="italic">∂ŷ</mi></mrow>
+<mrow><mi>∂</mi><msub><mrow><mi>σ</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub></mrow></mfrac> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>ŷ</mi><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mfrac><mrow><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>v</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow>
+<mrow><msubsup><mrow><mi>σ</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow><mrow><mn>3</mn></mrow></msubsup></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(9.3)</td></tr></table>
+<!-- l. 61 --><p class="indent">   The factor <!-- l. 61 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>ŷ</mi></mrow></math>
+has a clear meaning: a center moves only if its rule’s prediction differs from the
+model’s, and it moves towards the data where the rule would improve the
+model.
+</p>
+<!-- l. 63 --><p class="noindent"><span class="paragraphHead"><a id="x14-194000"></a><span class="ec-lmbx-10x-x-109">Making it robust.</span></span>
+   Plain gradient descent on all parameters converges slowly, gets stuck in local
+minima and overfits. Wu, Yuan, Huang and Tan [<a id="x14-194001"></a><a href="bibliography.html#cite.0@wu:2020">44</a>] made the training of TSK
+models reliable with three ingredients, hence the name MBGD-RDA
+(mini-batch gradient descent with regularization, DropRule and AdaBound):
+</p>
+<ul class="itemize1">
+<li class="itemize"><!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ℓ</mi></mrow><mrow><mn>2</mn></mrow></msub></math>
+<span class="ec-lmri-10x-x-109">regularization </span>of the consequent slopes, which keeps the local models
+     from growing large where few data lie;
+     </li>
+<li class="itemize"><span class="ec-lmri-10x-x-109">DropRule</span>: in every mini-batch each rule is switched off with a given
+     probability,  so  that  the  rules  cannot  rely  on  each  other  and  each
+     must be useful on its own, the fuzzy counterpart of dropout in neural
+                                                                     
+
+                                                                     
+     networks;
+     </li>
+<li class="itemize">the  <span class="ec-lmri-10x-x-109">AdaBound  </span>optimizer,  which  starts  like  Adam,  with  step  sizes
+     adapted to each parameter, and bounds the step sizes so that they
+     converge to those of plain gradient descent, which generalizes better.</li></ul>
+<!-- l. 69 --><p class="noindent"><span class="ec-lmtt-10x-x-109">fuzzymbc </span>implements the analytic gradients (<a href="#x14-193002r3">9.3<!-- tex4ht:ref: eq:tsk-gradients  --></a>) in NumPy, so no deep-learning
+framework is needed.
+</p>
+<!-- l. 71 --><p class="noindent"><span class="paragraphHead"><a id="x14-195000"></a><span class="ec-lmbx-10x-x-109">Interpretation.</span></span>
+   The rules are trained for the prediction of the whole model, so they
+cooperate like the rules of a globally estimated model (Section <a href="04-identification-from-least-squares-to.html#x9-1150004.4">4.4<!-- tex4ht:ref: sec:ls  --></a>): they
+are basis functions, not local linearizations, and <span class="ec-lmtt-10x-x-109">fuzzymbc </span>marks such
+models with <span class="ec-lmtt-10x-x-109">interpretation_ = "global"</span>. A controller must then use
+the Taylor linearization of the model, not the consequents of the active
+rules.
+</p><!-- l. 73 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">9.4   </span> <a id="x14-1960009.4"></a>Which method when</h3>
+<!-- l. 74 --><p class="noindent">The methods of this chapter complement those of Chapters <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>–<a href="05-antecedents-partitions-clusters-and-model.html#x10-1260005">5<!-- tex4ht:ref: ch:antecedents  --></a> rather than
+replace them (table <a href="#x14-196001r1">9.1</a>).
+</p>
+<div class="table">
+<!-- l. 76 --><p class="indent"> </p><figure class="float">
+<a id="x14-196001r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 9.1. </span></span><span class="content"><span class="ec-lmr-10">Batch, evolving and gradient-trained identification compared.</span> </span></figcaption><!-- tex4ht:label?: x14-196001r1  -->
+<table class="tabular" id="TBL-44"><colgroup id="TBL-44-1g"><col id="TBL-44-1"/><col id="TBL-44-2"/><col id="TBL-44-3"/><col id="TBL-44-4"/></colgroup><tr id="TBL-44-1-"><td class="td01" id="TBL-44-1-1" style="text-align:left;"><!-- l. 88 --><p class="noindent"> </p></td><td class="td11" id="TBL-44-1-2" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">batch
+  (clustering,
+  LS,
+  QP)</span> </p></td><td class="td11" id="TBL-44-1-3" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">evolving
+  (eTS)</span> </p></td><td class="td10" id="TBL-44-1-4" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">gradient
+  (MBGD-RDA)</span> </p></td>
+</tr><tr id="TBL-44-2-"><td class="td01" id="TBL-44-2-1" style="text-align:left;"><!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">data</span> </p></td><td class="td11" id="TBL-44-2-2" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">stored
+  record</span> </p></td><td class="td11" id="TBL-44-2-3" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">stream,
+  not
+  stored</span> </p></td><td class="td10" id="TBL-44-2-4" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">large
+  stored
+  record</span> </p></td>
+</tr><tr id="TBL-44-3-"><td class="td01" id="TBL-44-3-1" style="text-align:left;"><!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">rule
+base</span> </p></td><td class="td11" id="TBL-44-3-2" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">fixed
+  after
+  identification</span> </p></td><td class="td11" id="TBL-44-3-3" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">grows
+  and
+  changes</span> </p></td><td class="td10" id="TBL-44-3-4" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">fixed
+  number,
+  tuned</span> </p></td>
+</tr><tr id="TBL-44-4-"><td class="td01" id="TBL-44-4-1" style="text-align:left;"><!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">prior
+knowledge</span> </p></td><td class="td11" id="TBL-44-4-2" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">constraints
+  on
+  consequents</span> </p></td><td class="td11" id="TBL-44-4-3" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">hardly</span> </p></td><td class="td10" id="TBL-44-4-4" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">hardly</span> </p></td>
+</tr><tr id="TBL-44-5-"><td class="td01" id="TBL-44-5-1" style="text-align:left;"><!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">interpretation</span> </p></td><td class="td11" id="TBL-44-5-2" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">local
+  (or
+  global)</span> </p></td><td class="td11" id="TBL-44-5-3" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">local</span> </p></td><td class="td10" id="TBL-44-5-4" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">global</span> </p></td>
+</tr><tr id="TBL-44-6-"><td class="td01" id="TBL-44-6-1" style="text-align:left;"><!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">typical
+use</span> </p></td><td class="td11" id="TBL-44-6-2" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">model-based
+  control</span> </p></td><td class="td11" id="TBL-44-6-3" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">drifting
+  processes,
+  monitoring</span> </p></td><td class="td10" id="TBL-44-6-4" style="text-align:left;"> <!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">accurate
+  prediction</span> </p></td>
+</tr><tr id="TBL-44-7-"><td class="td01" id="TBL-44-7-1" style="text-align:left;"><!-- l. 88 --><p class="noindent"> </p></td></tr></table>
+</figure>
+</div>
+<!-- l. 91 --><p class="noindent"><span class="paragraphHead"><a id="x14-197000"></a><span class="ec-lmbx-10x-x-109">In </span><span class="ec-lmtk-10x-x-109">fuzzymbc</span><span class="ec-lmbx-10x-x-109">.</span></span>
+<span class="ec-lmtt-10x-x-109">EvolvingTS(radius, input_range) </span>learns sample by sample with
+<span class="ec-lmtt-10x-x-109">partial_fit(x, y)</span>; <span class="ec-lmtt-10x-x-109">GradientTSK(n_rules, epochs, batch_size,
+learning_rate, l2, drop_rule) </span>trains in batch. Both are TS models with
+linearization and inversion.
+<a id="x14-197001r1"></a>
+</p><!-- l. 93 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 9.1: Following a drift with eTS</span>
+</p><!-- l. 94 --><p class="indent">   The two-tank process first operates in a low region and then in a high one. A
+batch TS model is identified in the first half; eTS learns from the stream,
+predicting every sample before it learns from it:  </p><!-- l. 95 --><pre class="lstinputlisting" id="listing-45"><span class="label"><a id="x14-197003r34"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">normalization ranges (known instrument ranges)</span> 
+</span><span class="label"><a id="x14-197004r35"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lo</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.r_[Phi.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">min</span></span><span style="color:#000000"><span class="ec-lmtt-9">(0)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">target.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">min</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x14-197005r36"></a></span><span style="color:#000000"><span class="ec-lmtt-9">hi</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.r_[Phi.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">(0)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">target.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x14-197006r37"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ets</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= EvolvingTS(radius=0.8, input_range=(lo, hi))</span> 
+</span><span class="label"><a id="x14-197007r38"></a></span><span style="color:#000000"><span class="ec-lmtt-9">pred</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.zeros(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">target</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-197008r39"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k, (phi, t)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">enumerate</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">zip</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">Phi</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">target)):</span> 
+</span><span class="label"><a id="x14-197009r40"></a></span><span style="color:#000000">    </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">predict first, then learn from the new sample</span> 
+</span><span class="label"><a id="x14-197010r41"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">pred[k] = ets.predict(phi[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">[0]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k &gt; 0</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">else</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t</span> 
+</span><span class="label"><a id="x14-197011r42"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">ets.partial_fit(phi, t)</span> 
+</span><span class="label"><a id="x14-197012r43"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">rules</span></span><span style="color:#008662"> <span class="ec-lmtt-9">after the stream:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">ets.n_rules_)</span></span>
+   </pre>
+<!-- l. 96 --><p class="noindent">The batch model extrapolates badly in the second half (one-step RMSE
+<!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2482</mn></mrow></math>),
+while eTS adds rules when the new region appears and keeps the error small
+(<!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.01454</mn></mrow></math>,
+with <!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mn>6</mn></math>
+rules at the end, fig. <a href="#x14-197015r2">9.2</a>).
+</p><!-- l. 97 --><p class="noindent"><img alt="" class="exfig" src="figures/08_online_learning/plot_01_evolving_ts_1.png"/>
+<a id="x14-197015r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.2. </span></span><span class="content"><span class="ec-lmr-10">eTS predicts the level one step ahead throughout; the batch model
+trained on the first half fails after the change of operating region; the rule base
+grows when new data arrive.</span>
+</span></figcaption><!-- tex4ht:label?: x14-197015r2  -->
+<p><a id="x14-197016r2"></a>
+</p><!-- l. 100 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 9.2: A gradient-trained TSK model of the pH process</span>
+</p><!-- l. 101 --><p class="indent">   Six rules trained by MBGD-RDA are compared with six rules from modified
+Gath–Geva clustering (example <a href="05-antecedents-partitions-clusters-and-model.html#x10-144032r3">5.3</a>) and with the 24-rule zero-order grid,
+all as NARX models of the pH process in free run on validation data:
+</p><!-- l. 102 --><pre class="lstinputlisting" id="listing-46"><span class="label"><a id="x14-197018r53"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">mini-batch gradients with L2 regularization, DropRule and AdaBound</span> 
+</span><span class="label"><a id="x14-197019r54"></a></span><span style="color:#000000"><span class="ec-lmtt-9">training</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">epochs</span></span><span style="color:#000000"><span class="ec-lmtt-9">=200,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">batch_size=64, learning_rate=0.02)</span> 
+</span><span class="label"><a id="x14-197020r55"></a></span><span style="color:#000000"><span class="ec-lmtt-9">robust</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">l2</span></span><span style="color:#000000"><span class="ec-lmtt-9">=1</span></span><span style="color:#000000"><span class="ec-lmtt-9">e</span></span><span style="color:#000000"><span class="ec-lmtt-9">-3,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">drop_rule=0.25, random_state=0)</span> 
+</span><span class="label"><a id="x14-197021r56"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x14-197022r57"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">MBGD</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">RDA</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">6 rules"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">Scaled(GradientTSK(n_rules=6, **training, **robust)),</span> 
+</span><span class="label"><a id="x14-197023r58"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">modified</span></span><span style="color:#008662"> <span class="ec-lmtt-9">GG, 6 rules"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">TSModel(</span> 
+</span><span class="label"><a id="x14-197024r59"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">antecedent=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mgg</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n_rules=6, random_state=0</span> 
+</span><span class="label"><a id="x14-197025r60"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">),</span> 
+</span><span class="label"><a id="x14-197026r61"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">grid</span></span><span style="color:#008662"> <span class="ec-lmtt-9">4 x 6, zero order"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">TSModel(n_sets=[4, 6], order=0),</span> 
+</span><span class="label"><a id="x14-197027r62"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x14-197028r63"></a></span><span style="color:#000000"><span class="ec-lmtt-9">res</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x14-197029r64"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, est</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">models.items():</span> 
+</span><span class="label"><a id="x14-197030r65"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">narx = FuzzyNARX(est, na=1, nb=1).fit(u_id, y_id)</span> 
+</span><span class="label"><a id="x14-197031r66"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">ys = narx.simulate(u_val, y_val[:1], clip=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-197032r67"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">res[name] = (ys,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">float</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">sqrt</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">mean</span></span><span style="color:#000000"><span class="ec-lmtt-9">((</span></span><span style="color:#000000"><span class="ec-lmtt-9">ys</span></span><span style="color:#000000"> <span class="ec-lmtt-9">- y_val) ** 2))), narx)</span> 
+</span><span class="label"><a id="x14-197033r68"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:24</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">free-run RMSE {res[name][1]:.3f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 103 --><p class="noindent">The gradient-trained model reaches a free-run RMSE of
+<!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2260</mn></mrow></math>, comparable to the
+clustering-based model (<!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1960</mn></mrow></math>) and
+far better than the grid (<!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.7048</mn></mrow></math>,
+fig. <a href="#x14-197036r3">9.3</a>). Unlike clustering, gradient training depends on the random initialization
+and on the order of the mini-batches: over five seeds the free-run RMSE is
+<!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2070</mn> <mo class="MathClass-bin" stretchy="false">±</mo><mn>0.03358</mn></mrow></math> (range
+<!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1609</mn></mrow></math> to
+<!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2389</mn></mrow></math>), so a
+single run should be read with this spread in mind. Clustering is cheaper and
+gives local models; gradient training needs no clustering engine and scales to
+large data sets.
+</p><!-- l. 104 --><p class="noindent"><img alt="" class="exfig" src="figures/08_online_learning/plot_02_gradient_tsk_1.png"/>
+<a id="x14-197036r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.3. </span></span><span class="content"><span class="ec-lmr-10">Training curve of MBGD-RDA (a) and free-run validation of three
+pH models (b).</span>
+</span></figcaption><!-- tex4ht:label?: x14-197036r3  -->
+<!-- l. 107 --><p class="indent">   Further evolving methods, such as FLEXFIS [<a id="x14-197037"></a><a href="bibliography.html#cite.0@lughofer:2008">45</a>], differ mainly in how they
+decide about new rules and how they adapt the antecedents.
+</p>
+<div class="box summarybox">
+<!-- l. 109 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Evolving and gradient-trained models</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">eTS: the potential, a recursively computed density, decides about new
+     and replaced rules; weighted RLS updates the local consequents; the
+     model follows drifts into new regions.
+     </li>
+<li class="itemize">MBGD-RDA: all parameters by mini-batch gradients, made robust by
+     <!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ℓ</mi></mrow><mrow><mn>2</mn></mrow></msub></math>
+     regularization,  DropRule  and  AdaBound;  the  rules  are  globally
+                                                                     
+
+                                                                     
+     interpreted.
+     </li>
+<li class="itemize">Batch  identification  remains  the  choice  when  prior  knowledge  and
+     interpretable local models matter.</li></ul>
+</div>
+<!-- l. 117 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x14-198000"></a>Questions</h3>
+<!-- l. 119 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Show that the two forms of the potential (<a href="#x14-189002r1">9.1<!-- tex4ht:ref: eq:ets-potential  --></a>) are equal, and explain
+     why the second can be computed on a stream.
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">When does eTS create a new rule, and why does eTS+ also create
+     rules from samples of low potential?
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">Why  are  the  rules  of  a  gradient-trained  TSK  model  globally
+     interpreted?
+     </dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem">Which of the two models would you use in an adaptive predictive
+     controller, and with which linearization?</dd></dl>
+<!-- l. 45 -->
+<!-- l. 45 --><p class="indent"> <a id="tailmain_webch9.html"></a> </p>
+<nav class='pager'><a class='prev' href='08-identification-of-mimo-fuzzy-models.html'><small>Previous</small>Identification of MIMO fuzzy models</a><a class='next' href='part-iii-control.html'><small>Next</small>Control</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x14-1870009.1'>9.1 Models that learn while the process runs</a></li><li><a href='#x14-1880009.2'>9.2 Evolving Takagi–Sugeno models</a></li><li><a href='#x14-1920009.3'>9.3 Gradient training of TSK models</a></li><li><a href='#x14-1960009.4'>9.4 Which method when</a></li><li><a href='#x14-198000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

@@ -1,0 +1,12 @@
+﻿fuzzymbc.control.rule\_state\_space
+===================================
+
+.. currentmodule:: fuzzymbc.control
+
+.. autofunction:: rule_state_space
+
+.. include:: fuzzymbc.control.rule_state_space.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

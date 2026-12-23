@@ -1,0 +1,12 @@
+﻿fuzzymbc.datasets.load\_liquid\_level\_rig
+==========================================
+
+.. currentmodule:: fuzzymbc.datasets
+
+.. autofunction:: load_liquid_level_rig
+
+.. include:: fuzzymbc.datasets.load_liquid_level_rig.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

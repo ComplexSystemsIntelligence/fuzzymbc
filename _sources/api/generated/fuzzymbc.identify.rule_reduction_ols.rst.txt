@@ -1,0 +1,12 @@
+﻿fuzzymbc.identify.rule\_reduction\_ols
+======================================
+
+.. currentmodule:: fuzzymbc.identify
+
+.. autofunction:: rule_reduction_ols
+
+.. include:: fuzzymbc.identify.rule_reduction_ols.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>II Identification · Fuzzy Model Identification for Control</title>
+<meta name="description" content="Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/part-ii-identification.html" />
+<meta property="og:title" content="II Identification · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/part-ii-identification.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/part-ii-identification.html#chapter","name":"II Identification","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/part-ii-identification.html","description":"Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/part-ii-identification.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 38 -->
+<h1 class="partHead"><span class="titlemark">Part II<br/></span><a id="x8-103000II"></a>Identification</h1>
+<!-- l. 38 --><p class="noindent">
+</p><!-- l. 38 --><p class="indent">
+</p><!-- l. 1 --><p class="indent">
+</p>
+<div class="chapterTOCS">
+<span class="chapterToc">4 <a href="04-identification-from-least-squares-to.html#x9-1040004">Identification: from least squares to prior knowledge</a></span>
+<br/> <span class="sectionToc">4.1 <a href="04-identification-from-least-squares-to.html#x9-1050004.1">The identification problem</a></span>
+<br/> <span class="sectionToc">4.2 <a href="04-identification-from-least-squares-to.html#x9-1090004.2">Linear regression and least squares</a></span>
+<br/> <span class="sectionToc">4.3 <a href="04-identification-from-least-squares-to.html#x9-1140004.3">The nonlinear identification problem</a></span>
+<br/> <span class="sectionToc">4.4 <a href="04-identification-from-least-squares-to.html#x9-1150004.4">Least squares for fuzzy models: global and local</a></span>
+<br/> <span class="sectionToc">4.5 <a href="04-identification-from-least-squares-to.html#x9-1200004.5">Recursive least squares</a></span>
+<br/> <span class="sectionToc">4.6 <a href="04-identification-from-least-squares-to.html#x9-1210004.6">Prior knowledge as linear constraints</a></span>
+<br/> <span class="sectionToc">4.7 <a href="04-identification-from-least-squares-to.html#x9-1220004.7">Constrained estimation by quadratic programming</a></span>
+<br/> <span class="likesectionToc"><a href="04-identification-from-least-squares-to.html#x9-125000">Questions</a></span>
+<br/> <span class="chapterToc">5 <a href="05-antecedents-partitions-clusters-and-model.html#x10-1260005">Antecedents: partitions, clusters and model structure</a></span>
+<br/> <span class="sectionToc">5.1 <a href="05-antecedents-partitions-clusters-and-model.html#x10-1270005.1">What the antecedents decide</a></span>
+<br/> <span class="sectionToc">5.2 <a href="05-antecedents-partitions-clusters-and-model.html#x10-1300005.2">Fuzzy clustering</a></span>
+<br/> <span class="sectionToc">5.3 <a href="05-antecedents-partitions-clusters-and-model.html#x10-1350005.3">From clusters to rules</a></span>
+<br/> <span class="sectionToc">5.4 <a href="05-antecedents-partitions-clusters-and-model.html#x10-1400005.4">Operating regimes and network interpretations</a></span>
+<br/> <span class="sectionToc">5.5 <a href="05-antecedents-partitions-clusters-and-model.html#x10-1430005.5">The structure of the model</a></span>
+<br/> <span class="likesectionToc"><a href="05-antecedents-partitions-clusters-and-model.html#x10-149000">Questions</a></span>
+<br/> <span class="chapterToc">6 <a href="06-fuzzy-models-with-multivariate-membership.html#x11-1500006">Fuzzy models with multivariate membership functions</a></span>
+<br/> <span class="sectionToc">6.1 <a href="06-fuzzy-models-with-multivariate-membership.html#x11-1510006.1">Simplicial partitions and multivariate membership functions</a></span>
+<br/> <span class="sectionToc">6.2 <a href="06-fuzzy-models-with-multivariate-membership.html#x11-1550006.2">Building the partition step by step</a></span>
+<br/> <span class="sectionToc">6.3 <a href="06-fuzzy-models-with-multivariate-membership.html#x11-1570006.3">Prior knowledge as constraints on the node values</a></span>
+<br/> <span class="likesectionToc"><a href="06-fuzzy-models-with-multivariate-membership.html#x11-160000">Questions</a></span>
+<br/> <span class="chapterToc">7 <a href="07-identification-of-block-oriented-fuzzy.html#x12-1610007">Identification of block-oriented fuzzy models</a></span>
+<br/> <span class="sectionToc">7.1 <a href="07-identification-of-block-oriented-fuzzy.html#x12-1620007.1">Why separate statics and dynamics</a></span>
+<br/> <span class="sectionToc">7.2 <a href="07-identification-of-block-oriented-fuzzy.html#x12-1650007.2">Identification of the hybrid fuzzy convolution model</a></span>
+<br/> <span class="sectionToc">7.3 <a href="07-identification-of-block-oriented-fuzzy.html#x12-1680007.3">Identification of the fuzzy Hammerstein model</a></span>
+<br/> <span class="likesectionToc"><a href="07-identification-of-block-oriented-fuzzy.html#x12-173000">Questions</a></span>
+<br/> <span class="chapterToc">8 <a href="08-identification-of-mimo-fuzzy-models.html#x13-1740008">Identification of MIMO fuzzy models</a></span>
+<br/> <span class="sectionToc">8.1 <a href="08-identification-of-mimo-fuzzy-models.html#x13-1750008.1">Interaction and directionality</a></span>
+<br/> <span class="sectionToc">8.2 <a href="08-identification-of-mimo-fuzzy-models.html#x13-1790008.2">Designing the experiment</a></span>
+<br/> <span class="sectionToc">8.3 <a href="08-identification-of-mimo-fuzzy-models.html#x13-1800008.3">A MIMO TS model with shared rules</a></span>
+<br/> <span class="likesectionToc"><a href="08-identification-of-mimo-fuzzy-models.html#x13-185000">Questions</a></span>
+<br/> <span class="chapterToc">9 <a href="09-evolving-and-gradient-trained-takagi.html#x14-1860009">Evolving and gradient-trained Takagi–Sugeno models</a></span>
+<br/> <span class="sectionToc">9.1 <a href="09-evolving-and-gradient-trained-takagi.html#x14-1870009.1">Models that learn while the process runs</a></span>
+<br/> <span class="sectionToc">9.2 <a href="09-evolving-and-gradient-trained-takagi.html#x14-1880009.2">Evolving Takagi–Sugeno models</a></span>
+<br/> <span class="sectionToc">9.3 <a href="09-evolving-and-gradient-trained-takagi.html#x14-1920009.3">Gradient training of TSK models</a></span>
+<br/> <span class="sectionToc">9.4 <a href="09-evolving-and-gradient-trained-takagi.html#x14-1960009.4">Which method when</a></span>
+<br/> <span class="likesectionToc"><a href="09-evolving-and-gradient-trained-takagi.html#x14-198000">Questions</a></span>
+</div>
+<!-- l. 45 -->
+<!-- l. 45 --><p class="indent"> <a id="tailmain_webpa2.html"></a> </p>
+<nav class='pager'><a class='prev' href='03-dynamic-models-from-linear-to.html'><small>Previous</small>Dynamic models: from linear to fuzzy</a><a class='next' href='04-identification-from-least-squares-to.html'><small>Next</small>Identification: from least squares to prior knowledge</a></nav>
+</main>
+<aside class="right"></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

@@ -1,0 +1,12 @@
+﻿fuzzymbc.identify.project\_onto\_constraints
+============================================
+
+.. currentmodule:: fuzzymbc.identify
+
+.. autofunction:: project_onto_constraints
+
+.. include:: fuzzymbc.identify.project_onto_constraints.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

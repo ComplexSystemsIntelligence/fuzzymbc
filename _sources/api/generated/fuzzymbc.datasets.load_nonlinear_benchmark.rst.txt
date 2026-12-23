@@ -1,0 +1,12 @@
+﻿fuzzymbc.datasets.load\_nonlinear\_benchmark
+============================================
+
+.. currentmodule:: fuzzymbc.datasets
+
+.. autofunction:: load_nonlinear_benchmark
+
+.. include:: fuzzymbc.datasets.load_nonlinear_benchmark.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

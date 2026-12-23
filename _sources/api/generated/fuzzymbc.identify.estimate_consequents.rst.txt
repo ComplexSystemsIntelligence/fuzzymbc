@@ -1,0 +1,12 @@
+﻿fuzzymbc.identify.estimate\_consequents
+=======================================
+
+.. currentmodule:: fuzzymbc.identify
+
+.. autofunction:: estimate_consequents
+
+.. include:: fuzzymbc.identify.estimate_consequents.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

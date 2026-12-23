@@ -1,0 +1,12 @@
+﻿fuzzymbc.dynamic.make\_regressors
+=================================
+
+.. currentmodule:: fuzzymbc.dynamic
+
+.. autofunction:: make_regressors
+
+.. include:: fuzzymbc.dynamic.make_regressors.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

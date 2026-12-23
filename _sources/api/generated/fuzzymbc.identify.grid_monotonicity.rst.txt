@@ -1,0 +1,12 @@
+﻿fuzzymbc.identify.grid\_monotonicity
+====================================
+
+.. currentmodule:: fuzzymbc.identify
+
+.. autofunction:: grid_monotonicity
+
+.. include:: fuzzymbc.identify.grid_monotonicity.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

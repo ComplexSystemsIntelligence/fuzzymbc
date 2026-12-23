@@ -1,0 +1,12 @@
+﻿fuzzymbc.identify.arx\_constraints
+==================================
+
+.. currentmodule:: fuzzymbc.identify
+
+.. autofunction:: arx_constraints
+
+.. include:: fuzzymbc.identify.arx_constraints.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

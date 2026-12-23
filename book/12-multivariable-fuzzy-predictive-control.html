@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>12 Multivariable fuzzy predictive control · Fuzzy Model Identification for Control</title>
+<meta name="description" content="The predictive controller of Chapter 11 extends to several inputs and outputs without change of principle: the local model is a MIMO ARX model, the step-response coefficients are matrices, and one QP optimizes all inputs…" />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/12-multivariable-fuzzy-predictive-control.html" />
+<meta property="og:title" content="12 Multivariable fuzzy predictive control · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/12-multivariable-fuzzy-predictive-control.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="The predictive controller of Chapter 11 extends to several inputs and outputs without change of principle: the local model is a MIMO ARX model, the step-response coefficients are matrices, and one QP optimizes all inputs…" />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/12-multivariable-fuzzy-predictive-control.html#chapter","name":"12 Multivariable fuzzy predictive control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/12-multivariable-fuzzy-predictive-control.html","description":"The predictive controller of Chapter 11 extends to several inputs and outputs without change of principle: the local model is a MIMO ARX model, the step-response coefficients are matrices, and one QP optimizes all inputs…","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/12-multivariable-fuzzy-predictive-control.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li class='current'><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 12</span><br/><a id="x18-23300012"></a>Multivariable fuzzy predictive control</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   The predictive controller of Chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11<!-- tex4ht:ref: ch:mpc  --></a> extends to several inputs and outputs
+without change of principle: the local model is a MIMO ARX model, the
+step-response coefficients are matrices, and one QP optimizes all inputs together.
+This chapter first explains why multivariable processes need such a controller, by
+showing how single-loop controllers fail on an interacting, ill-conditioned process.
+It then writes out the multivariable predictive controller with local linear models
+of a MIMO fuzzy model, and applies it to the distillation column with the model
+of Chapter <a href="08-identification-of-mimo-fuzzy-models.html#x13-1740008">8<!-- tex4ht:ref: ch:mimo  --></a>, comparing it with the same controller built on a single linear
+model.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">12.1   </span> <a id="x18-23400012.1"></a>Why multivariable control</h3>
+<!-- l. 7 --><p class="noindent"><span class="paragraphHead"><a id="x18-235000"></a><span class="ec-lmbx-10x-x-109">Interaction.</span></span>
+   The distillation column of Chapter <a href="08-identification-of-mimo-fuzzy-models.html#x13-1740008">8<!-- tex4ht:ref: ch:mimo  --></a> has two inputs, reflux and boilup, and
+two outputs, the top and bottom impurities, and every input moves both
+outputs. The simplest controller pairs them, reflux with the top and boilup with
+the bottom, and closes two single loops with PI controllers. Each controller
+then sees, besides its own input, the moves of the other controller as a
+disturbance: when the top controller increases the reflux to purify the
+distillate, more light component reaches the bottom, the bottom controller
+increases the boilup, which sends more heavy component to the top,
+and the top controller has to act again. The two controllers fight each
+other, and with strong interaction the loops must be detuned to remain
+stable.
+</p>
+<!-- l. 9 --><p class="noindent"><span class="paragraphHead"><a id="x18-236000"></a><span class="ec-lmbx-10x-x-109">Directionality.</span></span>
+   The column is also ill-conditioned (Section <a href="08-identification-of-mimo-fuzzy-models.html#x13-1750008.1">8.1<!-- tex4ht:ref: sec:mimo-directions  --></a>): the gain in the low-gain
+                                                                     
+
+                                                                     
+direction, moving both inputs together, is between seventy and several hundred
+times smaller than in the high-gain direction, depending on the operating point
+(example <a href="08-identification-of-mimo-fuzzy-models.html#x13-184001r1">8.1</a>). To make both products purer at the same time, a controller
+must move the inputs in the low-gain direction by large amounts while
+keeping their difference almost constant; single-loop controllers, each
+looking at one output, cannot coordinate such moves. A multivariable
+controller with a model of the interaction moves both inputs together, in the
+right proportion. With a fuzzy model, the interaction model, and with it
+the directionality, changes with the operating point, which matters for
+a column whose gains change by orders of magnitude with the purity
+(example <a href="08-identification-of-mimo-fuzzy-models.html#x13-184001r1">8.1</a>).
+</p>
+<!-- l. 11 --><p class="noindent"><span class="paragraphHead"><a id="x18-237000"></a><span class="ec-lmbx-10x-x-109">The loop.</span></span>
+   The multivariable fuzzy predictive controller (fig. <a href="#x18-237001r1">12.1</a>) receives the
+reference trajectories of both outputs and the measurements of both
+impurities; at every sample it extracts the local MIMO model of the fuzzy
+model at the current operating point, computes the free response of both
+outputs with the nonlinear model, and solves one QP for the moves of both
+inputs.
+</p>
+<figure class="figure">
+<!-- l. 15 --><p class="noindent"><img alt="Figure 12.1" src="main_web68x.svg"/>
+<a id="x18-237001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 12.1. </span></span><span class="content"><span class="ec-lmr-10">Multivariable fuzzy predictive control of the distillation column. The
+MIMO fuzzy model supplies the free response and the block dynamic matrix of the
+local model at the measured impurities; one QP computes the moves of reflux and
+boilup together.</span>
+</span></figcaption><!-- tex4ht:label?: x18-237001r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">12.2   </span> <a id="x18-23800012.2"></a>MIMO GPC with local linear models</h3>
+<!-- l. 40 --><p class="noindent">For <!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>m</mi></math> inputs
+and <!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>q</mi></math>
+outputs the elements of Chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11<!-- tex4ht:ref: ch:mpc  --></a> keep their meaning; only their
+sizes change (fig. <a href="#x18-238001r2">12.2</a>). The step-response coefficients become
+<!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>m</mi></mrow></math> matrices whose entry
+<!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>o</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>l</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> is the response of
+output <!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>o</mi></math> to a unit
+step of input <!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi></math>;
+the dynamic matrix collects them in blocks; the move vector stacks the moves of
+all inputs, and one QP chooses all of them together. The off-diagonal blocks are
+the model of the interaction: it is through them that the controller knows that
+moving the reflux also changes the bottom purity.
+</p>
+<figure class="figure">
+<!-- l. 44 --><p class="noindent"><img alt="Figure 12.2" src="main_web69x.svg"/>
+<a id="x18-238001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 12.2.         </span></span><span class="content"><span class="ec-lmr-10">The         block         dynamic         matrix         of         a
+predictive      controller      with      two      inputs      and      two      outputs
+(</span><!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math><span class="ec-lmr-10">,</span>
+<!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>4</mn></mrow></math><span class="ec-lmr-10">,</span>
+<!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math><span class="ec-lmr-10">).
+The off-diagonal entries of every block describe the interaction.</span>
+</span></figcaption><!-- tex4ht:label?: x18-238001r2  -->
+</figure>
+<!-- l. 63 --><p class="indent">   The cost of the multivariable controller weights the outputs and the moves
+separately, </p><table class="equation"><tr><td>
+<!-- l. 64 --><p class="indent">
+</p><!-- l. 64 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x18-238002r1"></mstyle><!-- endlabel --><mi>J</mi> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi><mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub></mrow><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub>
+</mrow></munderover><msup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">−</mo><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mo accent="true">^</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>Q</mi></mstyle><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">−</mo><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mo accent="true">^</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-bin" stretchy="false">+</mo><munderover accent="false" accentunder="false"><mrow><mtext>∑</mtext></mrow><mrow>
+<mi>j</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>0</mn></mrow><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></munderover><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>u</mi></mstyle><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Λ</mi></mstyle></mstyle><mspace class="thinspace" width="0.17em"></mspace><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>u</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(12.1)</td></tr></table>
+<!-- l. 67 --><p class="indent">   so that the output weights <!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Q</mi></mstyle></math>
+set the relative importance of the products and the move suppression
+<!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Λ</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="normal"><mi>diag</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>λ</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>λ</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> the
+willingness to move each input. Because the impurities are small numbers, of the
+order of <!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>,
+the move suppression must be small too; its scale is set by the ratio of the
+squared output errors to the squared moves.
+</p><!-- l. 69 --><p class="indent">   At sample <!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+the local MIMO ARX model at the current regressor is extracted
+from the TS model (LPV interpretation of the locally identified
+rules). Its state-space realization (Section <a href="03-dynamic-models-from-linear-to.html#x7-800003.5">3.5<!-- tex4ht:ref: sec:state-space  --></a>) gives the
+<!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>m</mi></mrow></math> step-response matrices
+<!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>S</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></math>, which form the
+block dynamic matrix <!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></math>
+of (<a href="11-model-predictive-control-with-fuzzy.html#x17-222001r6">11.6<!-- tex4ht:ref: eq:freeforced  --></a>); the free response is the nonlinear multi-step prediction of the fuzzy model. The output
+weights <!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Q</mi></mstyle></math> and the
+move suppression <!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Λ</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="normal"><mi>diag</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>λ</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>λ</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+balance the two loops; bounds on the inputs and on their moves enter the QP.
+Nothing in <span class="ec-lmtt-10x-x-109">FuzzyMPC </span>is specific to one input or output.
+</p>
+<!-- l. 73 --><p class="noindent"><span class="paragraphHead"><a id="x18-239000"></a><span class="ec-lmbx-10x-x-109">In </span><span class="ec-lmtk-10x-x-109">fuzzymbc</span><span class="ec-lmbx-10x-x-109">.</span></span>
+<span class="ec-lmtt-10x-x-109">FuzzyMPC </span>with a multi-output <span class="ec-lmtt-10x-x-109">FuzzyNARX </span>model; the weights <span class="ec-lmtt-10x-x-109">Q </span>and <span class="ec-lmtt-10x-x-109">lam</span>
+                                                                     
+
+                                                                     
+and the limits <span class="ec-lmtt-10x-x-109">u_min</span>, <span class="ec-lmtt-10x-x-109">u_max </span>and <span class="ec-lmtt-10x-x-109">du_max </span>take one value per output or
+input.
+<a id="x18-239001r1"></a>
+</p><!-- l. 75 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 12.1: Multivariable MPC of the distillation column (first
+edition, Example 5.5)</span>
+</p><!-- l. 76 --><p class="indent">   The controller uses the horizons of the first edition,
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>,
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>8</mn></mrow></math>,
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>. With the move
+suppression <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Λ</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="normal"><mi>diag</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mn>0.002</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>0.003</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+it follows the reference sequence of the first edition with RMSE
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.34</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> and
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.61</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> on
+the top and bottom impurities; the same controller with a linear model reaches
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.91</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> and
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.3</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math>; the
+ten times larger move suppression of the first edition gives a slower response
+(<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.528</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math> and
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.159</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math>).
+Table <a href="#x18-239002r1">12.1</a> lists all experiments. On random set points over a
+wider range of impurities the fuzzy controller keeps its advantage
+(<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.043</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math>,
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8.16</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> against
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.132</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math>,
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>9.92</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math>,
+fig. <a href="#x18-239041r4">12.4</a>). Under unmeasured feed disturbances of
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">±</mo><mn>10</mn><mi>%</mi></mrow></math>,
+which the identification experiment did not contain, the linear controller is
+slightly better: a fuzzy model is only as good as the operating conditions it has
+seen.
+</p>
+<div class="table">
+<!-- l. 78 --><p class="indent"> </p><figure class="float">
+<a id="x18-239002r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 12.1.  </span></span><span class="content"><span class="ec-lmr-10">Multivariable  MPC  of  the  distillation  column:  RMSE  of  the  top
+(</span><!-- l. 79 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>y</mi></mrow><mrow><mn>1</mn></mrow></msub></math><span class="ec-lmr-10">)
+and bottom (</span><!-- l. 79 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>y</mi></mrow><mrow><mn>2</mn></mrow></msub></math><span class="ec-lmr-10">)
+impurities.</span> </span></figcaption><!-- tex4ht:label?: x18-239002r1  -->
+<div class="tabular">
+<table class="tabular" id="TBL-51"><colgroup id="TBL-51-1g"><col id="TBL-51-1"/><col id="TBL-51-2"/><col id="TBL-51-3"/></colgroup><tr id="TBL-51-1-"><td class="td11" id="TBL-51-1-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">Experiment                                                  </span></td><td class="td11" id="TBL-51-1-2" style="text-align:left; white-space:nowrap;"> <!-- l. 82 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>y</mi></mrow><mrow><mn>1</mn></mrow></msub></math> </td><td class="td11" id="TBL-51-1-3" style="text-align:left; white-space:nowrap;"> <!-- l. 82 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>y</mi></mrow><mrow><mn>2</mn></mrow></msub></math> </td>
+</tr><tr id="TBL-51-2-"><td class="td11" id="TBL-51-2-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">fuzzy MPC, reference of the first edition             </span></td><td class="td11" id="TBL-51-2-2" style="text-align:left; white-space:nowrap;"> <!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.34</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> </td><td class="td11" id="TBL-51-2-3" style="text-align:left; white-space:nowrap;"> <!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.61</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> </td>
+</tr><tr id="TBL-51-3-"><td class="td11" id="TBL-51-3-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear MPC, same reference                              </span></td><td class="td11" id="TBL-51-3-2" style="text-align:left; white-space:nowrap;"> <!-- l. 85 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.91</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> </td><td class="td11" id="TBL-51-3-3" style="text-align:left; white-space:nowrap;"> <!-- l. 85 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.3</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> </td>
+</tr><tr id="TBL-51-4-"><td class="td11" id="TBL-51-4-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">fuzzy MPC, move suppression of the first edition  </span></td><td class="td11" id="TBL-51-4-2" style="text-align:left; white-space:nowrap;"> <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.528</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math> </td><td class="td11" id="TBL-51-4-3" style="text-align:left; white-space:nowrap;"> <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.159</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math> </td>
+</tr><tr id="TBL-51-5-"><td class="td11" id="TBL-51-5-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">fuzzy MPC, feed disturbances                           </span></td><td class="td11" id="TBL-51-5-2" style="text-align:left; white-space:nowrap;"> <!-- l. 87 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.456</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math> </td><td class="td11" id="TBL-51-5-3" style="text-align:left; white-space:nowrap;"> <!-- l. 87 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.571</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math> </td>
+</tr><tr id="TBL-51-6-"><td class="td11" id="TBL-51-6-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear MPC, feed disturbances                          </span></td><td class="td11" id="TBL-51-6-2" style="text-align:left; white-space:nowrap;"> <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.189</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math> </td><td class="td11" id="TBL-51-6-3" style="text-align:left; white-space:nowrap;"> <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.425</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math> </td>
+</tr><tr id="TBL-51-7-"><td class="td11" id="TBL-51-7-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">fuzzy MPC, wide range of set points                  </span></td><td class="td11" id="TBL-51-7-2" style="text-align:left; white-space:nowrap;"> <!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.043</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math> </td><td class="td11" id="TBL-51-7-3" style="text-align:left; white-space:nowrap;"> <!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8.16</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> </td>
+</tr><tr id="TBL-51-8-"><td class="td11" id="TBL-51-8-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear MPC, wide range of set points                  </span></td><td class="td11" id="TBL-51-8-2" style="text-align:left; white-space:nowrap;"> <!-- l. 90 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.132</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></math> </td><td class="td11" id="TBL-51-8-3" style="text-align:left; white-space:nowrap;"> <!-- l. 90 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>9.92</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></math> </td>
+</tr></table> </div>
+</figure>
+</div>
+<!-- l. 94 --><pre class="lstinputlisting" id="listing-57"><span class="label"><a id="x18-239004r78"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">def</span></span><span style="color:#000000"> <span class="ec-lmtt-9">controller(mdl, lam=(0.002, 0.003)):</span> 
+</span><span class="label"><a id="x18-239005r79"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">return</span></span><span style="color:#000000"> <span class="ec-lmtt-9">FuzzyMPC(</span> 
+</span><span class="label"><a id="x18-239006r80"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">mdl,</span> 
+</span><span class="label"><a id="x18-239007r81"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">hp1=2,</span> 
+</span><span class="label"><a id="x18-239008r82"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">hp2=8,</span> 
+</span><span class="label"><a id="x18-239009r83"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">hc=2,</span> 
+</span><span class="label"><a id="x18-239010r84"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">Q=1.0,</span> 
+</span><span class="label"><a id="x18-239011r85"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">lam=lam,</span> 
+</span><span class="label"><a id="x18-239012r86"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">linearization=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">lpv</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x18-239013r87"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">imc=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x18-239014r88"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">u_min=[0.5, 0.5],</span> 
+</span><span class="label"><a id="x18-239015r89"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">u_max=[6.0, 6.0],</span> 
+</span><span class="label"><a id="x18-239016r90"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">du_max=[0.5, 0.5],</span> 
+</span><span class="label"><a id="x18-239017r91"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x18-239018r92"></a></span> 
+<span class="label"><a id="x18-239019r93"></a></span> 
+<span class="label"><a id="x18-239020r94"></a></span><span style="color:#000000"><span class="ec-lmtt-9">unmeasured</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">disturbance</span></span><span style="color:#000000"><span class="ec-lmtt-9">=</span></span><span style="color:#000000"><span class="ec-lmtt-9">dist</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">measured_disturbance=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x18-239021r95"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lam0</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (0.002, 0.003)</span> 
+</span><span class="label"><a id="x18-239022r96"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cases</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">name: model, move suppression, reference, disturbances</span> 
+</span><span class="label"><a id="x18-239023r97"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fuzzy</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MPC"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(fuzzy, lam0, r, {}),</span> 
+</span><span class="label"><a id="x18-239024r98"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">linear</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MPC"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(linear, lam0, r, {}),</span> 
+</span><span class="label"><a id="x18-239025r99"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fuzzy</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MPC, book weights"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(fuzzy, (0.02, 0.03), r, {}),</span> 
+</span><span class="label"><a id="x18-239026r100"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fuzzy</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MPC, disturbances"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(fuzzy, lam0, r, unmeasured),</span> 
+</span><span class="label"><a id="x18-239027r101"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">linear</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MPC, disturbances"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(linear, lam0, r, unmeasured),</span> 
+</span><span class="label"><a id="x18-239028r102"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fuzzy</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MPC, wide range"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(fuzzy, lam0, r_wide, {}),</span> 
+</span><span class="label"><a id="x18-239029r103"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">linear</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MPC, wide range"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(linear, lam0, r_wide, {}),</span> 
+</span><span class="label"><a id="x18-239030r104"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x18-239031r105"></a></span><span style="color:#000000"><span class="ec-lmtt-9">runs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x18-239032r106"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, (mdl, lam, ref, kw)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">cases.items():</span> 
+</span><span class="label"><a id="x18-239033r107"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">ctrl = controller(mdl, lam)</span> 
+</span><span class="label"><a id="x18-239034r108"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">runs[name] = simulate_closed_loop(</span> 
+</span><span class="label"><a id="x18-239035r109"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">DistillationColumn(), ctrl, ref, label=name, **kw</span> 
+</span><span class="label"><a id="x18-239036r110"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x18-239037r111"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:26</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">RMSE y1, y2 = {np.sqrt(runs[name].mse).round(5)}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 95 --><p class="noindent"><img alt="" class="exfig" src="figures/11_multivariable_mpc/plot_01_distillation_mpc_1.png"/>
+<a id="x18-239040r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 12.3. </span></span><span class="content"><span class="ec-lmr-10">The multivariable fuzzy MPC and the linear MPC on the reference
+sequence of the first edition.</span>
+</span></figcaption><!-- tex4ht:label?: x18-239040r3  -->
+<p><img alt="" class="exfig" src="figures/11_multivariable_mpc/plot_01_distillation_mpc_2.png"/>
+<a id="x18-239041r4"></a>
+</p><figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 12.4.   </span></span><span class="content"><span class="ec-lmr-10">Random   set   points   over   a   wide   range   of   impurities:   the
+operating-point-dependent model of the fuzzy MPC pays off.</span>
+</span></figcaption><!-- tex4ht:label?: x18-239041r4  -->
+<!-- l. 99 --><p class="indent">   The control of distillation columns, including the failure of decentralized
+control on ill-conditioned columns, is discussed in Skogestad’s tutorial
+[<a id="x18-239042"></a><a href="bibliography.html#cite.0@skogestad:1997">17</a>].
+</p>
+<div class="box summarybox">
+<!-- l. 102 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Multivariable fuzzy MPC</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">MIMO local models from shared rules; matrix step responses; one QP
+     for all inputs.
+     </li>
+<li class="itemize">The interaction model changes with the operating point.
+     </li>
+<li class="itemize">Single-loop controllers fight each other on interacting processes and
+     cannot coordinate moves in the low-gain direction.</li></ul>
+</div>
+<h3 class="likesectionHead"><a id="x18-240000"></a>Questions</h3>
+<!-- l. 112 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Write the size of the dynamic matrix for <!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>m</mi></math>
+     inputs, <!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>q</mi></math>
+     outputs, <!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+     <!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></math>
+     and <!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub></math>.
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">Why  would  two  single-loop  PI  controllers  fight  each  other  on  the
+     column?
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">Why is the linear controller slightly better under feed disturbances?
+     What would you change in the identification experiment?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch12.html"></a> </p>
+<nav class='pager'><a class='prev' href='11-model-predictive-control-with-fuzzy.html'><small>Previous</small>Model predictive control with fuzzy models</a><a class='next' href='13-control-with-block-oriented-fuzzy.html'><small>Next</small>Control with block-oriented fuzzy models</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x18-23400012.1'>12.1 Why multivariable control</a></li><li><a href='#x18-23800012.2'>12.2 MIMO GPC with local linear models</a></li><li><a href='#x18-240000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

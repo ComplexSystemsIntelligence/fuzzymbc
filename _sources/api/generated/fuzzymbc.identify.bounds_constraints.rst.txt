@@ -1,0 +1,12 @@
+﻿fuzzymbc.identify.bounds\_constraints
+=====================================
+
+.. currentmodule:: fuzzymbc.identify
+
+.. autofunction:: bounds_constraints
+
+.. include:: fuzzymbc.identify.bounds_constraints.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,102 @@
+
+
+.. _sphx_glr_auto_examples_01_structures:
+
+Fuzzy model structures
+----------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Three rules with first-order consequents,">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_structures/images/thumb/sphx_glr_plot_01_siso_ts_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_structures/plot_01_siso_ts`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Crisp and fuzzy rules of a SISO Takagi–Sugeno model (book Example 2.1)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A grid of 3\times3 triangular sets that sum to one (a Ruspini partition) is placed over the data range of two inputs, and the consequents of the nine rules are estimated by least squares for the toy function y=z_1^2+z_2. With triangular sets and first-order consequents the model is piecewise quadratic, so it reproduces the function exactly when the consequents are estimated globally. The local models of such an exact global fit are, however, not the tangent planes of the function, which is the subject of Chapter 3 (local versus global interpretation).">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_structures/images/thumb/sphx_glr_plot_02_ruspini_grid_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_structures/plot_02_ruspini_grid`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Ruspini partition of a two-dimensional input space (book Example 2.2)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Five nodes, the corners of the unit square and its center, are triangulated by Delaunay&#x27;s algorithm. The multivariate membership function of the center node is the pyramid that is one at the center and zero at all other nodes; inside every triangle the memberships are the barycentric coordinates of the point. For \mathbf z=[0.1,\ 0.2] the memberships of the three vertices of the containing triangle are computed explicitly.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_structures/images/thumb/sphx_glr_plot_03_mmf_membership_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_structures/plot_03_mmf_membership`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A two-dimensional (multivariate) membership function (book Example 2.3)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The gradient of a fuzzy model is needed for linearization, inversion and model-based control. For a Ruspini partition the membership functions are piecewise linear, so the derivative of a zero-order grid model is piecewise constant — the closed form of the book (eq. 2.60), which coincides with Cox&#x27;s formula for B-splines. jacobian computes the exact derivative (``&quot;taylor&quot;``) for any antecedent type; it is checked here against finite differences, and compared with the derivative of the LPV interpretation (``&quot;lpv&quot;``), which ignores the derivative of the memberships.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_structures/images/thumb/sphx_glr_plot_04_derivatives_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_structures/plot_04_derivatives`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Derivatives of grid-type fuzzy models (book Example 2.4)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/01_structures/plot_01_siso_ts
+   /auto_examples/01_structures/plot_02_ruspini_grid
+   /auto_examples/01_structures/plot_03_mmf_membership
+   /auto_examples/01_structures/plot_04_derivatives
+

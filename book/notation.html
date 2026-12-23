@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Notation · Fuzzy Model Identification for Control</title>
+<meta name="description" content="The same symbols are used in every chapter and, where possible, the same names in the code. Vectors are bold lower case, matrices bold upper case; T denotes the transpose." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/notation.html" />
+<meta property="og:title" content="Notation · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/notation.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="The same symbols are used in every chapter and, where possible, the same names in the code. Vectors are bold lower case, matrices bold upper case; T denotes the transpose." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/notation.html#chapter","name":"Notation","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/notation.html","description":"The same symbols are used in every chapter and, where possible, the same names in the code. Vectors are bold lower case, matrices bold upper case; T denotes the transpose.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/notation.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li class='current'><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="likechapterHead"><a id="x3-8000"></a>Notation</h2>
+<p><a id="x3-8000doc"></a>
+<a id="Q1-3-10"></a>
+</p><!-- l. 3 --><p class="noindent">The same symbols are used in every chapter and, where possible, the same
+names in the code. Vectors are bold lower case, matrices bold upper case;
+<!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></math>
+denotes the transpose.
+</p>
+<h4 class="likesubsectionHead"><a id="x3-9000"></a>Signals and time</h4>
+<!-- l. 6 --><p class="noindent">
+<a id="x3-9001r1"></a></p> <!-- l. 8 --><div class="longtable"> <table class="longtable" id="TBL-2"><colgroup id="TBL-2-1g"><col id="TBL-2-1"/><col id="TBL-2-2"/><col id="TBL-2-3"/></colgroup>
+<tr id="TBL-2-1-"><td class="td01" colspan="3" id="TBL-2-1-1" style="text-align:left;"></td></tr><tr id="TBL-2-2-"><td class="td01" id="TBL-2-2-1" style="text-align:left;">
+<!-- l. 8 --><p class="noindent">symbol              </p></td><td class="td11" id="TBL-2-2-2" style="text-align:left;">
+<!-- l. 8 --><p class="noindent">meaning                                </p></td><td class="td10" id="TBL-2-2-3" style="text-align:left;">
+<!-- l. 8 --><p class="noindent">code                      </p></td>
+</tr><tr id="TBL-2-3-"><td class="td01" colspan="3" id="TBL-2-3-1" style="text-align:left;"></td></tr><tr id="TBL-2-4-"><td class="td01" id="TBL-2-4-1" style="text-align:left;">
+<!-- l. 9 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-2-5-"><td class="td01" id="TBL-2-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-2-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-2-5-3" style="text-align:left;"></td></tr>
+<tr id="TBL-2-6-"><td class="td01" id="TBL-2-6-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>,
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-2-6-2" style="text-align:left;">
+<!-- l. 10 --><p class="noindent">discrete
+  time
+  (sample
+  index),
+  sampling
+  time                                     </p></td><td class="td10" id="TBL-2-6-3" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmtt-10x-x-109">k</span>,
+  <span class="ec-lmtt-10x-x-109">dt</span> </p></td>
+</tr><tr id="TBL-2-7-"><td class="td01" id="TBL-2-7-1" style="text-align:left;">
+<!-- l. 11 --><p class="noindent"><!-- l. 11 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+<!-- l. 11 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>u</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-2-7-2" style="text-align:left;">
+<!-- l. 11 --><p class="noindent">manipulated
+  input;
+  vector
+  of
+  <!-- l. 11 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>m</mi></math>
+ inputs                                   </p></td><td class="td10" id="TBL-2-7-3" style="text-align:left;">
+<!-- l. 11 --><p class="noindent"><span class="ec-lmtt-10x-x-109">u</span> </p></td>
+</tr><tr id="TBL-2-8-"><td class="td01" id="TBL-2-8-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"><!-- l. 12 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+<!-- l. 12 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-2-8-2" style="text-align:left;">
+<!-- l. 12 --><p class="noindent">controlled
+  output;
+  vector
+  of
+  <!-- l. 12 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>q</mi></math>
+ outputs                                 </p></td><td class="td10" id="TBL-2-8-3" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"><span class="ec-lmtt-10x-x-109">y</span> </p></td>
+</tr><tr id="TBL-2-9-"><td class="td01" id="TBL-2-9-1" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-2-9-2" style="text-align:left;">
+<!-- l. 13 --><p class="noindent">model
+  output,
+  prediction                              </p></td><td class="td10" id="TBL-2-9-3" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmtt-10x-x-109">predict</span> </p></td>
+</tr><tr id="TBL-2-10-"><td class="td01" id="TBL-2-10-1" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-2-10-2" style="text-align:left;">
+<!-- l. 14 --><p class="noindent">measured
+  or
+  unmeasured
+  disturbance                            </p></td><td class="td10" id="TBL-2-10-3" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmtt-10x-x-109">d</span> </p></td>
+</tr><tr id="TBL-2-11-"><td class="td01" id="TBL-2-11-1" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><!-- l. 15 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+<!-- l. 15 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-2-11-2" style="text-align:left;">
+<!-- l. 15 --><p class="noindent">reference
+  (set
+  point),
+  reference
+  trajectory
+  of
+  a
+  predictive
+  controller                               </p></td><td class="td10" id="TBL-2-11-3" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmtt-10x-x-109">r</span> </p></td>
+</tr><tr id="TBL-2-12-"><td class="td01" id="TBL-2-12-1" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><!-- l. 16 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-2-12-2" style="text-align:left;">
+<!-- l. 16 --><p class="noindent">control
+  error
+  <!-- l. 16 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi></mrow></math>;
+  in
+  identification
+  the
+  prediction
+  error                                     </p></td><td class="td10" id="TBL-2-12-3" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-2-13-"><td class="td01" id="TBL-2-13-1" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"><!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math> </p></td><td class="td11" id="TBL-2-13-2" style="text-align:left;">
+<!-- l. 17 --><p class="noindent">backward
+  shift
+  operator,
+  <!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td10" id="TBL-2-13-3" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-2-14-"><td class="td01" id="TBL-2-14-1" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><!-- l. 18 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub></math>,
+<!-- l. 18 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>y</mi></mrow><mrow><mi>s</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-2-14-2" style="text-align:left;">
+<!-- l. 18 --><p class="noindent">steady
+  state
+  (operating
+  point)                                   </p></td><td class="td10" id="TBL-2-14-3" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><span class="ec-lmtt-10x-x-109">steady_state</span> </p></td>
+</tr><tr id="TBL-2-15-"><td class="td01" colspan="3" id="TBL-2-15-1" style="text-align:left;"></td></tr><tr id="TBL-2-18-"><td class="td01" id="TBL-2-18-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-2-19-"><td class="td01" id="TBL-2-19-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-2-20-"><td class="td01" id="TBL-2-20-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 22 --><p class="noindent">
+</p>
+<h4 class="likesubsectionHead"><a id="x3-10000"></a>Dynamic models</h4>
+<!-- l. 23 --><p class="noindent">
+<a id="x3-10001r2"></a></p> <!-- l. 25 --><div class="longtable"> <table class="longtable" id="TBL-3"><colgroup id="TBL-3-1g"><col id="TBL-3-1"/><col id="TBL-3-2"/><col id="TBL-3-3"/></colgroup>
+<tr id="TBL-3-1-"><td class="td01" colspan="3" id="TBL-3-1-1" style="text-align:left;"></td></tr><tr id="TBL-3-2-"><td class="td01" id="TBL-3-2-1" style="text-align:left;">
+<!-- l. 25 --><p class="noindent">symbol              </p></td><td class="td11" id="TBL-3-2-2" style="text-align:left;">
+<!-- l. 25 --><p class="noindent">meaning                                </p></td><td class="td10" id="TBL-3-2-3" style="text-align:left;">
+<!-- l. 25 --><p class="noindent">code                      </p></td>
+</tr><tr id="TBL-3-3-"><td class="td01" colspan="3" id="TBL-3-3-1" style="text-align:left;"></td></tr><tr id="TBL-3-4-"><td class="td01" id="TBL-3-4-1" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-3-5-"><td class="td01" id="TBL-3-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-3-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-3-5-3" style="text-align:left;"></td></tr>
+<tr id="TBL-3-6-"><td class="td01" id="TBL-3-6-1" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><!-- l. 27 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub></math>,
+<!-- l. 27 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub></math>,
+<!-- l. 27 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-3-6-2" style="text-align:left;">
+<!-- l. 27 --><p class="noindent">output
+  order,
+  input
+  order,
+  dead
+  time
+  in
+  samples                                 </p></td><td class="td10" id="TBL-3-6-3" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmtt-10x-x-109">na</span>,
+  <span class="ec-lmtt-10x-x-109">nb</span>,
+  <span class="ec-lmtt-10x-x-109">nk</span> </p></td>
+</tr><tr id="TBL-3-7-"><td class="td01" id="TBL-3-7-1" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"><!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-3-7-2" style="text-align:left;">
+<!-- l. 28 --><p class="noindent">regressor
+  <!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></math> </p> </td><td class="td10" id="TBL-3-7-3" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"><span class="ec-lmtt-10x-x-109">make_regressors</span> </p></td>
+</tr><tr id="TBL-3-8-"><td class="td01" id="TBL-3-8-1" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"><!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>a</mi></mrow><mrow><mi>j</mi></mrow></msub></math>,
+<!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>b</mi></mrow><mrow><mi>j</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-3-8-2" style="text-align:left;">
+<!-- l. 29 --><p class="noindent">ARX
+  coefficients;
+  <!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>q</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+  <!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>q</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+  their
+  polynomials                           </p></td><td class="td10" id="TBL-3-8-3" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"><span class="ec-lmtt-10x-x-109">ARXModel</span> </p></td>
+</tr><tr id="TBL-3-9-"><td class="td01" id="TBL-3-9-1" style="text-align:left;">
+<!-- l. 30 --><p class="noindent"><!-- l. 30 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>A</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></math>,
+<!-- l. 30 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>B</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-3-9-2" style="text-align:left;">
+<!-- l. 30 --><p class="noindent">coefficient
+  matrices
+  of
+  a
+  MIMO
+  ARX
+  model                                   </p></td><td class="td10" id="TBL-3-9-3" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-3-10-"><td class="td01" id="TBL-3-10-1" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><!-- l. 31 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>q</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+<!-- l. 31 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+<!-- l. 31 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-3-10-2" style="text-align:left;">
+<!-- l. 31 --><p class="noindent">transfer
+  function,
+  impulse
+  response,
+  step
+  response                                </p></td><td class="td10" id="TBL-3-10-3" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><span class="ec-lmtt-10x-x-109">step_response</span> </p></td>
+</tr><tr id="TBL-3-11-"><td class="td01" id="TBL-3-11-1" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi></math>,
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>,
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math> </p></td><td class="td11" id="TBL-3-11-2" style="text-align:left;">
+<!-- l. 32 --><p class="noindent">static
+  gain,
+  time
+  constant,
+  pole                                      </p></td><td class="td10" id="TBL-3-11-3" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><span class="ec-lmtt-10x-x-109">dcgain</span>,
+  <span class="ec-lmtt-10x-x-109">poles</span> </p></td>
+</tr><tr id="TBL-3-12-"><td class="td01" id="TBL-3-12-1" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>;
+<!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>F</mi></mstyle></math>,
+<!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>G</mi></mstyle></math>,
+<!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>H</mi></mstyle></math> </p></td><td class="td11" id="TBL-3-12-2" style="text-align:left;">
+<!-- l. 33 --><p class="noindent">state;
+  state-space
+  matrices                                </p></td><td class="td10" id="TBL-3-12-3" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmtt-10x-x-109">to_ss</span> </p></td>
+</tr><tr id="TBL-3-13-"><td class="td01" id="TBL-3-13-1" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"><!-- l. 34 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">⋅</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+<!-- l. 34 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-3-13-2" style="text-align:left;">
+<!-- l. 34 --><p class="noindent">static
+  nonlinearity
+  of
+  a
+  block-oriented
+  model,
+  intermediate
+  signal                                    </p></td><td class="td10" id="TBL-3-13-3" style="text-align:left;">
+<!-- l. 35 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-3-14-"><td class="td01" colspan="3" id="TBL-3-14-1" style="text-align:left;"></td></tr><tr id="TBL-3-17-"><td class="td01" id="TBL-3-17-1" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-3-18-"><td class="td01" id="TBL-3-18-1" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-3-19-"><td class="td01" id="TBL-3-19-1" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 38 --><p class="noindent">
+</p>
+<h4 class="likesubsectionHead"><a id="x3-11000"></a>Fuzzy models</h4>
+<!-- l. 39 --><p class="noindent">
+<a id="x3-11001r3"></a></p> <!-- l. 41 --><div class="longtable"> <table class="longtable" id="TBL-4"><colgroup id="TBL-4-1g"><col id="TBL-4-1"/><col id="TBL-4-2"/><col id="TBL-4-3"/></colgroup>
+<tr id="TBL-4-1-"><td class="td01" colspan="3" id="TBL-4-1-1" style="text-align:left;"></td></tr><tr id="TBL-4-2-"><td class="td01" id="TBL-4-2-1" style="text-align:left;">
+<!-- l. 41 --><p class="noindent">symbol              </p></td><td class="td11" id="TBL-4-2-2" style="text-align:left;">
+<!-- l. 41 --><p class="noindent">meaning                                </p></td><td class="td10" id="TBL-4-2-3" style="text-align:left;">
+<!-- l. 41 --><p class="noindent">code                      </p></td>
+</tr><tr id="TBL-4-3-"><td class="td01" colspan="3" id="TBL-4-3-1" style="text-align:left;"></td></tr><tr id="TBL-4-4-"><td class="td01" id="TBL-4-4-1" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-4-5-"><td class="td01" id="TBL-4-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-4-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-4-5-3" style="text-align:left;"></td></tr>
+<tr id="TBL-4-6-"><td class="td01" id="TBL-4-6-1" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi></math>,
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>μ</mi></mrow><mrow><mi>A</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-4-6-2" style="text-align:left;">
+<!-- l. 43 --><p class="noindent">fuzzy
+  set
+  and
+  its
+  membership
+  function                                </p></td><td class="td10" id="TBL-4-6-3" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmtt-10x-x-109">MembershipFunction</span> </p> </td>
+</tr><tr id="TBL-4-7-"><td class="td01" id="TBL-4-7-1" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>R</mi></mrow><mrow><mi>i</mi></mrow></msub></math>,
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> </p></td><td class="td11" id="TBL-4-7-2" style="text-align:left;">
+<!-- l. 44 --><p class="noindent">the
+  <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>-th
+  rule;
+  number
+  of
+  rules                                     </p></td><td class="td10" id="TBL-4-7-3" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><span class="ec-lmtt-10x-x-109">Rule</span>,
+  <span class="ec-lmtt-10x-x-109">n_rules</span> </p></td>
+</tr><tr id="TBL-4-8-"><td class="td01" id="TBL-4-8-1" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"><!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>z</mi></mstyle></math> </p></td><td class="td11" id="TBL-4-8-2" style="text-align:left;">
+<!-- l. 45 --><p class="noindent">scheduling
+  vector:
+  the
+  variables
+  of
+  the
+  antecedents                            </p></td><td class="td10" id="TBL-4-8-3" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"><span class="ec-lmtt-10x-x-109">antecedent_features</span>,
+  <span class="ec-lmtt-10x-x-109">scheduling</span> </p></td>
+</tr><tr id="TBL-4-9-"><td class="td01" id="TBL-4-9-1" style="text-align:left;">
+<!-- l. 46 --><p class="noindent"><!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math> </p></td><td class="td11" id="TBL-4-9-2" style="text-align:left;">
+<!-- l. 46 --><p class="noindent">input
+  vector
+  of
+  a
+  static
+  model;
+  variables
+  of
+  the
+  consequents                            </p></td><td class="td10" id="TBL-4-9-3" style="text-align:left;">
+<!-- l. 46 --><p class="noindent"><span class="ec-lmtt-10x-x-109">X</span> </p></td>
+</tr><tr id="TBL-4-10-"><td class="td01" id="TBL-4-10-1" style="text-align:left;">
+<!-- l. 47 --><p class="noindent"><!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>A</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-4-10-2" style="text-align:left;">
+<!-- l. 47 --><p class="noindent">fuzzy
+  set
+  of
+  variable
+  <!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math>
+ in
+  rule
+  <!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> </p></td><td class="td10" id="TBL-4-10-3" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-4-11-"><td class="td01" id="TBL-4-11-1" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>w</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>z</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-4-11-2" style="text-align:left;">
+<!-- l. 48 --><p class="noindent">degree
+  of
+  fulfillment
+  of
+  rule
+  <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> </p></td><td class="td10" id="TBL-4-11-3" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmtt-10x-x-109">degrees</span> </p></td>
+</tr><tr id="TBL-4-12-"><td class="td01" id="TBL-4-12-1" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"><!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>z</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-4-12-2" style="text-align:left;">
+<!-- l. 49 --><p class="noindent">normalized
+  degree
+  of
+  fulfillment,
+  <!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>w</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>l</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></math> </p></td><td class="td10" id="TBL-4-12-3" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"><span class="ec-lmtt-10x-x-109">firing_strengths</span> </p></td>
+</tr><tr id="TBL-4-13-"><td class="td01" id="TBL-4-13-1" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"><!-- l. 50 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-4-13-2" style="text-align:left;">
+<!-- l. 50 --><p class="noindent">output
+  of
+  the
+  consequent
+  of
+  rule
+  <!-- l. 50 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> </p></td><td class="td10" id="TBL-4-13-3" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"><span class="ec-lmtt-10x-x-109">local_outputs</span> </p></td>
+</tr><tr id="TBL-4-14-"><td class="td01" id="TBL-4-14-1" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>a</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math>,
+<!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-4-14-2" style="text-align:left;">
+<!-- l. 51 --><p class="noindent">coefficients
+  and
+  offset
+  of
+  an
+  affine
+  consequent                             </p></td><td class="td10" id="TBL-4-14-3" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmtt-10x-x-109">Affine</span> </p></td>
+</tr><tr id="TBL-4-15-"><td class="td01" id="TBL-4-15-1" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math>,
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></math> </p></td><td class="td11" id="TBL-4-15-2" style="text-align:left;">
+<!-- l. 52 --><p class="noindent">consequent
+  parameters
+  of
+  rule
+  <!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>;
+  of
+  all
+  rules
+  stacked                                 </p></td><td class="td10" id="TBL-4-15-3" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmtt-10x-x-109">theta_</span> </p></td>
+</tr><tr id="TBL-4-16-"><td class="td01" id="TBL-4-16-1" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><!-- l. 53 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>v</mi></mrow><mrow><mi>l</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-4-16-2" style="text-align:left;">
+<!-- l. 53 --><p class="noindent">peak
+  (core)
+  of
+  a
+  fuzzy
+  set;
+  node
+  of
+  a
+  Delaunay
+  model                                   </p></td><td class="td10" id="TBL-4-16-3" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><span class="ec-lmtt-10x-x-109">peak</span> </p></td>
+</tr><tr id="TBL-4-17-"><td class="td01" colspan="3" id="TBL-4-17-1" style="text-align:left;"></td></tr><tr id="TBL-4-20-"><td class="td01" id="TBL-4-20-1" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-4-21-"><td class="td01" id="TBL-4-21-1" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-4-22-"><td class="td01" id="TBL-4-22-1" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 57 --><p class="noindent">
+</p>
+<h4 class="likesubsectionHead"><a id="x3-12000"></a>Identification and control</h4>
+<!-- l. 58 --><p class="noindent">
+<a id="x3-12001r4"></a></p> <!-- l. 60 --><div class="longtable"> <table class="longtable" id="TBL-5"><colgroup id="TBL-5-1g"><col id="TBL-5-1"/><col id="TBL-5-2"/><col id="TBL-5-3"/></colgroup>
+<tr id="TBL-5-1-"><td class="td01" colspan="3" id="TBL-5-1-1" style="text-align:left;"></td></tr><tr id="TBL-5-2-"><td class="td01" id="TBL-5-2-1" style="text-align:left;">
+<!-- l. 60 --><p class="noindent">symbol              </p></td><td class="td11" id="TBL-5-2-2" style="text-align:left;">
+<!-- l. 60 --><p class="noindent">meaning                                </p></td><td class="td10" id="TBL-5-2-3" style="text-align:left;">
+<!-- l. 60 --><p class="noindent">code                      </p></td>
+</tr><tr id="TBL-5-3-"><td class="td01" colspan="3" id="TBL-5-3-1" style="text-align:left;"></td></tr><tr id="TBL-5-4-"><td class="td01" id="TBL-5-4-1" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-5-"><td class="td01" id="TBL-5-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-5-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-5-5-3" style="text-align:left;"></td></tr>
+<tr id="TBL-5-6-"><td class="td01" id="TBL-5-6-1" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math> </p></td><td class="td11" id="TBL-5-6-2" style="text-align:left;">
+<!-- l. 62 --><p class="noindent">number
+  of
+  data
+  samples                                 </p></td><td class="td10" id="TBL-5-6-3" style="text-align:left;">
+<!-- l. 63 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-7-"><td class="td01" id="TBL-5-7-1" style="text-align:left;">
+<!-- l. 63 --><p class="noindent"><!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></math>,
+<!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Y</mi></mstyle></math> </p></td><td class="td11" id="TBL-5-7-2" style="text-align:left;">
+<!-- l. 63 --><p class="noindent">regressor
+  matrix,
+  target
+  vector                                   </p></td><td class="td10" id="TBL-5-7-3" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-8-"><td class="td01" id="TBL-5-8-1" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"><!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>G</mi></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">≤</mo><mstyle mathvariant="bold"><mi>h</mi></mstyle></mrow></math>,
+<!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>G</mi></mstyle></mrow><mrow><mi>e</mi></mrow></msub><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mstyle mathvariant="bold"><mi>h</mi></mstyle></mrow><mrow><mi>e</mi></mrow></msub></mrow></math> </p></td><td class="td11" id="TBL-5-8-2" style="text-align:left;">
+<!-- l. 64 --><p class="noindent">prior
+  knowledge
+  as
+  linear
+  constraints                             </p></td><td class="td10" id="TBL-5-8-3" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"><span class="ec-lmtt-10x-x-109">LinearConstraints</span> </p></td>
+</tr><tr id="TBL-5-9-"><td class="td01" id="TBL-5-9-1" style="text-align:left;">
+<!-- l. 65 --><p class="noindent"><!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub></math>,
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></math>,
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-5-9-2" style="text-align:left;">
+<!-- l. 65 --><p class="noindent">minimum
+  and
+  maximum
+  prediction
+  horizon,
+  control
+  horizon                                 </p></td><td class="td10" id="TBL-5-9-3" style="text-align:left;">
+<!-- l. 65 --><p class="noindent"><span class="ec-lmtt-10x-x-109">hp1</span>,
+  <span class="ec-lmtt-10x-x-109">hp2</span>,
+  <span class="ec-lmtt-10x-x-109">hc</span> </p></td>
+</tr><tr id="TBL-5-10-"><td class="td01" id="TBL-5-10-1" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-5-10-2" style="text-align:left;">
+<!-- l. 66 --><p class="noindent">input
+  move
+  <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td10" id="TBL-5-10-3" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-11-"><td class="td01" id="TBL-5-11-1" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>,
+<!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Q</mi></mstyle></math>,
+<!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Λ</mi></mstyle></mstyle></math> </p></td><td class="td11" id="TBL-5-11-2" style="text-align:left;">
+<!-- l. 67 --><p class="noindent">move
+  suppression;
+  output
+  and
+  move
+  weights                                 </p></td><td class="td10" id="TBL-5-11-3" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><span class="ec-lmtt-10x-x-109">lam</span>,
+  <span class="ec-lmtt-10x-x-109">Q</span> </p></td>
+</tr><tr id="TBL-5-12-"><td class="td01" id="TBL-5-12-1" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"><!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>p</mi></mstyle></math>,
+<!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></math> </p></td><td class="td11" id="TBL-5-12-2" style="text-align:left;">
+<!-- l. 68 --><p class="noindent">free
+  response;
+  dynamic
+  matrix
+  of
+  the
+  forced
+  response                                </p></td><td class="td10" id="TBL-5-12-3" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"><span class="ec-lmtt-10x-x-109">dynamic_matrix</span> </p></td>
+</tr><tr id="TBL-5-13-"><td class="td01" id="TBL-5-13-1" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"><!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>J</mi></math> </p></td><td class="td11" id="TBL-5-13-2" style="text-align:left;">
+<!-- l. 69 --><p class="noindent">cost
+  function
+  of
+  a
+  predictive
+  controller                               </p></td><td class="td10" id="TBL-5-13-3" style="text-align:left;">
+<!-- l. 70 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-14-"><td class="td01" id="TBL-5-14-1" style="text-align:left;">
+<!-- l. 70 --><p class="noindent"><!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>K</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-5-14-2" style="text-align:left;">
+<!-- l. 70 --><p class="noindent">state-feedback
+  gain
+  of
+  rule
+  <!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+ (PDC)                                  </p></td><td class="td10" id="TBL-5-14-3" style="text-align:left;">
+<!-- l. 70 --><p class="noindent"><span class="ec-lmtt-10x-x-109">pdc_gains</span> </p></td>
+</tr><tr id="TBL-5-15-"><td class="td01" id="TBL-5-15-1" style="text-align:left;">
+<!-- l. 71 --><p class="noindent">ISE,
+IAE                  </p></td><td class="td11" id="TBL-5-15-2" style="text-align:left;">
+<!-- l. 71 --><p class="noindent"><!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>k</mi></mrow></msub><msup><mrow><mi>e</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+  <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">|</mo><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math>:
+  sample
+  sums;
+  where
+  an
+  example
+  gives
+  a
+  time
+  span,
+  multiplied
+  by
+  <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub></math>
+  (integrals)                              </p></td><td class="td10" id="TBL-5-15-3" style="text-align:left;">
+<!-- l. 71 --><p class="noindent"><span class="ec-lmtt-10x-x-109">.ise</span>,
+  <span class="ec-lmtt-10x-x-109">.iae</span> </p></td>
+</tr><tr id="TBL-5-16-"><td class="td01" colspan="3" id="TBL-5-16-1" style="text-align:left;"></td></tr><tr id="TBL-5-19-"><td class="td01" id="TBL-5-19-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-20-"><td class="td01" id="TBL-5-20-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-21-"><td class="td01" id="TBL-5-21-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 34 -->
+<!-- l. 34 --><p class="indent"> <a id="tailmain_webli2.html"></a> </p>
+<nav class='pager'><a class='prev' href='preface.html'><small>Previous</small>Preface</a><a class='next' href='part-i-fuzzy-models.html'><small>Next</small>Fuzzy models</a></nav>
+</main>
+<aside class="right"></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

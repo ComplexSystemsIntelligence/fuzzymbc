@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="description" content="Every example of the 2003 book Fuzzy Model Identification for Control is reproduced here with fuzzymbc (Examples 2.1–5.9), together with new examples on clustering-based antecedents, evolving and gradient-trained models…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="fuzzymbc · Complex Systems Intelligence">
+<meta property="og:title" content="Gallery of examples — fuzzymbc">
+<meta property="og:description" content="Every example of the 2003 book Fuzzy Model Identification for Control is reproduced here with fuzzymbc (Examples 2.1–5.9), together with new examples on clustering-based antecedents, evolving and gradient-trained models…">
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/auto_examples/index.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/auto_examples/index.md">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/_static/banner.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/auto_examples/index.html#page","url":"https://complexsystemsintelligence.github.io/fuzzymbc/auto_examples/index.html","headline":"Gallery of examples","description":"Every example of the 2003 book Fuzzy Model Identification for Control is reproduced here with fuzzymbc (Examples 2.1–5.9), together with new examples on clustering-based antecedents, evolving and gradient-trained models…","inLanguage":"en","isPartOf":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#website"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}},"isAccessibleForFree":true},{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software","@type":["SoftwareSourceCode","SoftwareApplication"],"name":"fuzzymbc","url":"https://complexsystemsintelligence.github.io/fuzzymbc/"}]}</script>
+    <title>Gallery of examples &#8212; fuzzymbc</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=70ea28cd" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=fd7cadf9"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'auto_examples/index';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/new-tab.js?v=4c3773f5"></script>
+    <script async="async" data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/auto_examples/index.html" />
+    <link rel="icon" href="../_static/favicon.png"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Fuzzy sets, rules and inference" href="00_fuzzy_systems/index.html" />
+    <link rel="prev" title="Installation" href="../installation.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="1.2.2" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">fuzzymbc</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Gallery of examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../choosing.html">
+    Fuzzy model identification and fuzzy control in Python: choosing a package
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../migration.html">
+    Migrating from the MATLAB programs
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-external" href="https://complexsystemsintelligence.github.io/#textbooks">
+    All textbooks
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/fuzzymbc" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Gallery of examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../choosing.html">
+    Fuzzy model identification and fuzzy control in Python: choosing a package
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../migration.html">
+    Migrating from the MATLAB programs
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://complexsystemsintelligence.github.io/#textbooks">
+    All textbooks
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/fuzzymbc" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="00_fuzzy_systems/index.html">Fuzzy sets, rules and inference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="00_fuzzy_systems/plot_01_membership_functions.html">Membership functions and linguistic variables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="00_fuzzy_systems/plot_02_mamdani_shower.html">Mamdani inference step by step: adjusting a shower</a></li>
+<li class="toctree-l2"><a class="reference internal" href="00_fuzzy_systems/plot_03_takagi_sugeno.html">Takagi–Sugeno inference: interpolation of local models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="00_fuzzy_systems/plot_04_local_global.html">Local and global interpretation of Takagi–Sugeno models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="00_fuzzy_systems/plot_05_inversion.html">Inversion of a fuzzy model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="00_fuzzy_systems/plot_06_python_representation.html">One representation for every fuzzy model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="00_fuzzy_systems/plot_07_build_by_hand.html">Writing a Takagi–Sugeno model by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="00_fuzzy_systems/plot_08_accuracy_interpretability.html">Accuracy and interpretability: how many rules?</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="01_structures/index.html">Fuzzy model structures</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="01_structures/plot_01_siso_ts.html">Crisp and fuzzy rules of a SISO Takagi–Sugeno model (book Example 2.1)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_structures/plot_02_ruspini_grid.html">Ruspini partition of a two-dimensional input space (book Example 2.2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_structures/plot_03_mmf_membership.html">A two-dimensional (multivariate) membership function (book Example 2.3)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_structures/plot_04_derivatives.html">Derivatives of grid-type fuzzy models (book Example 2.4)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="02_dynamic/index.html">Fuzzy models of dynamical systems</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="02_dynamic/plot_01_ph_zero_order.html">Zero-order TS model of a pH process (book Example 3.1)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_dynamic/plot_02_hammerstein_local_global.html">Local and global identification of a Hammerstein system (book Examples 3.2 and 4.2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_dynamic/plot_03_ph_hfcm.html">Hybrid fuzzy convolution model of the pH process (book Example 3.3)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_dynamic/plot_04_one_step_vs_simulation.html">One-step-ahead prediction and free-run simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_dynamic/plot_05_operating_point.html">Operating points, local linear models, poles and gains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_dynamic/plot_06_block_oriented.html">Hammerstein and Wiener systems: where the nonlinearity sits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_dynamic/plot_07_impulse_step.html">Impulse response, step response, gain and FIR models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_dynamic/plot_08_state_space.html">From an ARX model to state-space form</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_dynamic/plot_09_mimo_arx.html">A two-input two-output ARX model: matrices, interactions and directions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="03_prior_knowledge/index.html">Consequent identification with prior knowledge</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="03_prior_knowledge/plot_00_global_local_ls.html">Global and local least squares for a fuzzy model, by hand and with the package</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_prior_knowledge/plot_01_arx_least_squares.html">Least-squares estimation of a linear ARX model (book Example 4.1)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_prior_knowledge/plot_02_hammerstein_prior.html">Identification of a Hammerstein system with prior knowledge (book Example 4.2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_prior_knowledge/plot_03_stability_region.html">Stability of a second-order local model as linear constraints (book Example 4.4)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_prior_knowledge/plot_04_liquid_level_rig.html">Grey-box identification of a liquid level process from measured data (book Examples 4.5–4.6)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_prior_knowledge/plot_05_box_jenkins_monotone.html">Monotonicity constraints on a grid-type model: Box–Jenkins furnace (book Example 4.8)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_prior_knowledge/plot_06_recursive_ls.html">Recursive least squares and forgetting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="04_antecedents_structure/index.html">Antecedents and model structure</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="04_antecedents_structure/plot_01_clustering_antecedents.html">Antecedents from product-space fuzzy clustering (book Section 4.4)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_antecedents_structure/plot_02_model_order.html">Model order selection by false nearest neighbors (Feil, Abonyi &amp; Szeifert 2004)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_antecedents_structure/plot_03_ols_structure.html">Regressor and rule selection by orthogonal least squares (book Section 4.3)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_antecedents_structure/plot_04_linguistic_interpretability.html">Keeping the linguistic meaning of tuned membership functions (book Example 4.7)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_antecedents_structure/plot_05_clusters_to_rules.html">From fuzzy clusters to fuzzy rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_antecedents_structure/plot_06_number_of_rules.html">How many rules? Cluster validity and model error</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="05_mmf/index.html">Models with multivariate membership functions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="05_mmf/plot_00_barycentric.html">Multivariate membership functions: barycentric coordinates by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05_mmf/plot_01_box_jenkins_mmf.html">Step-wise construction of an MMF model: Box–Jenkins furnace (book Example 4.9)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05_mmf/plot_02_ph_mmf_prior.html">MMF model of the pH process with prior knowledge (book Example 4.10)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="06_block_oriented/index.html">Block-oriented fuzzy models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="06_block_oriented/plot_01_water_heater_hfcm.html">HFCM of an electrical water heater (book Example 4.11)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="06_block_oriented/plot_02_water_heater_fh.html">Fuzzy Hammerstein model of the water heater (book Examples 4.12–4.13)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="07_mimo/index.html">MIMO identification</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="07_mimo/plot_01_distillation_identification.html">MIMO TS model of a high-purity distillation column (book Example 4.3)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="08_online_learning/index.html">Evolving and gradient-trained TS models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="08_online_learning/plot_01_evolving_ts.html">Evolving TS model on a drifting process (Angelov &amp; Filev 2004)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="08_online_learning/plot_02_gradient_tsk.html">Gradient-trained TSK models: MBGD-RDA (Wu et al. 2020)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="09_inverse_control/index.html">Inverse model based control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="09_inverse_control/plot_00_fuzzy_pi_control.html">A fuzzy PI controller in the loop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="09_inverse_control/plot_01_ph_mmf_imc.html">Inverse MMF-model based IMC of the pH process (book Example 5.1)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="09_inverse_control/plot_02_liquid_level_inverse.html">Inverse fuzzy model based control of a liquid level process (book Example 5.2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="09_inverse_control/plot_03_fuzzy_pi_surface.html">A fuzzy PI-type controller</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="10_predictive_control/index.html">Fuzzy model predictive control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="10_predictive_control/plot_00_receding_horizon.html">The receding-horizon principle and the tuning parameters of MPC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="10_predictive_control/plot_01_sixteen_configurations.html">Model application versus model identification: 16 fuzzy MPC configurations (book Example 5.3)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="10_predictive_control/plot_02_ph_mpc.html">Fuzzy model based predictive control of the pH process (book Example 5.4)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="10_predictive_control/plot_03_gpc_diophantine.html">The GPC predictor from the Diophantine equation</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="11_multivariable_mpc/index.html">Multivariable predictive control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="11_multivariable_mpc/plot_01_distillation_mpc.html">Multivariable fuzzy MPC of a distillation column (book Example 5.5)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="12_block_oriented_control/index.html">Control with block-oriented models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="12_block_oriented_control/plot_01_water_heater_pcc_gpc.html">Predictor–corrector and GPC control with the HFCM: water heater (book Examples 5.6–5.7)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="12_block_oriented_control/plot_02_water_heater_fh_mpc.html">Fuzzy Hammerstein model based predictive control of the water heater (book Example 5.8)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="13_adaptive_control/index.html">Adaptive grey-box control</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="13_adaptive_control/plot_01_adaptive_grey_box_mpc.html">Adaptive grey-box fuzzy MPC of a liquid level process (book Example 5.9)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="14_stability_pdc/index.html">Stability analysis and PDC design</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="14_stability_pdc/plot_00_stable_rules_unstable_model.html">Stable rules, unstable fuzzy model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="14_stability_pdc/plot_01_pdc_design.html">Lyapunov stability and PDC design for a fuzzy NARX model (Tanaka &amp; Wang 2001)</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Gallery of examples</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="gallery-of-examples">
+<h1>Gallery of examples<a class="headerlink" href="#gallery-of-examples" title="Link to this heading">#</a></h1>
+<p>Every example of the 2003 book <em>Fuzzy Model Identification for Control</em>
+is reproduced here with <code class="docutils literal notranslate"><span class="pre">fuzzymbc</span></code> (Examples 2.1–5.9), together with new
+examples on clustering-based antecedents, evolving and gradient-trained
+models, nonlinear MPC and PDC design. Figures built from simulated data are
+labeled “simulated data”; the liquid-level rig and the Box–Jenkins furnace
+are measured data.</p>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"></div><section id="fuzzy-sets-rules-and-inference">
+<h2>Fuzzy sets, rules and inference<a class="headerlink" href="#fuzzy-sets-rules-and-inference" title="Link to this heading">#</a></h2>
+<p>The building blocks of every fuzzy model: membership functions, linguistic
+variables, Mamdani and Takagi–Sugeno inference, the interpolation of local
+models, linearization and inversion, and the Python representation of a
+fuzzy model in <code class="docutils literal notranslate"><span class="pre">fuzzymbc.fuzzy</span></code>.</p>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The six membership function classes of fuzzymbc.fuzzy.sets and two ways to partition the range of a variable into linguistic terms: a Ruspini partition of triangles (the memberships of every value sum to one) and a partition of Gaussian sets. A crisp value is fuzzified by reading its membership in every term."><img alt="" src="../_images/sphx_glr_plot_01_membership_functions_thumb.png" />
+<p><a class="reference internal" href="00_fuzzy_systems/plot_01_membership_functions.html"><span class="doc">Membership functions and linguistic variables</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Membership functions and linguistic variables</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Everybody has controlled a shower. The knowledge used is linguistic: if the water is cold and the flow is weak, open the hot tap much; if the water is hot, close the hot tap. A Mamdani fuzzy system turns such rules into a computation."><img alt="" src="../_images/sphx_glr_plot_02_mamdani_shower_thumb.png" />
+<p><a class="reference internal" href="00_fuzzy_systems/plot_02_mamdani_shower.html"><span class="doc">Mamdani inference step by step: adjusting a shower</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Mamdani inference step by step: adjusting a shower</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A Takagi–Sugeno model describes a nonlinear function by local models, each valid in a fuzzy region of the input space, and blends them with the normalized degrees of fulfillment \beta_i(x):"><img alt="" src="../_images/sphx_glr_plot_03_takagi_sugeno_thumb.png" />
+<p><a class="reference internal" href="00_fuzzy_systems/plot_03_takagi_sugeno.html"><span class="doc">Takagi–Sugeno inference: interpolation of local models</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Takagi–Sugeno inference: interpolation of local models</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The consequents of a Takagi–Sugeno model can be estimated in two ways (Abonyi and Babuška, 2000). Global least squares minimizes the error of the model output; the local models are then only building blocks, and a rule may be far from the behavior of the system in its region. Local (weighted) least squares fits every rule to the data of its own region; each local model then approximates the local linearization of the system, at the price of a somewhat larger output error."><img alt="" src="../_images/sphx_glr_plot_04_local_global_thumb.png" />
+<p><a class="reference internal" href="00_fuzzy_systems/plot_04_local_global.html"><span class="doc">Local and global interpretation of Takagi–Sugeno models</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Local and global interpretation of Takagi–Sugeno models</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A model y=f(x) answers the question what output does this input give? A controller asks the opposite question: which input gives the desired output? The answer is the inverse function, x^=f^{-1}(y^)."><img alt="" src="../_images/sphx_glr_plot_05_inversion_thumb.png" />
+<p><a class="reference internal" href="00_fuzzy_systems/plot_05_inversion.html"><span class="doc">Inversion of a fuzzy model</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Inversion of a fuzzy model</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Whether written by an expert or identified from data, every Takagi–Sugeno model of the package can be read and edited as a FuzzySystem: linguistic variables with their membership functions, rules with antecedents and consequents, and inference settings. The example identifies a model of the steady-state characteristic of the pH reactor of the book by Gustafson–Kessel clustering, prints its rule base, changes the consequent of one rule by hand and compares the two models."><img alt="" src="../_images/sphx_glr_plot_06_python_representation_thumb.png" />
+<p><a class="reference internal" href="00_fuzzy_systems/plot_06_python_representation.html"><span class="doc">One representation for every fuzzy model</span></a></p>
+  <div class="sphx-glr-thumbnail-title">One representation for every fuzzy model</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A process engineer knows that the outlet temperature of a heater rises with the heating power, and that the rise per unit power is larger at low flow (the water stays longer in the heater). Three rules express this knowledge, with the flow as scheduling variable and the power in the affine consequents:"><img alt="" src="../_images/sphx_glr_plot_07_build_by_hand_thumb.png" />
+<p><a class="reference internal" href="00_fuzzy_systems/plot_07_build_by_hand.html"><span class="doc">Writing a Takagi–Sugeno model by hand</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Writing a Takagi–Sugeno model by hand</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Fuzzy models are universal approximators: with enough rules they fit any continuous function. A model for control has a second requirement, however: its rules should remain readable local models. The two goals pull in different directions."><img alt="" src="../_images/sphx_glr_plot_08_accuracy_interpretability_thumb.png" />
+<p><a class="reference internal" href="00_fuzzy_systems/plot_08_accuracy_interpretability.html"><span class="doc">Accuracy and interpretability: how many rules?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Accuracy and interpretability: how many rules?</div>
+</div></div></section>
+<section id="fuzzy-model-structures">
+<h2>Fuzzy model structures<a class="headerlink" href="#fuzzy-model-structures" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Three rules with first-order consequents,"><img alt="" src="../_images/sphx_glr_plot_01_siso_ts_thumb.png" />
+<p><a class="reference internal" href="01_structures/plot_01_siso_ts.html"><span class="doc">Crisp and fuzzy rules of a SISO Takagi–Sugeno model (book Example 2.1)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Crisp and fuzzy rules of a SISO Takagi–Sugeno model (book Example 2.1)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A grid of 3\times3 triangular sets that sum to one (a Ruspini partition) is placed over the data range of two inputs, and the consequents of the nine rules are estimated by least squares for the toy function y=z_1^2+z_2. With triangular sets and first-order consequents the model is piecewise quadratic, so it reproduces the function exactly when the consequents are estimated globally. The local models of such an exact global fit are, however, not the tangent planes of the function, which is the subject of Chapter 3 (local versus global interpretation)."><img alt="" src="../_images/sphx_glr_plot_02_ruspini_grid_thumb.png" />
+<p><a class="reference internal" href="01_structures/plot_02_ruspini_grid.html"><span class="doc">Ruspini partition of a two-dimensional input space (book Example 2.2)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Ruspini partition of a two-dimensional input space (book Example 2.2)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Five nodes, the corners of the unit square and its center, are triangulated by Delaunay&#x27;s algorithm. The multivariate membership function of the center node is the pyramid that is one at the center and zero at all other nodes; inside every triangle the memberships are the barycentric coordinates of the point. For \mathbf z=[0.1,\ 0.2] the memberships of the three vertices of the containing triangle are computed explicitly."><img alt="" src="../_images/sphx_glr_plot_03_mmf_membership_thumb.png" />
+<p><a class="reference internal" href="01_structures/plot_03_mmf_membership.html"><span class="doc">A two-dimensional (multivariate) membership function (book Example 2.3)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">A two-dimensional (multivariate) membership function (book Example 2.3)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The gradient of a fuzzy model is needed for linearization, inversion and model-based control. For a Ruspini partition the membership functions are piecewise linear, so the derivative of a zero-order grid model is piecewise constant — the closed form of the book (eq. 2.60), which coincides with Cox&#x27;s formula for B-splines. jacobian computes the exact derivative (``&quot;taylor&quot;``) for any antecedent type; it is checked here against finite differences, and compared with the derivative of the LPV interpretation (``&quot;lpv&quot;``), which ignores the derivative of the memberships."><img alt="" src="../_images/sphx_glr_plot_04_derivatives_thumb.png" />
+<p><a class="reference internal" href="01_structures/plot_04_derivatives.html"><span class="doc">Derivatives of grid-type fuzzy models (book Example 2.4)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Derivatives of grid-type fuzzy models (book Example 2.4)</div>
+</div></div></section>
+<section id="fuzzy-models-of-dynamical-systems">
+<h2>Fuzzy models of dynamical systems<a class="headerlink" href="#fuzzy-models-of-dynamical-systems" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The pH of the neutralization CSTR of Appendix A.1 is a first-order system whose gain changes by orders of magnitude around the equivalence point. A grid-type zero-order TS model with 4 sets on \mathrm{pH}(k) and 6 sets on F_{NaOH}(k) (24 rules, book eq. 3.22),"><img alt="" src="../_images/sphx_glr_plot_01_ph_zero_order_thumb.png" />
+<p><a class="reference internal" href="02_dynamic/plot_01_ph_zero_order.html"><span class="doc">Zero-order TS model of a pH process (book Example 3.1)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Zero-order TS model of a pH process (book Example 3.1)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The first-order Hammerstein system y(k+1)=0.9y(k)+0.1f(u(k)), f(u)=3u^2-5u+6, is modeled by a two-rule TS model with antecedents on u(k) (cores at u=1 and u=2):"><img alt="" src="../_images/sphx_glr_plot_02_hammerstein_local_global_thumb.png" />
+<p><a class="reference internal" href="02_dynamic/plot_02_hammerstein_local_global.html"><span class="doc">Local and global identification of a Hammerstein system (book Examples 3.2 and 4.2)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Local and global identification of a Hammerstein system (book Examples 3.2 and 4.2)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The HFCM separates what is known from first principles: the steady-state characteristic (the titration curve, here 9 tabulated points interpolated by a zero-order TS model) and the residence-time distribution of the CSTR, h_j\propto e^{-j\Delta t/\tau}, \tau=V/(F_{NaOH}+F_{HAC}), a gain-independent first-order impulse response. No dynamic data are needed for its identification. The Wiener-type (parallel) prediction and the hybrid series-parallel prediction (with the measured output and the inverse of the static map) are compared with the process and with the zero-order TS model of Example 3.1."><img alt="" src="../_images/sphx_glr_plot_03_ph_hfcm_thumb.png" />
+<p><a class="reference internal" href="02_dynamic/plot_03_ph_hfcm.html"><span class="doc">Hybrid fuzzy convolution model of the pH process (book Example 3.3)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Hybrid fuzzy convolution model of the pH process (book Example 3.3)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A discrete-time model can be used in two configurations. In the series-parallel configuration (one-step-ahead prediction, the NARX predictor) the past outputs in the regressor are the measured outputs of the process; in the parallel configuration (simulation, the NOE predictor) they are the model&#x27;s own previous predictions, so errors are fed back and can accumulate."><img alt="" src="../_images/sphx_glr_plot_04_one_step_vs_simulation_thumb.png" />
+<p><a class="reference internal" href="02_dynamic/plot_04_one_step_vs_simulation.html"><span class="doc">One-step-ahead prediction and free-run simulation</span></a></p>
+  <div class="sphx-glr-thumbnail-title">One-step-ahead prediction and free-run simulation</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The liquid level tank A\,\dot h=F-c\sqrt h is a nonlinear system whose local dynamics change with the level. Linearizing at the steady state (F_s,h_s), F_s=c\sqrt{h_s}, gives a first-order system with"><img alt="" src="../_images/sphx_glr_plot_05_operating_point_thumb.png" />
+<p><a class="reference internal" href="02_dynamic/plot_05_operating_point.html"><span class="doc">Operating points, local linear models, poles and gains</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Operating points, local linear models, poles and gains</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Both systems consist of the same two blocks, a static nonlinearity f(\cdot) and a linear dynamic system G(q), in a different order: the Hammerstein system distorts the input before the dynamics (a valve characteristic), the Wiener system distorts the output after them (a sensor or a titration curve)."><img alt="" src="../_images/sphx_glr_plot_06_block_oriented_thumb.png" />
+<p><a class="reference internal" href="02_dynamic/plot_06_block_oriented.html"><span class="doc">Hammerstein and Wiener systems: where the nonlinearity sits</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Hammerstein and Wiener systems: where the nonlinearity sits</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Two linear discrete-time models with unit static gain are compared: a first-order model y(k)=0.8\,y(k-1)+0.2\,u(k-1) and a second-order model with the poles 0.7 and 0.8, y(k)=1.5\,y(k-1)-0.56\,y(k-2)+0.06\,u(k-1)."><img alt="" src="../_images/sphx_glr_plot_07_impulse_step_thumb.png" />
+<p><a class="reference internal" href="02_dynamic/plot_07_impulse_step.html"><span class="doc">Impulse response, step response, gain and FIR models</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Impulse response, step response, gain and FIR models</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The second-order ARX model"><img alt="" src="../_images/sphx_glr_plot_08_state_space_thumb.png" />
+<p><a class="reference internal" href="02_dynamic/plot_08_state_space.html"><span class="doc">From an ARX model to state-space form</span></a></p>
+  <div class="sphx-glr-thumbnail-title">From an ARX model to state-space form</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The simplified linear model of a high-purity distillation column in LV configuration (Skogestad, 1997) has the steady-state gain matrix"><img alt="" src="../_images/sphx_glr_plot_09_mimo_arx_thumb.png" />
+<p><a class="reference internal" href="02_dynamic/plot_09_mimo_arx.html"><span class="doc">A two-input two-output ARX model: matrices, interactions and directions</span></a></p>
+  <div class="sphx-glr-thumbnail-title">A two-input two-output ARX model: matrices, interactions and directions</div>
+</div></div></section>
+<section id="consequent-identification-with-prior-knowledge">
+<h2>Consequent identification with prior knowledge<a class="headerlink" href="#consequent-identification-with-prior-knowledge" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The consequents of a Takagi–Sugeno model with fixed antecedents are linear in their parameters, so they are estimated by least squares. Two objectives are possible. Global least squares fits the output of the whole model, \min\|\mathbf y-\boldsymbol\Phi_g\boldsymbol\theta\|^2, with the regression matrix \boldsymbol\Phi_g=[\beta_1\mathbf X_e\ \cdots\ \beta_c\mathbf X_e]. Local (weighted) least squares fits every rule to the data of its own region, \min\sum_k\beta_i(k)(y(k)-\mathbf x_e(k)^T\boldsymbol\theta_i)^2 for each rule separately."><img alt="" src="../_images/sphx_glr_plot_00_global_local_ls_thumb.png" />
+<p><a class="reference internal" href="03_prior_knowledge/plot_00_global_local_ls.html"><span class="doc">Global and local least squares for a fuzzy model, by hand and with the package</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Global and local least squares for a fuzzy model, by hand and with the package</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The consequent identification of TS models rests on linear least squares. For a linear ARX model y(k)=\boldsymbol\theta^T\mathbf x(k) with \mathbf x(k)=[y(k-1),\dots,y(k-n_a),u(k-n_k),\dots,1]^T the quadratic criterion has the explicit minimizer \hat{\boldsymbol\theta}=(\mathbf X^T\mathbf X)^{-1}\mathbf X^T\mathbf y; one Gauss–Newton step with unit step size from any starting point lands on it. A local linear model of the two-tank process (Appendix-style simulator) is identified around an operating point and compared with the analytic linearization of the process."><img alt="" src="../_images/sphx_glr_plot_01_arx_least_squares_thumb.png" />
+<p><a class="reference internal" href="03_prior_knowledge/plot_01_arx_least_squares.html"><span class="doc">Least-squares estimation of a linear ARX model (book Example 4.1)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Least-squares estimation of a linear ARX model (book Example 4.1)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Continuing Example 3.2, the two-rule model of the Hammerstein system is identified with prior knowledge. Knowing that the process is of Hammerstein type, the autoregressive parameters of the two rules must be equal (a^1=a^2), and knowing that the process is stable with positive gain gives further linear constraints. The constrained global estimate is a quadratic program (~fuzzymbc.estimate_consequents with arx_constraints). The constraints remove the physically meaningless degree of freedom of the global estimate: the local models of the constrained global fit share the dynamics, and the model keeps its exact steady state. A smooth blending of the two local linearizations (the &quot;smoothing&quot; of the book, MATLAB polytsmooth.m) is shown for reference."><img alt="" src="../_images/sphx_glr_plot_02_hammerstein_prior_thumb.png" />
+<p><a class="reference internal" href="03_prior_knowledge/plot_02_hammerstein_prior.html"><span class="doc">Identification of a Hammerstein system with prior knowledge (book Example 4.2)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Identification of a Hammerstein system with prior knowledge (book Example 4.2)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="For y(k+1)=a_1y(k)+a_2y(k-1)+b_1u(k)+c the local model is stable if and only if (a_1,a_2) lies in the interior of the stability triangle a_2&gt;-1,\ a_1+a_2&lt;1,\ a_2-a_1&lt;1 — linear inequalities, imposed with a small margin so that a root on the unit circle is excluded (``stable=&quot;exact&quot;``). The MATLAB code of the book (``gener.m``) adds the coefficient conditions of a shifted polynomial (``stable=&quot;book&quot;``): they cut out an inner part of the triangle, which still contains complex poles. For higher orders these legacy conditions are not sufficient; a fourth-order counterexample is checked at the end."><img alt="" src="../_images/sphx_glr_plot_03_stability_region_thumb.png" />
+<p><a class="reference internal" href="03_prior_knowledge/plot_03_stability_region.html"><span class="doc">Stability of a second-order local model as linear constraints (book Example 4.4)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Stability of a second-order local model as linear constraints (book Example 4.4)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The laboratory rig consists of two cascaded tanks; the level of the lower tank is modeled by a TS model with six rules on y(k) and second-order local models (sampling time 2.5 s),"><img alt="" src="../_images/sphx_glr_plot_04_liquid_level_rig_thumb.png" />
+<p><a class="reference internal" href="03_prior_knowledge/plot_04_liquid_level_rig.html"><span class="doc">Grey-box identification of a liquid level process from measured data (book Examples 4.5–4.6)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Grey-box identification of a liquid level process from measured data (book Examples 4.5–4.6)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The gas furnace data of Box and Jenkins (measured, 296 samples) are modeled by a zero-order grid model y(k+1)=f(u(k-2),y(k)) with 4 × 4 rules. Physical knowledge says that the CO\ 2 concentration increases with its previous value and decreases with the methane feed (the output is the CO\ 2 content of the outlet gas). Unconstrained least squares fits the data, but rules that receive few data get arbitrary consequents and the surface is not monotonic. With grid_monotonicity the consequents of neighboring rules are forced to increase by at least 0.25 in the y(k) direction and to decrease in the u(k-2) direction."><img alt="" src="../_images/sphx_glr_plot_05_box_jenkins_monotone_thumb.png" />
+<p><a class="reference internal" href="03_prior_knowledge/plot_05_box_jenkins_monotone.html"><span class="doc">Monotonicity constraints on a grid-type model: Box–Jenkins furnace (book Example 4.8)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Monotonicity constraints on a grid-type model: Box–Jenkins furnace (book Example 4.8)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The parameters of a first-order process y(k)=a\,y(k-1)+b\,u(k-1)+e(k) are estimated sample by sample with recursive least squares (RLS). At k=400 the gain of the process doubles (b from 0.2 to 0.4). Without forgetting (\lambda=1) the estimator weighs the old data as much as the new ones and adapts only slowly; with the forgetting factor \lambda=0.98 it effectively remembers the last 1/(1-\lambda)=50 samples and follows the change, at the price of noisier estimates."><img alt="" src="../_images/sphx_glr_plot_06_recursive_ls_thumb.png" />
+<p><a class="reference internal" href="03_prior_knowledge/plot_06_recursive_ls.html"><span class="doc">Recursive least squares and forgetting</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Recursive least squares and forgetting</div>
+</div></div></section>
+<section id="antecedents-and-model-structure">
+<h2>Antecedents and model structure<a class="headerlink" href="#antecedents-and-model-structure" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Grid partitions grow exponentially with the number of scheduling variables. Clustering in the product space of regressors and output places the rules where the data are and gives every rule a local linear model at once (Babuška 1998; Abonyi, Babuška &amp; Szeifert 2002). fuzzymbc delegates the clustering to the companion package fuzzyclust: Gustafson–Kessel (``&quot;gk&quot;``), Gath–Geva (``&quot;gg&quot;``) and the modified Gath–Geva algorithm (``&quot;mgg&quot;``), whose axis-parallel Gaussian clusters are the antecedent sets themselves (no projection error). A NARX model of the pH process (n_a=n_b=1) is identified with each and compared with the 4 × 6 grid of Example 3.1 by free-run simulation on validation data."><img alt="" src="../_images/sphx_glr_plot_01_clustering_antecedents_thumb.png" />
+<p><a class="reference internal" href="04_antecedents_structure/plot_01_clustering_antecedents.html"><span class="doc">Antecedents from product-space fuzzy clustering (book Section 4.4)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Antecedents from product-space fuzzy clustering (book Section 4.4)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Before rules are designed, the regressors must be chosen. The false nearest neighbor (FNN) test checks whether points that are close in the regressor space stay close in the output; the clustering-based threshold of Feil et al. (J. Process Control 14 (2004) 593–602) estimates the local gain of the unknown function from a Gath–Geva clustering, so the test needs no tuning. The percentage of false neighbors is tabulated for n_a,n_b\le3 for the two-tank process (true structure: second order, n_a=2,\ n_b=1, sampling time 10 s). The test needs a rich excitation: with an input that is held for many samples, input lags become nearly collinear and short FIR structures pass the test as well."><img alt="" src="../_images/sphx_glr_plot_02_model_order_thumb.png" />
+<p><a class="reference internal" href="04_antecedents_structure/plot_02_model_order.html"><span class="doc">Model order selection by false nearest neighbors (Feil, Abonyi &amp; Szeifert 2004)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Model order selection by false nearest neighbors (Feil, Abonyi & Szeifert 2004)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Orthogonal least squares (OLS) ranks candidate regressors by their error reduction ratio (ERR), the fraction of the output variance that each newly orthogonalized regressor explains (Chen, Billings &amp; Luo 1989). Two uses are shown on the Box–Jenkins furnace data (measured):"><img alt="" src="../_images/sphx_glr_plot_03_ols_structure_thumb.png" />
+<p><a class="reference internal" href="04_antecedents_structure/plot_03_ols_structure.html"><span class="doc">Regressor and rule selection by orthogonal least squares (book Section 4.3)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Regressor and rule selection by orthogonal least squares (book Section 4.3)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="When the cores of the fuzzy sets are tuned by nonlinear optimization, the sets may swap order, merge or leave the domain, and the labels low &lt; medium &lt; high lose their meaning. Ordering with a minimal distinguishability distance, c_{j+1}-c_j\ge\delta, and the domain bounds are linear constraints on the cores, so they can be kept by constrained optimization (book Section 4.4). A Ruspini partition with five sets is tuned to model a saturating characteristic: the unconstrained optimum makes two sets practically identical and moves the last core out of the data range, the constrained optimum keeps five distinguishable, meaningful sets at nearly the same error."><img alt="" src="../_images/sphx_glr_plot_04_linguistic_interpretability_thumb.png" />
+<p><a class="reference internal" href="04_antecedents_structure/plot_04_linguistic_interpretability.html"><span class="doc">Keeping the linguistic meaning of tuned membership functions (book Example 4.7)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Keeping the linguistic meaning of tuned membership functions (book Example 4.7)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The data of y=2\tanh x+0.3x are clustered in the product space [x,\ y]. Fuzzy c-means, written out in a few lines, finds round clusters: their centers lie on the curve, but the clusters say nothing about its local slope. The Gustafson–Kessel algorithm adapts a norm-inducing matrix to every cluster and finds flat, elongated clusters; the eigenvector of the smallest eigenvalue of a cluster&#x27;s covariance is the normal of a local line, so every cluster is a local linear model. Projecting the memberships onto x gives the antecedent sets, and the clusters become rules of a Takagi–Sugeno model, which is compared with the model that TSModel identifies with antecedent=&quot;gk&quot;."><img alt="" src="../_images/sphx_glr_plot_05_clusters_to_rules_thumb.png" />
+<p><a class="reference internal" href="04_antecedents_structure/plot_05_clusters_to_rules.html"><span class="doc">From fuzzy clusters to fuzzy rules</span></a></p>
+  <div class="sphx-glr-thumbnail-title">From fuzzy clusters to fuzzy rules</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The number of clusters is the number of rules. Two kinds of evidence are compared for the data of y=2\tanh x+0.3x: cluster validity indices, which judge the partition itself (the partition coefficient PC grows when the clusters are well separated, the Xie–Beni index XB falls when they are compact and far apart), and the error of the resulting Takagi–Sugeno model on validation data. Validity indices measure how well the data are grouped, the model error how well the rules explain the output; they need not agree."><img alt="" src="../_images/sphx_glr_plot_06_number_of_rules_thumb.png" />
+<p><a class="reference internal" href="04_antecedents_structure/plot_06_number_of_rules.html"><span class="doc">How many rules? Cluster validity and model error</span></a></p>
+  <div class="sphx-glr-thumbnail-title">How many rules? Cluster validity and model error</div>
+</div></div></section>
+<section id="models-with-multivariate-membership-functions">
+<h2>Models with multivariate membership functions<a class="headerlink" href="#models-with-multivariate-membership-functions" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Five nodes on the unit square (the four corners and an inner node) are triangulated. A point inside a triangle is a unique convex combination of the triangle&#x27;s vertices; the weights, its barycentric coordinates, are the memberships of the point in the rules attached to the vertices. They are computed by hand from a 3 × 3 linear system and compared with MMFModel. The model fitted to y=x_1^2+x_2 is piecewise affine: inside each triangle it is an exact local linear model."><img alt="" src="../_images/sphx_glr_plot_00_barycentric_thumb.png" />
+<p><a class="reference internal" href="05_mmf/plot_00_barycentric.html"><span class="doc">Multivariate membership functions: barycentric coordinates by hand</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Multivariate membership functions: barycentric coordinates by hand</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The first-order model y(k+1)=f(u(k-2),y(k)) of the gas furnace is built by the step-wise rule construction algorithm of the MMF model: start from a coarse Delaunay partition of the input space and insert a new node at the error-weighted center of the simplex with the largest squared error. The mean squared error and the Bayesian information criterion are recorded after every insertion; the BIC chooses the number of rules. Every simplex is an exact local linear model, so the model is transparent although its membership functions are multivariate. Data: measured."><img alt="" src="../_images/sphx_glr_plot_01_box_jenkins_mmf_thumb.png" />
+<p><a class="reference internal" href="05_mmf/plot_01_box_jenkins_mmf.html"><span class="doc">Step-wise construction of an MMF model: Box–Jenkins furnace (book Example 4.9)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Step-wise construction of an MMF model: Box–Jenkins furnace (book Example 4.9)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Three MMF models \mathrm{pH}(k+1)=f(F_{NaOH}(k),\mathrm{pH}(k)) are built from the same identification data with 25 nodes:"><img alt="" src="../_images/sphx_glr_plot_02_ph_mmf_prior_thumb.png" />
+<p><a class="reference internal" href="05_mmf/plot_02_ph_mmf_prior.html"><span class="doc">MMF model of the pH process with prior knowledge (book Example 4.10)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">MMF model of the pH process with prior knowledge (book Example 4.10)</div>
+</div></div></section>
+<section id="block-oriented-fuzzy-models">
+<h2>Block-oriented fuzzy models<a class="headerlink" href="#block-oriented-fuzzy-models" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The outlet temperature of the water heater of Appendix A.2 depends on the heating signal u through a static nonlinearity (the power of the cartridge, Q(u)=Q_M[u-\sin(2\pi u)/(2\pi)]) and on the flow rate F, which changes both the gain and the dynamics. Following the book:"><img alt="" src="../_images/sphx_glr_plot_01_water_heater_hfcm_thumb.png" />
+<p><a class="reference internal" href="06_block_oriented/plot_01_water_heater_hfcm.html"><span class="doc">HFCM of an electrical water heater (book Example 4.11)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">HFCM of an electrical water heater (book Example 4.11)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The heating power is a static nonlinear function of the control signal, so the water heater (at constant flow) is a Hammerstein system. A fuzzy Hammerstein model with six triangular sets on u and a second-order linear part (n_a=n_b=2, dead time of two samples) is identified from the book&#x27;s identification data (501 samples, 2 s, simulated by the original Simulink model). Prior knowledge: the steady-state characteristic increases with u and lies in [10, 50] °C — linear constraints on the singleton consequents d_l (the constraint matrix of Example 4.12 is printed). Both identification algorithms of the book are compared: alternating optimization (QP in d_l) and RLS on the over-parameterized model followed by the projection onto the bilinear constraints. The identified static map is compared with the true steady states of the process."><img alt="" src="../_images/sphx_glr_plot_02_water_heater_fh_thumb.png" />
+<p><a class="reference internal" href="06_block_oriented/plot_02_water_heater_fh.html"><span class="doc">Fuzzy Hammerstein model of the water heater (book Examples 4.12–4.13)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Fuzzy Hammerstein model of the water heater (book Examples 4.12–4.13)</div>
+</div></div></section>
+<section id="mimo-identification">
+<h2>MIMO identification<a class="headerlink" href="#mimo-identification" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The column of Appendix A.3 (Skogestad&#x27;s column A, LV configuration) is a strongly nonlinear, ill-conditioned 2 × 2 process. Its gain changes with the product impurities, so the rules are defined on the top and bottom impurities y_1(k-1)=1-x_D and y_2(k-1)=x_B, four triangular sets on each with cores \{0.0025,0.005,0.01,0.0125\} (16 rules):"><img alt="" src="../_images/sphx_glr_plot_01_distillation_identification_thumb.png" />
+<p><a class="reference internal" href="07_mimo/plot_01_distillation_identification.html"><span class="doc">MIMO TS model of a high-purity distillation column (book Example 4.3)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">MIMO TS model of a high-purity distillation column (book Example 4.3)</div>
+</div></div></section>
+<section id="evolving-and-gradient-trained-ts-models">
+<h2>Evolving and gradient-trained TS models<a class="headerlink" href="#evolving-and-gradient-trained-ts-models" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The 2003 book adapts the consequents of a fixed rule base (Section 5.9). Evolving TS (eTS) models also grow their rule base from the data stream: a sample whose potential (data density) exceeds that of every focal point becomes the focal point of a new rule (eTS+ also creates a rule for a sample of low potential far from all rules, which follows a drift early). The two-tank process is operated in a low region first and moved to a high region later; a batch TS model identified on the first half extrapolates badly, while eTS adds rules when the new region appears. Its consequents are estimated by locally weighted RLS, so the rules remain local models (``interpretation_ == &quot;local&quot;``)."><img alt="" src="../_images/sphx_glr_plot_01_evolving_ts_thumb.png" />
+<p><a class="reference internal" href="08_online_learning/plot_01_evolving_ts.html"><span class="doc">Evolving TS model on a drifting process (Angelov &amp; Filev 2004)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Evolving TS model on a drifting process (Angelov & Filev 2004)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Mini-batch gradient descent with regularization, DropRule and AdaBound trains all parameters of a TSK model (centers, spreads, consequents) by analytic gradients. It is compared with clustering-based and grid-based identification on the NARX model of the pH process. Gradient training optimizes the prediction of the whole model, so its rules are globally interpreted (``interpretation_ == &quot;global&quot;``): for LPV-type controllers use the Taylor linearization."><img alt="" src="../_images/sphx_glr_plot_02_gradient_tsk_thumb.png" />
+<p><a class="reference internal" href="08_online_learning/plot_02_gradient_tsk.html"><span class="doc">Gradient-trained TSK models: MBGD-RDA (Wu et al. 2020)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Gradient-trained TSK models: MBGD-RDA (Wu et al. 2020)</div>
+</div></div></section>
+<section id="inverse-model-based-control">
+<h2>Inverse model based control<a class="headerlink" href="#inverse-model-based-control" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The rule-based fuzzy PI controller of Chapter 2 (nine rules on the error and its change, five output terms, Mamdani inference) is used in velocity form, u(k)=u(k-1)+K_{\Delta u}f(K_e e(k), K_{\Delta e}\Delta e(k)), to control the level of the tank of Appendix A. The scaling factors are chosen so that near the set point it has the same gains as the linear PI controller of the inverse-control example (K=0.6, T_i=60 s). Away from the set point the rule table makes the controller nonlinear: for errors beyond the span of the scaled error the integral action saturates. Neither controller uses a model of the process."><img alt="" src="../_images/sphx_glr_plot_00_fuzzy_pi_control_thumb.png" />
+<p><a class="reference internal" href="09_inverse_control/plot_00_fuzzy_pi_control.html"><span class="doc">A fuzzy PI controller in the loop</span></a></p>
+  <div class="sphx-glr-thumbnail-title">A fuzzy PI controller in the loop</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The three MMF models of Example 4.10 (data only; monotone and stable; additionally with steady-state gain constraints) are inverted in an internal model control (IMC) scheme: the control signal solves f(\mathrm{pH}(k),F(k))=w_f(k)-e_f(k), with the filtered reference w_f and the filtered difference e_f between the process and the internal model. Because every simplex is an affine local model, the inverse is exact and cheap. A fourth controller uses a linear ARX model (an IMC with a linear model is equivalent to a PID controller). Performance is measured by the integral squared error (ISE, book eq. 5.6) over 250 min of set-point changes. Simulated process."><img alt="" src="../_images/sphx_glr_plot_01_ph_mmf_imc_thumb.png" />
+<p><a class="reference internal" href="09_inverse_control/plot_01_ph_mmf_imc.html"><span class="doc">Inverse MMF-model based IMC of the pH process (book Example 5.1)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Inverse MMF-model based IMC of the pH process (book Example 5.1)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The level h of the tank of Appendix A.4 is controlled by the inflow (0–15 units). The process is first order, so the fuzzy model is h(k)=f(h(k-1),F(k-1)) with a 5 × 5 grid of rules, identified by least squares from 2500 samples of uniformly distributed inflow (sampling time 10 s; PRBS signals would not excite the nonlinearity). The book used zero-order rules; first-order (local linear) consequents describe the square-root nonlinearity with the same 25 rules much better (one-step R^2 0.9999 instead of 0.977), which pays off in control. The inverse of the model is a nonlinear controller; in the IMC structure the filtered model error removes the steady-state offset. The task of the benchmark: set-point changes in the low (10–15 cm) and in the high (90–95 cm) region, where the process gain and time constant differ by a factor of three. A fixed PI controller tuned in the low region is shown for comparison. Simulated process."><img alt="" src="../_images/sphx_glr_plot_02_liquid_level_inverse_thumb.png" />
+<p><a class="reference internal" href="09_inverse_control/plot_02_liquid_level_inverse.html"><span class="doc">Inverse fuzzy model based control of a liquid level process (book Example 5.2)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Inverse fuzzy model based control of a liquid level process (book Example 5.2)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A fuzzy controller with two inputs, the control error e(k) and its change \Delta e(k), and one output, the change of the manipulated variable \Delta u(k). Each input has three linguistic terms (negative, zero, positive), the output five, and nine rules form the classical diagonal rule table. Since the output is the change of the input, the controller is a nonlinear PI-type controller in velocity form."><img alt="" src="../_images/sphx_glr_plot_03_fuzzy_pi_surface_thumb.png" />
+<p><a class="reference internal" href="09_inverse_control/plot_03_fuzzy_pi_surface.html"><span class="doc">A fuzzy PI-type controller</span></a></p>
+  <div class="sphx-glr-thumbnail-title">A fuzzy PI-type controller</div>
+</div></div></section>
+<section id="fuzzy-model-predictive-control">
+<h2>Fuzzy model predictive control<a class="headerlink" href="#fuzzy-model-predictive-control" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="At every sample k a predictive controller looks H_p steps into the future. It splits the predicted output into the free response (what would happen if the input stayed at u(k-1)) and the forced response (the effect of the future moves \Delta u(k),\dots,\Delta u(k+H_c-1)), chooses the moves that bring the prediction closest to the reference without moving the input too much, applies only the first move, and repeats the whole computation at k+1 with the new measurement."><img alt="" src="../_images/sphx_glr_plot_00_receding_horizon_thumb.png" />
+<p><a class="reference internal" href="10_predictive_control/plot_00_receding_horizon.html"><span class="doc">The receding-horizon principle and the tuning parameters of MPC</span></a></p>
+  <div class="sphx-glr-thumbnail-title">The receding-horizon principle and the tuning parameters of MPC</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A TS-model-based predictive controller is defined by four choices:"><img alt="" src="../_images/sphx_glr_plot_01_sixteen_configurations_thumb.png" />
+<p><a class="reference internal" href="10_predictive_control/plot_01_sixteen_configurations.html"><span class="doc">Model application versus model identification: 16 fuzzy MPC configurations (book Example 5.3)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Model application versus model identification: 16 fuzzy MPC configurations (book Example 5.3)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The 24-rule zero-order grid model of Example 3.1 is used in the predictive controller with instantaneous linearization (H_{p1}=1, H_{p2}=3, H_c=1, \lambda=0, input limits 514–525 l/min, the range of the identification data). Zero-order rules have no local linear models, so only the Taylor linearization can be used. A model with first-order consequents on the same grid is used in the linearized MPC and in the nonlinear MPC (Gauss–Newton SQP on the fuzzy model&#x27;s prediction). A discrete PI controller in velocity form (book eq. 5.31), whose gain and integral time are optimized for the IAE of this very task (Nelder–Mead on the closed-loop simulation) — a demanding benchmark — is the reference. Simulated process."><img alt="" src="../_images/sphx_glr_plot_02_ph_mpc_thumb.png" />
+<p><a class="reference internal" href="10_predictive_control/plot_02_ph_mpc.html"><span class="doc">Fuzzy model based predictive control of the pH process (book Example 5.4)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Fuzzy model based predictive control of the pH process (book Example 5.4)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Generalized predictive control (Clarke, Mohtadi and Tuffs 1987) describes the process by a CARIMA model, A(q^{-1})y(k)=B(q^{-1})u(k-1)+e(k)/\Delta, whose integrated noise gives the controller integral action. The j-step predictor follows from the Diophantine equation 1=E_j(q^{-1})\tilde A(q^{-1})+q^{-j}F_j(q^{-1}) with \tilde A=\Delta A. The example solves it recursively for a first-order process, checks that the coefficients of G_j=E_jB are the step response of the model (the dynamic matrix), computes the unconstrained GPC law and shows in closed loop that a constant load disturbance leaves no offset. The same controller is obtained from LinearMPC with disturbance=&quot;equation&quot;."><img alt="" src="../_images/sphx_glr_plot_03_gpc_diophantine_thumb.png" />
+<p><a class="reference internal" href="10_predictive_control/plot_03_gpc_diophantine.html"><span class="doc">The GPC predictor from the Diophantine equation</span></a></p>
+  <div class="sphx-glr-thumbnail-title">The GPC predictor from the Diophantine equation</div>
+</div></div></section>
+<section id="multivariable-predictive-control">
+<h2>Multivariable predictive control<a class="headerlink" href="#multivariable-predictive-control" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The MIMO TS model of Example 4.3 (16 rules on the two impurities, second-order local 2 × 2 ARX models, locally estimated) is used in the multivariable GPC with H_{p1}=2, H_{p2}=8, H_c=2 (book values); at every sample the local model at the current operating point is extracted by the LPV interpretation and the QP is solved for both inputs (reflux L and boilup V) at once, which handles the strong interaction and directionality of the column. The move suppression \boldsymbol\Lambda=\mathrm{diag}(0.002,0.003) is ten times smaller than the book&#x27;s \mathrm{diag}(0.02,0.03), which is also shown. The same controller with a single linear MIMO ARX model, identified from the same data, is the benchmark. Three experiments: the reference sequence of the book without disturbances; the same with unmeasured random step disturbances of the feed rate and composition (±10 %); and random set points over a wider range of impurities (0.003–0.018). The fuzzy model pays off when the operating point moves; under the feed disturbances, which the identification experiment did not contain, the linear controller is slightly better — the fuzzy model is only as good as the operating conditions it has seen. Simulated process (Skogestad&#x27;s column A)."><img alt="" src="../_images/sphx_glr_plot_01_distillation_mpc_thumb.png" />
+<p><a class="reference internal" href="11_multivariable_mpc/plot_01_distillation_mpc.html"><span class="doc">Multivariable fuzzy MPC of a distillation column (book Example 5.5)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Multivariable fuzzy MPC of a distillation column (book Example 5.5)</div>
+</div></div></section>
+<section id="control-with-block-oriented-models">
+<h2>Control with block-oriented models<a class="headerlink" href="#control-with-block-oriented-models" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The HFCM of Example 4.11 (static map from steady states, scheduled second-order IRM) is used in two controllers of the outlet temperature:"><img alt="" src="../_images/sphx_glr_plot_01_water_heater_pcc_gpc_thumb.png" />
+<p><a class="reference internal" href="12_block_oriented_control/plot_01_water_heater_pcc_gpc.html"><span class="doc">Predictor–corrector and GPC control with the HFCM: water heater (book Examples 5.6–5.7)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Predictor–corrector and GPC control with the HFCM: water heater (book Examples 5.6–5.7)</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The fuzzy Hammerstein model of Example 4.13 separates the static nonlinearity (heating power vs. control signal) from the linear dynamics. The GPC therefore runs on the intermediate variable v=f(u) of the linear part — a QP — and the control signal follows from the exact inverse u=f^{-1}(v). Input bounds become bounds on v; the rate constraint |\Delta u|\le0.1 is mapped iteratively (worst-case refinement of the bounds on \Delta v, book Section 5.8). A GPC with a linear ARX model of the same data is the benchmark: the gain of the heater changes threefold over the range of u, so one linear model is too aggressive in some regions and too slow in others. Simulated process (constant flow, 70 l/h)."><img alt="" src="../_images/sphx_glr_plot_02_water_heater_fh_mpc_thumb.png" />
+<p><a class="reference internal" href="12_block_oriented_control/plot_02_water_heater_fh_mpc.html"><span class="doc">Fuzzy Hammerstein model based predictive control of the water heater (book Example 5.8)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Fuzzy Hammerstein model based predictive control of the water heater (book Example 5.8)</div>
+</div></div></section>
+<section id="adaptive-grey-box-control">
+<h2>Adaptive grey-box control<a class="headerlink" href="#adaptive-grey-box-control" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A TS model of the two-tank process (rules on the level, second-order local models) is identified with the prior-knowledge constraints of Example 4.6 (stable local models, positive gains) and used in a fuzzy MPC. During the experiment the outflow valve of the lower tank is partly closed (its coefficient drops by 30 %) — a time-varying plant. Three controllers are compared:"><img alt="" src="../_images/sphx_glr_plot_01_adaptive_grey_box_mpc_thumb.png" />
+<p><a class="reference internal" href="13_adaptive_control/plot_01_adaptive_grey_box_mpc.html"><span class="doc">Adaptive grey-box fuzzy MPC of a liquid level process (book Example 5.9)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Adaptive grey-box fuzzy MPC of a liquid level process (book Example 5.9)</div>
+</div></div></section>
+<section id="stability-analysis-and-pdc-design">
+<h2>Stability analysis and PDC design<a class="headerlink" href="#stability-analysis-and-pdc-design" title="Link to this heading">#</a></h2>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Two local models \mathbf x(k+1)=\mathbf F_i\mathbf x(k) are both stable (spectral radius 0.9), but the fuzzy model that blends them with equal weights, \mathbf F=0.5\mathbf F_1+0.5\mathbf F_2, is unstable, and so is the model that switches between them. Stability of the rules is not stability of the model. A common quadratic Lyapunov function does not exist for this pair; for a second pair it does, and it proves stability for every weighting of the rules."><img alt="" src="../_images/sphx_glr_plot_00_stable_rules_unstable_model_thumb.png" />
+<p><a class="reference internal" href="14_stability_pdc/plot_00_stable_rules_unstable_model.html"><span class="doc">Stable rules, unstable fuzzy model</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Stable rules, unstable fuzzy model</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The control-theoretic body of work on TS models that the 2003 book did not cover: quadratic stability and parallel distributed compensation (PDC) by linear matrix inequalities. A locally identified fuzzy NARX model of the two-tank process (five rules on the level, second-order local models) is realized in state space rule by rule — the states are past outputs and inputs, all measured. The LMIs give"><img alt="" src="../_images/sphx_glr_plot_01_pdc_design_thumb.png" />
+<p><a class="reference internal" href="14_stability_pdc/plot_01_pdc_design.html"><span class="doc">Lyapunov stability and PDC design for a fuzzy NARX model (Tanaka &amp; Wang 2001)</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Lyapunov stability and PDC design for a fuzzy NARX model (Tanaka & Wang 2001)</div>
+</div></div><div class="toctree-wrapper compound">
+</div>
+<div class="sphx-glr-footer sphx-glr-footer-gallery docutils container">
+<div class="sphx-glr-download sphx-glr-download-python docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/07fcc19ba03226cd3d83d4e40ec44385/auto_examples_python.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">all</span> <span class="pre">examples</span> <span class="pre">in</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">auto_examples_python.zip</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/6f1e7a639e0699d6164445b55e6c116d/auto_examples_jupyter.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">all</span> <span class="pre">examples</span> <span class="pre">in</span> <span class="pre">Jupyter</span> <span class="pre">notebooks:</span> <span class="pre">auto_examples_jupyter.zip</span></code></a></p>
+</div>
+</div>
+<p class="sphx-glr-signature"><a class="reference external" href="https://sphinx-gallery.github.io">Gallery generated by Sphinx-Gallery</a></p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../installation.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Installation</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="00_fuzzy_systems/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Fuzzy sets, rules and inference</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fuzzy-sets-rules-and-inference">Fuzzy sets, rules and inference</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fuzzy-model-structures">Fuzzy model structures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fuzzy-models-of-dynamical-systems">Fuzzy models of dynamical systems</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#consequent-identification-with-prior-knowledge">Consequent identification with prior knowledge</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#antecedents-and-model-structure">Antecedents and model structure</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#models-with-multivariate-membership-functions">Models with multivariate membership functions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#block-oriented-fuzzy-models">Block-oriented fuzzy models</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mimo-identification">MIMO identification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evolving-and-gradient-trained-ts-models">Evolving and gradient-trained TS models</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inverse-model-based-control">Inverse model based control</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fuzzy-model-predictive-control">Fuzzy model predictive control</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multivariable-predictive-control">Multivariable predictive control</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#control-with-block-oriented-models">Control with block-oriented models</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adaptive-grey-box-control">Adaptive grey-box control</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stability-analysis-and-pdc-design">Stability analysis and PDC design</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/auto_examples/index.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, János Abonyi.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

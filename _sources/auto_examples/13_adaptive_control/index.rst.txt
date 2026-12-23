@@ -1,0 +1,48 @@
+
+
+.. _sphx_glr_auto_examples_13_adaptive_control:
+
+Adaptive grey-box control
+-------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A TS model of the two-tank process (rules on the level, second-order local models) is identified with the prior-knowledge constraints of Example 4.6 (stable local models, positive gains) and used in a fuzzy MPC. During the experiment the outflow valve of the lower tank is partly closed (its coefficient drops by 30 %) — a time-varying plant. Three controllers are compared:">
+
+.. only:: html
+
+  .. image:: /auto_examples/13_adaptive_control/images/thumb/sphx_glr_plot_01_adaptive_grey_box_mpc_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/13_adaptive_control/plot_01_adaptive_grey_box_mpc`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Adaptive grey-box fuzzy MPC of a liquid level process (book Example 5.9)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/13_adaptive_control/plot_01_adaptive_grey_box_mpc
+

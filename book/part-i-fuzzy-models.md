@@ -1,0 +1,53 @@
+# I Fuzzy models
+
+> Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples.
+
+Source: https://complexsystemsintelligence.github.io/fuzzymbc/book/part-i-fuzzy-models.html
+
+# Part I
+Fuzzy models
+
+1 [Control, models and fuzzy systems](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-140001)
+1.1 [The control task](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-150001.1)
+1.2 [Signals and control loops](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-160001.2)
+1.3 [The PID controller](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-180001.3)
+1.4 [Why control needs models](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-200001.4)
+1.5 [Three kinds of process models](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-210001.5)
+1.6 [Fuzzy logic in a nutshell](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-260001.6)
+1.7 [Two roles of a fuzzy system in a control loop](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-300001.7)
+1.8 [From a model to a controller](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-330001.8)
+1.9 [The modeling workflow](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-340001.9)
+1.10 [Why fuzzy models](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-350001.10)
+1.11 [Aims and structure of the book](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-360001.11)
+[Questions](https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#x5-41000)
+2 [Fuzzy systems and their Python representation](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-420002)
+2.1 [Why fuzzy sets?](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-430002.1)
+2.2 [Fuzzy sets and membership functions](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-440002.2)
+2.3 [Linguistic variables and fuzzy partitions](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-470002.3)
+2.4 [Combining fuzzy sets: and, or, not](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-480002.4)
+2.5 [Fuzzy rules and rule bases](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-490002.5)
+2.6 [Mamdani inference](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-510002.6)
+2.7 [Takagi–Sugeno models](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-520002.7)
+2.8 [Interpolation of local models](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-560002.8)
+2.9 [Local and global interpretation](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-570002.9)
+2.10 [Linearization](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-580002.10)
+2.11 [Inversion](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-600002.11)
+2.12 [Multivariate membership functions](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-610002.12)
+2.13 [Accuracy and interpretability](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-620002.13)
+2.14 [Identified models in the same representation](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-630002.14)
+[Questions](https://complexsystemsintelligence.github.io/fuzzymbc/book/02-fuzzy-systems-and-their-python.html#x6-64000)
+3 [Dynamic models: from linear to fuzzy](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-650003)
+3.1 [Sampled signals, delays and the regressor](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-660003.1)
+3.2 [Linear models: impulse response, gain and time constant](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-690003.2)
+3.3 [Prediction one step ahead, many steps ahead, and simulation](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-730003.3)
+3.4 [Nonlinear models and operating points](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-750003.4)
+3.5 [State-space form](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-800003.5)
+3.6 [Multivariable linear models](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-840003.6)
+3.7 [From local linear models to fuzzy models](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-850003.7)
+3.8 [Fuzzy NARX models](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-860003.8)
+3.9 [Scheduling variables](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-870003.9)
+3.10 [Rules as local ARX models](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-890003.10)
+3.11 [Block-oriented models](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-920003.11)
+3.12 [Multivariable fuzzy models](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-1000003.12)
+3.13 [Dynamic models in fuzzymbc](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-1010003.13)
+[Questions](https://complexsystemsintelligence.github.io/fuzzymbc/book/03-dynamic-models-from-linear-to.html#x7-102000)

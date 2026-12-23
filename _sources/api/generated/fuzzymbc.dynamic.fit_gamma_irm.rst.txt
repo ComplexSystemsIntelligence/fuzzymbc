@@ -1,0 +1,12 @@
+﻿fuzzymbc.dynamic.fit\_gamma\_irm
+================================
+
+.. currentmodule:: fuzzymbc.dynamic
+
+.. autofunction:: fit_gamma_irm
+
+.. include:: fuzzymbc.dynamic.fit_gamma_irm.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

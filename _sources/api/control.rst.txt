@@ -1,0 +1,42 @@
+``fuzzymbc.control``
+====================
+
+.. currentmodule:: fuzzymbc.control
+
+.. automodule:: fuzzymbc.control
+   :no-members:
+
+Inverse-model control, PCC, fuzzy and linear MPC, DMC, nonlinear MPC, FH-MPC, adaptive MPC, PDC, PI; closed-loop simulation.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   Controller
+   ClosedLoopResult
+   History
+   PIController
+   FuzzyPIController
+   FuzzyMPC
+   LinearMPC
+   DMC
+   InverseModelController
+   PredictorCorrector
+   FuzzyHammersteinMPC
+   AdaptiveFuzzyMPC
+   PDCController
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   simulate_closed_loop
+   rule_state_space
+   dynamic_matrix
+   solve_gpc_qp

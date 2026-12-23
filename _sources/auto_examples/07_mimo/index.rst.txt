@@ -1,0 +1,48 @@
+
+
+.. _sphx_glr_auto_examples_07_mimo:
+
+MIMO identification
+-------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The column of Appendix A.3 (Skogestad&#x27;s column A, LV configuration) is a strongly nonlinear, ill-conditioned 2 × 2 process. Its gain changes with the product impurities, so the rules are defined on the top and bottom impurities y_1(k-1)=1-x_D and y_2(k-1)=x_B, four triangular sets on each with cores \{0.0025,0.005,0.01,0.0125\} (16 rules):">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_mimo/images/thumb/sphx_glr_plot_01_distillation_identification_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_mimo/plot_01_distillation_identification`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">MIMO TS model of a high-purity distillation column (book Example 4.3)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/07_mimo/plot_01_distillation_identification
+

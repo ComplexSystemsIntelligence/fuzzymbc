@@ -1,0 +1,12 @@
+﻿fuzzymbc.membership.trapezoid\_derivative
+=========================================
+
+.. currentmodule:: fuzzymbc.membership
+
+.. autofunction:: trapezoid_derivative
+
+.. include:: fuzzymbc.membership.trapezoid_derivative.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

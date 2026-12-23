@@ -1,0 +1,66 @@
+
+
+.. _sphx_glr_auto_examples_08_online_learning:
+
+Evolving and gradient-trained TS models
+---------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The 2003 book adapts the consequents of a fixed rule base (Section 5.9). Evolving TS (eTS) models also grow their rule base from the data stream: a sample whose potential (data density) exceeds that of every focal point becomes the focal point of a new rule (eTS+ also creates a rule for a sample of low potential far from all rules, which follows a drift early). The two-tank process is operated in a low region first and moved to a high region later; a batch TS model identified on the first half extrapolates badly, while eTS adds rules when the new region appears. Its consequents are estimated by locally weighted RLS, so the rules remain local models (``interpretation_ == &quot;local&quot;``).">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_online_learning/images/thumb/sphx_glr_plot_01_evolving_ts_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_online_learning/plot_01_evolving_ts`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Evolving TS model on a drifting process (Angelov & Filev 2004)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Mini-batch gradient descent with regularization, DropRule and AdaBound trains all parameters of a TSK model (centers, spreads, consequents) by analytic gradients. It is compared with clustering-based and grid-based identification on the NARX model of the pH process. Gradient training optimizes the prediction of the whole model, so its rules are globally interpreted (``interpretation_ == &quot;global&quot;``): for LPV-type controllers use the Taylor linearization.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_online_learning/images/thumb/sphx_glr_plot_02_gradient_tsk_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_online_learning/plot_02_gradient_tsk`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gradient-trained TSK models: MBGD-RDA (Wu et al. 2020)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/08_online_learning/plot_01_evolving_ts
+   /auto_examples/08_online_learning/plot_02_gradient_tsk
+

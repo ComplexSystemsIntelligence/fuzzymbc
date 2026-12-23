@@ -1,0 +1,36 @@
+``fuzzymbc.dynamic``
+====================
+
+.. currentmodule:: fuzzymbc.dynamic
+
+.. automodule:: fuzzymbc.dynamic
+   :no-members:
+
+ARX models, fuzzy NARX, hybrid fuzzy convolution models, fuzzy Hammerstein models.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   DynamicModel
+   ARXModel
+   FuzzyNARX
+   FuzzyHammerstein
+   HFCM
+   FirstOrderIRM
+   GammaIRM
+   TabulatedIRM
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   fit_gamma_irm
+   make_regressors
+   regressor_names

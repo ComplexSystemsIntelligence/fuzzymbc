@@ -1,0 +1,12 @@
+﻿fuzzymbc.plotting.plot\_closed\_loop
+====================================
+
+.. currentmodule:: fuzzymbc.plotting
+
+.. autofunction:: plot_closed_loop
+
+.. include:: fuzzymbc.plotting.plot_closed_loop.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

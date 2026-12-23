@@ -1,0 +1,22 @@
+``fuzzymbc.analysis``
+=====================
+
+.. currentmodule:: fuzzymbc.analysis
+
+.. automodule:: fuzzymbc.analysis
+   :no-members:
+
+Rule poles, operating-point analysis, common Lyapunov functions and PDC gains by LMIs.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   rule_poles
+   operating_point_analysis
+   common_lyapunov
+   pdc_gains
+   pdc_certificate

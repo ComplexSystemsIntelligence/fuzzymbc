@@ -1,0 +1,12 @@
+﻿fuzzymbc.processes.ph\_from\_state
+==================================
+
+.. currentmodule:: fuzzymbc.processes
+
+.. autofunction:: ph_from_state
+
+.. include:: fuzzymbc.processes.ph_from_state.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿fuzzymbc.identify.ols\_selection
+================================
+
+.. currentmodule:: fuzzymbc.identify
+
+.. autofunction:: ols_selection
+
+.. include:: fuzzymbc.identify.ols_selection.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

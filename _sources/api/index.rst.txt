@@ -1,0 +1,18 @@
+API reference
+=============
+
+The public API of ``fuzzymbc`` by sub-package. Every estimator follows the scikit-learn conventions (``fit`` / ``predict`` / ``predict_proba`` / ``transform``); the notation of the docstrings is the one of the :doc:`book <../book>`.
+
+.. toctree::
+   :maxdepth: 1
+
+   ts
+   mmf
+   membership
+   dynamic
+   identify
+   analysis
+   control
+   processes
+   datasets
+   plotting

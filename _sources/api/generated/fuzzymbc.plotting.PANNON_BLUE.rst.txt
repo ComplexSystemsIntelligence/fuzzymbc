@@ -1,0 +1,6 @@
+﻿fuzzymbc.plotting.PANNON\_BLUE
+==============================
+
+.. currentmodule:: fuzzymbc.plotting
+
+.. autodata:: PANNON_BLUE

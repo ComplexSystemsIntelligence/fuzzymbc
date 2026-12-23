@@ -1,0 +1,39 @@
+``fuzzymbc.identify``
+=====================
+
+.. currentmodule:: fuzzymbc.identify
+
+.. automodule:: fuzzymbc.identify
+   :no-members:
+
+Constrained least squares, prior-knowledge constraints, OLS structure selection, evolving TS, gradient-trained TSK.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   LinearConstraints
+   EvolvingTS
+   GradientTSK
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   estimate_consequents
+   regression_matrices
+   recursive_least_squares
+   project_onto_constraints
+   arx_constraints
+   grid_monotonicity
+   bounds_constraints
+   stability_conditions
+   ols_selection
+   rule_reduction_ols
+   select_model_order

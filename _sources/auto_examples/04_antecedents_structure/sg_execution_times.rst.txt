@@ -1,0 +1,52 @@
+
+:orphan:
+
+.. _sphx_glr_auto_examples_04_antecedents_structure_sg_execution_times:
+
+
+Computation times
+=================
+**00:13.573** total execution time for 6 files **from auto_examples/04_antecedents_structure**:
+
+.. container::
+
+  .. raw:: html
+
+    <style scoped>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" class="init">
+    $(document).ready( function () {
+        $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+    } );
+    </script>
+
+  .. list-table::
+   :header-rows: 1
+   :class: table table-striped sg-datatable
+
+   * - Example
+     - Time
+     - Mem (MB)
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_02_model_order.py` (``plot_02_model_order.py``)
+     - 00:05.584
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_01_clustering_antecedents.py` (``plot_01_clustering_antecedents.py``)
+     - 00:04.355
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_06_number_of_rules.py` (``plot_06_number_of_rules.py``)
+     - 00:02.205
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_05_clusters_to_rules.py` (``plot_05_clusters_to_rules.py``)
+     - 00:00.530
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_04_linguistic_interpretability.py` (``plot_04_linguistic_interpretability.py``)
+     - 00:00.512
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_03_ols_structure.py` (``plot_03_ols_structure.py``)
+     - 00:00.387
+     - 0.0

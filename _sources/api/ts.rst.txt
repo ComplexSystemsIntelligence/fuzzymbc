@@ -1,0 +1,19 @@
+``fuzzymbc.ts``
+===============
+
+.. currentmodule:: fuzzymbc.ts
+
+.. automodule:: fuzzymbc.ts
+   :no-members:
+
+Grid and clustering-based TS models, local/global/combined consequent estimation, linearization and inversion.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   TSModel
+   FuzzyModelMixin

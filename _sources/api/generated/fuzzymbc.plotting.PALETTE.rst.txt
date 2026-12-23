@@ -1,0 +1,6 @@
+﻿fuzzymbc.plotting.PALETTE
+=========================
+
+.. currentmodule:: fuzzymbc.plotting
+
+.. autodata:: PALETTE

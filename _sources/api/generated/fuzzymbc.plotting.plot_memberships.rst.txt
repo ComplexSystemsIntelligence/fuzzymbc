@@ -1,0 +1,12 @@
+﻿fuzzymbc.plotting.plot\_memberships
+===================================
+
+.. currentmodule:: fuzzymbc.plotting
+
+.. autofunction:: plot_memberships
+
+.. include:: fuzzymbc.plotting.plot_memberships.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

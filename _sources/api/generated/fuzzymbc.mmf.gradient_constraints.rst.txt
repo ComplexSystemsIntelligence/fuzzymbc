@@ -1,0 +1,12 @@
+﻿fuzzymbc.mmf.gradient\_constraints
+==================================
+
+.. currentmodule:: fuzzymbc.mmf
+
+.. autofunction:: gradient_constraints
+
+.. include:: fuzzymbc.mmf.gradient_constraints.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

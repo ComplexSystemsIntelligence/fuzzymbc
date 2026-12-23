@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>4 Identification: from least squares to prior knowledge · Fuzzy Model Identification for Control</title>
+<meta name="description" content="Part II turns data and knowledge into fuzzy models. This chapter lays the foundation for all identification methods of the book." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/04-identification-from-least-squares-to.html" />
+<meta property="og:title" content="4 Identification: from least squares to prior knowledge · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/04-identification-from-least-squares-to.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="Part II turns data and knowledge into fuzzy models. This chapter lays the foundation for all identification methods of the book." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/04-identification-from-least-squares-to.html#chapter","name":"4 Identification: from least squares to prior knowledge","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/04-identification-from-least-squares-to.html","description":"Part II turns data and knowledge into fuzzy models. This chapter lays the foundation for all identification methods of the book.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/04-identification-from-least-squares-to.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li class='current'><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 4</span><br/><a id="x9-1040004"></a>Identification: from least squares to prior knowledge</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Part II turns data and knowledge into fuzzy models. This chapter lays the
+foundation for all identification methods of the book. It first states the
+identification problem in the general form used in system identification
+[<a id="x9-104001"></a><a href="bibliography.html#cite.0@ljung:1999">14</a>]: a set of data, a set of candidate models, a criterion that measures
+how well a model explains the data, and the estimate that minimizes
+the criterion. It then solves the problem for models that are linear in
+their parameters, which gives the method of least squares, and states
+the general nonlinear problem. Fuzzy models sit in between: with fixed
+antecedents they are linear in their consequent parameters, which can
+therefore be estimated in one step, either globally, for the best fit of the
+whole model, or locally, rule by rule, for rules that keep their meaning.
+Both are derived, implemented by hand and compared on examples. The
+recursive version of least squares follows. Only then, once the unconstrained
+methods are understood, does the chapter add prior knowledge: stability,
+gains, settling times, steady states, structure and monotonicity become
+linear constraints, and identification becomes a quadratic program. The
+antecedents themselves, the fuzzy sets and the rules, are the subject of
+Chapter <a href="05-antecedents-partitions-clusters-and-model.html#x10-1260005">5<!-- tex4ht:ref: ch:antecedents  --></a>.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">4.1   </span> <a id="x9-1050004.1"></a>The identification problem</h3>
+<!-- l. 7 --><p class="noindent"><span class="paragraphHead"><a id="x9-106000"></a><span class="ec-lmbx-10x-x-109">The ingredients.</span></span>
+   System identification builds a mathematical model of a dynamic system from
+observed data. Following Ljung [<a id="x9-106001"></a><a href="bibliography.html#cite.0@ljung:1999">14</a>], it has four ingredients.
+     </p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem"><span class="ec-lmbx-10x-x-109">The data. </span>A record <!-- l. 9 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>Z</mi></mrow><mrow><mi>N</mi></mrow></msup></math>
+     of the input–output pairs <!-- l. 9 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+     <!-- l. 9 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+     <!-- l. 9 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>N</mi></mrow></math>,
+     obtained from normal operation or from a dedicated experiment.
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem"><span class="ec-lmbx-10x-x-109">The model set. </span>A family of candidate models parameterized by a
+     vector <!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></math>,
+     written as <span class="ec-lmri-10x-x-109">predictors</span>: a model is a rule that computes the output from
+     past data, <!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-rel" stretchy="false">|</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>g</mi><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow></math>,
+     where <!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     is the regressor of Chapter <a href="03-dynamic-models-from-linear-to.html#x7-650003">3<!-- tex4ht:ref: ch:dynamic  --></a>. The structure of <!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>g</mi></math>,
+     the choice of the regressors and the number of parameters define the
+     model set; for a fuzzy model they include the scheduling variables, the
+     rules and the form of the consequents.
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem"><span class="ec-lmbx-10x-x-109">The criterion. </span>A measure of how well a model explains the
+     data. Almost always it is built from the <span class="ec-lmri-10x-x-109">prediction errors</span>
+<!-- l. 11 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>𝜀</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-rel" stretchy="false">|</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+     the parts of the output the model cannot explain, and the most common
+     choice is the mean squared error <table class="equation"><tr><td>
+<!-- l. 12 --><p class="noindent">
+</p><!-- l. 12 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-106005r1"></mstyle><!-- endlabel --><msub><mrow><mi>V</mi> </mrow><mrow><mi>N</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mi>N</mi></mrow></mfrac><munderover accent="false" accentunder="false"><mrow><mo>∑</mo>
+</mrow><mrow><mi>k</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><mi>𝜀</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.1)</td></tr></table>
+</dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem"><span class="ec-lmbx-10x-x-109">The estimate. </span>The parameter vector that minimizes the criterion,
+     <!-- l. 15 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi>N</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> arg</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><munder class="msub"><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></munder><msub><mrow><mi>V</mi> </mrow><mrow><mi>N</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.</dd></dl>
+<!-- l. 17 --><p class="noindent">The estimate is then <span class="ec-lmri-10x-x-109">validated</span>: the model is tested on data not used for the
+estimation, in the way it will be used (for control, in simulation, example <a href="03-dynamic-models-from-linear-to.html#x7-74002r2">3.2</a>),
+and checked against what is known about the process. If it fails, the
+model set, the data or the criterion is changed, and the loop is repeated
+(fig. <a href="#x9-106007r1">4.1</a>).
+</p>
+<figure class="figure">
+<!-- l. 21 --><p class="noindent"><img alt="Figure 4.1" src="main_web34x.svg"/>
+<a id="x9-106007r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.1.   </span></span><span class="content"><span class="ec-lmr-10">The   system   identification   loop.   Prior   knowledge   shapes   the
+experiment, the model set and the criterion; the estimate minimizes the criterion;
+validation decides whether the loop is repeated.</span>
+</span></figcaption><!-- tex4ht:label?: x9-106007r1  -->
+</figure>
+<!-- l. 45 --><p class="noindent"><span class="paragraphHead"><a id="x9-107000"></a><span class="ec-lmbx-10x-x-109">The information available.</span></span>
+   The three sources of information of Chapter <a href="01-control-models-and-fuzzy-systems.html#x5-140001">1<!-- tex4ht:ref: ch:introduction  --></a> enter at
+different points of the loop. Measured data enter through
+<!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>Z</mi></mrow><mrow><mi>N</mi></mrow></msup></math>.
+Physical and expert knowledge shape the model set (which regressors,
+which scheduling variables, which structure) and, as this chapter shows,
+can also restrict the parameters directly. Identification data rarely cover
+all operating regions, and in the regions they cover the excitation may
+be weak: the process was kept near a few set points, the inputs moved
+little, feedback made inputs and outputs correlated. A model that only
+minimizes the criterion may then fit the data but contradict what is
+known about the process: unstable local dynamics, gains of the wrong
+sign, a non-monotonic steady state. The goal of this chapter is therefore,
+in the end, to <span class="ec-lmri-10x-x-109">fit the data as well as possible, subject to what we know</span>
+[<a id="x9-107001"></a><a href="bibliography.html#cite.0@abonyi:2000:prior">23</a>].
+</p>
+<!-- l. 47 --><p class="noindent"><span class="paragraphHead"><a id="x9-108000"></a><span class="ec-lmbx-10x-x-109">Designing the experiment.</span></span>
+   The data should excite the process over the whole operating range and
+at the frequencies the controller will act on. For nonlinear processes a
+common choice is the amplitude-modulated pseudo-random binary signal
+(APRBS): steps of random amplitude held for random times (fig. <a href="#x9-108001r2">4.2</a>).
+Short holds excite the fast dynamics, long holds let the process settle
+and reveal the steady state; the random amplitudes cover the operating
+range. Every example of the book that generates data uses a signal of this
+kind.
+</p>
+<figure class="figure">
+<!-- l. 51 --><p class="noindent"><img alt="Figure 4.2" src="main_web35x.svg"/>
+<a id="x9-108001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.2.  </span></span><span class="content"><span class="ec-lmr-10">An  amplitude-modulated  pseudo-random  binary  signal  (APRBS)
+excites a nonlinear process at different operating points and frequencies.</span>
+</span></figcaption><!-- tex4ht:label?: x9-108001r2  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">4.2   </span> <a id="x9-1090004.2"></a>Linear regression and least squares</h3>
+<!-- l. 67 --><p class="noindent"><span class="paragraphHead"><a id="x9-110000"></a><span class="ec-lmbx-10x-x-109">The linear regression.</span></span>
+   The simplest and most important model sets are linear in their parameters:
+</p><table class="equation"><tr><td>
+<!-- l. 68 --><p class="indent">
+</p><!-- l. 68 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-110001r2"></mstyle><!-- endlabel --><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-rel" stretchy="false">|</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.2)</td></tr></table>
+<!-- l. 71 --><p class="indent">   The ARX model of Chapter <a href="03-dynamic-models-from-linear-to.html#x7-650003">3<!-- tex4ht:ref: ch:dynamic  --></a> is of this form, with the
+regressor of past outputs and inputs and the parameter vector
+<!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>a</mi></mrow><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>b</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>b</mi></mrow><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math>; a
+constant term is included by appending a one to the regressor. The word
+“linear” refers to the parameters, not to the data: the regressor may
+contain any fixed nonlinear functions of past data, as it will for fuzzy
+models.
+</p>
+<!-- l. 73 --><p class="noindent"><span class="paragraphHead"><a id="x9-111000"></a><span class="ec-lmbx-10x-x-109">The least-squares estimate.</span></span>
+   Stacking the <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>
+samples row by row gives the output vector
+<!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math> and the
+regression matrix <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></math>
+with rows <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math>.
+                                                                     
+
+                                                                     
+The criterion (<a href="#x9-106005r1">4.1<!-- tex4ht:ref: eq:criterion  --></a>) becomes a quadratic function of
+<!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></math>,
+</p><table class="equation"><tr><td>
+<!-- l. 74 --><p class="indent">
+</p><!-- l. 74 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-111001r3"></mstyle><!-- endlabel --><msub><mrow><mi>V</mi> </mrow><mrow><mi>N</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mi>N</mi></mrow></mfrac><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mi>N</mi></mrow></mfrac><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msup><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><msup><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo><msup><mrow> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.3)</td></tr></table>
+<!-- l. 77 --><p class="indent">   Setting its gradient to zero gives the <span class="ec-lmri-10x-x-109">normal equations </span>and their solution, the
+least-squares estimate, </p><table class="equation"><tr><td>
+<!-- l. 78 --><p class="indent">
+</p><!-- l. 78 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-111002r4"></mstyle><!-- endlabel --><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mspace class="thinspace" width="0.17em"></mspace><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo><msup><mrow> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo><msup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.4)</td></tr></table>
+<!-- l. 81 --><p class="indent">   Geometrically, <!-- l. 81 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover></mrow></math>
+is the orthogonal projection of the output vector onto the space spanned by the columns
+of <!-- l. 81 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></math>: the
+residual <!-- l. 81 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover></mrow></math>
+is orthogonal to every regressor. No iteration is needed, and the minimum is unique
+if <!-- l. 81 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></math> has
+full column rank.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 83 --><p class="noindent"><span class="paragraphHead"><a id="x9-112000"></a><span class="ec-lmbx-10x-x-109">Properties.</span></span>
+   If the data were generated by <!-- l. 83 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+with white noise <!-- l. 83 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi></math>
+of variance <!-- l. 83 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>σ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>,
+uncorrelated with the regressors, the estimate is unbiased,
+<!-- l. 83 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>E</mi></mstyle><mspace class="thinspace" width="0.17em"></mspace><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mn>0</mn></mrow></msub></mrow></math>, and
+its covariance is </p><table class="equation"><tr><td>
+<!-- l. 84 --><p class="indent">
+</p><!-- l. 84 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-112001r5"></mstyle><!-- endlabel --><mstyle mathvariant="normal"><mi>Cov</mi></mstyle><mspace class="thinspace" width="0.17em"></mspace><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>σ</mi></mrow><mrow><mn>2</mn></mrow></msup><msup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.5)</td></tr></table>
+<!-- l. 87 --><p class="indent">   The matrix <!-- l. 87 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow></math>
+measures the information the data contain about each direction of the parameter
+space. If the input did not move enough, some combination of parameters is poorly
+determined, <!-- l. 87 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow></math>
+is nearly singular, and the estimate is uncertain in that direction; this is the
+formal meaning of <span class="ec-lmri-10x-x-109">persistent excitation</span>. The covariance will return in the
+recursive estimate and in the use of prior knowledge. Two caveats matter for
+dynamic models: when the noise is not white (ARMAX, output error), the past
+outputs in the regressor are correlated with the noise and the ARX estimate is
+biased; and when the data come from a closed loop, the input is correlated with
+past noise through the controller.
+</p>
+<!-- l. 89 --><p class="noindent"><span class="paragraphHead"><a id="x9-113000"></a><span class="ec-lmbx-10x-x-109">Weighted least squares.</span></span>
+   If the samples deserve different confidence, the criterion weights them,
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>k</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi>k</mi></mrow></msub><mi>𝜀</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo><msubsup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow><mn>2</mn></mrow></msubsup></mrow></math> with
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> diag</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>w</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mtext class="qopname">…</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>w</mi></mrow><mrow><mi>N</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, and the
+                                                                     
+
+                                                                     
+estimate is <!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>W</mi></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>W</mi></mstyle><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow></math>.
+Weighted least squares is the key to the local estimation of fuzzy models
+below.
+<a id="x9-113001r1"></a>
+</p><!-- l. 91 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 4.1: A local ARX model of the two-tank process (first
+edition, Example 4.1)</span>
+</p><!-- l. 92 --><p class="indent">   A second-order ARX model of the two-tank process is identified from small
+steps around an operating point. The regressors are built, a column of ones is
+appended for the constant term, and the normal equations (<a href="#x9-111002r4">4.4<!-- tex4ht:ref: eq:ls  --></a>) are solved:
+</p><!-- l. 93 --><pre class="lstinputlisting" id="listing-21"><span class="label"><a id="x9-113003r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Phi</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">target, lag = make_regressors(y, u, na=2, nb=1, nk=1)</span> 
+</span><span class="label"><a id="x9-113004r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.column_stack([Phi, np.ones(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">Phi</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span> 
+<span class="label"><a id="x9-113005r33"></a></span><span style="color:#000000"><span class="ec-lmtt-9">theta</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.linalg.solve(X.T @ X, X.T @ target[:, 0])</span> 
+</span><span class="label"><a id="x9-113006r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">arx</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= ARXModel(A=theta[:2], B=theta[2:3], c=theta[3], nk=1)</span> 
+</span><span class="label"><a id="x9-113007r35"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">one Gauss-Newton step from an arbitrary point gives the same estimate</span> 
+</span><span class="label"><a id="x9-113008r36"></a></span><span style="color:#000000"><span class="ec-lmtt-9">theta0</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= rng.normal(size=4)</span> 
+</span><span class="label"><a id="x9-113009r37"></a></span><span style="color:#000000"><span class="ec-lmtt-9">theta_gn</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= theta0 + np.linalg.solve(</span> 
+</span><span class="label"><a id="x9-113010r38"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">X.T @ X, X.T @ (target[:, 0] - X @ theta0)</span> 
+</span><span class="label"><a id="x9-113011r39"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-113012r40"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-113013r41"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">theta</span></span><span style="color:#008662"> <span class="ec-lmtt-9">="</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-113014r42"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">theta</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">5),</span> 
+</span><span class="label"><a id="x9-113015r43"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">|GN - LS| ="</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-113016r44"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">float</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">abs</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">theta_gn</span></span><span style="color:#000000"> <span class="ec-lmtt-9">- theta))),</span> 
+</span><span class="label"><a id="x9-113017r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-113018r46"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">static</span></span><span style="color:#008662"> <span class="ec-lmtt-9">gain of the ARX model:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">float</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">arx</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">dcgain</span></span><span style="color:#000000"><span class="ec-lmtt-9">[0,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">0]))</span></span>
+   </pre>
+<!-- l. 94 --><p class="noindent">The estimated model has the static gain
+<!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6.282</mn></mrow></math>; the
+gain of the analytic linearization of the process at the operating point is
+<!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6.325</mn></mrow></math>
+(fig. <a href="#x9-113021r3">4.3</a>). The code also shows that one Gauss–Newton step from an arbitrary
+starting point lands exactly on the least-squares estimate: for a model
+linear in its parameters, the quadratic criterion is minimized in one step.
+Near one operating point, least squares and a linear model are all one
+needs.
+</p><!-- l. 95 --><p class="noindent"><img alt="" class="exfig" src="figures/03_prior_knowledge/plot_01_arx_least_squares_1.png"/>
+<a id="x9-113021r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.3. </span></span><span class="content"><span class="ec-lmr-10">A linear ARX model identified by least squares around an operating
+point reproduces the small-signal behavior of the two-tank process.</span>
+</span></figcaption><!-- tex4ht:label?: x9-113021r3  -->
+<!-- l. 98 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">4.3   </span> <a id="x9-1140004.3"></a>The nonlinear identification problem</h3>
+<!-- l. 99 --><p class="noindent">When the predictor is a nonlinear function of the parameters,
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-rel" stretchy="false">|</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>g</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+the criterion (<a href="#x9-106005r1">4.1<!-- tex4ht:ref: eq:criterion  --></a>) is no longer quadratic, and its minimum has no
+                                                                     
+
+                                                                     
+closed form. It is found by iterative optimization. The Gauss–Newton
+method linearizes the predictor around the current estimate,
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≈</mo><mi>g</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="bold"><mi>J</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></math> with the
+gradient <!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>J</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi mathvariant="italic">∂g</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>∂</mi><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></math>,
+solves the resulting linear least-squares problem for the step
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></math>, and
+repeats. Nonlinear identification therefore needs a starting point, may converge
+to a local minimum, and costs many evaluations of the model; neural networks
+are trained this way.
+</p><!-- l. 101 --><p class="indent">   A fuzzy model has two kinds of parameters (fig. <a href="#x9-114001r4">4.4</a>). The parameters of the
+<span class="ec-lmri-10x-x-109">antecedents</span>, the centers and widths of the membership functions, enter the
+predictor nonlinearly. The parameters of the <span class="ec-lmri-10x-x-109">consequents </span>enter linearly (<a href="02-fuzzy-systems-and-their-python.html#x6-54001r6">2.6<!-- tex4ht:ref: eq:ts-linear  --></a>). The
+problem is therefore <span class="ec-lmri-10x-x-109">separable</span>: for fixed antecedents the consequents follow from
+linear least squares in one step. Almost all identification methods for fuzzy
+models exploit this. They determine the antecedents first, from knowledge, by
+partitioning the operating range or by clustering the data (Chapter <a href="05-antecedents-partitions-clusters-and-model.html#x10-1260005">5<!-- tex4ht:ref: ch:antecedents  --></a>), and then
+estimate the consequents as described in the rest of this chapter. The two steps
+can be alternated, or all parameters can be refined together by gradient methods
+(Chapter <a href="09-evolving-and-gradient-trained-takagi.html#x14-1860009">9<!-- tex4ht:ref: ch:online  --></a>).
+</p>
+<figure class="figure">
+<!-- l. 105 --><p class="noindent"><img alt="Figure 4.4" src="main_web36x.svg"/>
+<a id="x9-114001r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.4.       </span></span><span class="content"><span class="ec-lmr-10">The       separable       structure       of       fuzzy       model
+identification. Once the antecedents are fixed, the normalized degrees of fulfillment</span>
+<!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-10">are known numbers for every sample, and the consequents are estimated by linear
+least squares.</span>
+</span></figcaption><!-- tex4ht:label?: x9-114001r4  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">4.4   </span> <a id="x9-1150004.4"></a>Least squares for fuzzy models: global and local</h3>
+<!-- l. 122 --><p class="noindent">
+</p>
+<h4 class="likesubsectionHead"><a id="x9-116000"></a>The regression form</h4>
+<!-- l. 123 --><p class="noindent">Let the antecedents be fixed, so that the normalized degrees of fulfillment
+<!-- l. 123 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>z</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+are known numbers for every sample. Write the extended regressor
+<!-- l. 123 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mspace class="nbsp" width="0.33em"></mspace><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math> and the consequent
+parameters of rule <!-- l. 123 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+as <!-- l. 123 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math>
+(the coefficients of the local model and its offset). The model output (<a href="02-fuzzy-systems-and-their-python.html#x6-54001r6">2.6<!-- tex4ht:ref: eq:ts-linear  --></a>) is
+</p><table class="equation"><tr><td>
+<!-- l. 124 --><p class="indent">
+</p><!-- l. 124 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-116001r6"></mstyle><!-- endlabel --><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>c</mi></mrow></munderover><msub><mrow><mi>β</mi></mrow><mrow>
+<mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow>
+<mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">[</mo><mrow><msub><mrow><mi>β</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mspace class="nbsp" width="0.33em"></mspace><mo class="MathClass-rel" stretchy="false">⋯</mo><mspace class="nbsp" width="0.33em"></mspace><msub><mrow><mi>β</mi></mrow><mrow>
+<mi>c</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">]</mo></mrow><mspace class="thinspace" width="0.17em"></mspace><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.6)</td></tr></table>
+<!-- l. 127 --><p class="indent">   with the stacked parameter vector
+<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><msubsup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mn>1</mn></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msubsup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mi>c</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math>. This
+is a linear regression (<a href="#x9-110001r2">4.2<!-- tex4ht:ref: eq:linreg  --></a>) with a larger regressor, in which each block is the
+original regressor weighted by the degree of fulfillment of one rule. Stacking the
+<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>
+samples row by row gives the regression matrix
+<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mi>g</mi></mrow></msub></math>
+(fig. <a href="#x9-116002r5">4.5</a>).
+                                                                     
+
+                                                                     
+</p>
+<figure class="figure">
+<!-- l. 131 --><p class="noindent"><img alt="Figure 4.5" src="main_web37x.svg"/>
+<a id="x9-116002r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.5. </span></span><span class="content"><span class="ec-lmr-10">The regression matrix of global least squares for three rules: each
+block of columns is the extended regressor weighted by the degree of fulfillment of
+one rule.</span>
+</span></figcaption><!-- tex4ht:label?: x9-116002r5  -->
+</figure>
+<h4 class="likesubsectionHead"><a id="x9-117000"></a>Global least squares</h4>
+<!-- l. 154 --><p class="noindent">Global least squares minimizes the prediction error of the whole model,
+</p><table class="equation"><tr><td>
+<!-- l. 155 --><p class="indent">
+</p><!-- l. 155 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-117001r7"></mstyle><!-- endlabel --><msub><mrow><mi>J</mi></mrow><mrow><mi>g</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>k</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><msup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.61em">(</mo><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><munder class="msub"><mrow><mtext>∑</mtext></mrow><mrow>
+<mi>i</mi></mrow></munder><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow>
+<mi>i</mi></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.61em">)</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow>
+<mi>g</mi></mrow></msub><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.7)</td></tr></table>
+<!-- l. 158 --><p class="indent">   with the solution <!-- l. 158 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mi>g</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mi>g</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><msubsup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mi>g</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow></math>.
+All rules are estimated together, and they cooperate: where two rules overlap, the
+data can be explained by many combinations of their parameters, and
+the estimate picks the combination that fits best, regardless of what
+each rule means alone. The result is the most accurate model the
+antecedents allow, with rules that are basis functions rather than local
+models (the global interpretation of Section <a href="02-fuzzy-systems-and-their-python.html#x6-570002.9">2.9<!-- tex4ht:ref: sec:local-global  --></a>). Since the regressor has
+<!-- l. 158 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> times
+as many columns as the local model, global estimation also needs more data and
+is more sensitive to poorly excited regions.
+</p><!-- l. 160 --><p class="noindent">
+</p>
+<h4 class="likesubsectionHead"><a id="x9-118000"></a>Local (weighted) least squares</h4>
+<!-- l. 161 --><p class="noindent">Local least squares fits every rule as a local model of the data in its own region,
+weighted by its degree of fulfillment: </p><table class="equation"><tr><td>
+<!-- l. 162 --><p class="indent">
+</p><!-- l. 162 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-118001r8"></mstyle><!-- endlabel --><msub><mrow><mi>J</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>c</mi></mrow></munderover><munderover accent="false" accentunder="false"><mrow><mtext> ∑</mtext></mrow><mrow>
+<mi>k</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><msub><mrow><mi>β</mi></mrow><mrow>
+<mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><msup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow>
+<mi>i</mi></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.8)</td></tr></table>
+<!-- l. 165 --><p class="indent">   The problem decouples into <!-- l. 165 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math>
+separate weighted least-squares problems, </p><table class="equation"><tr><td>
+<!-- l. 166 --><p class="indent">
+</p><!-- l. 166 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-118002r9"></mstyle><!-- endlabel --><msub><mrow><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msubsup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow>
+<mi>i</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mi>e</mi></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><msubsup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow>
+<mi>e</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow>
+<mi>i</mi></mrow></msub><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> diag</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mtext class="qopname">…</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.9)</td></tr></table>
+<!-- l. 169 --><p class="indent">   each of the size of the local model. Each rule is fitted as if it were alone, to
+the data it is responsible for: samples deep in its region count fully, samples at
+its border count little, samples outside not at all. The rule therefore
+approximates the local behavior of the process, its local linearization, and the
+model may be read and linearized in the LPV way. The price is a larger
+output error, because the rules do not compensate each other where they
+overlap.
+</p>
+<!-- l. 171 --><p class="noindent"><span class="paragraphHead"><a id="x9-119000"></a><span class="ec-lmbx-10x-x-109">Combined objective.</span></span>
+   The two can be mixed, <!-- l. 171 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>ω</mi><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mi>J</mi></mrow><mrow><mi>g</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>ω</mi><msub><mrow><mi>J</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></math>
+with <!-- l. 171 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>ω</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>1</mn></mrow></math>,
+trading accuracy for interpretability.
+<a id="x9-119001r2"></a>
+</p><!-- l. 173 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 4.2: Global and local least squares, by hand and with the
+                                                                     
+
+                                                                     
+package</span>
+</p><!-- l. 174 --><p class="indent">   The function <!-- l. 174 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn><mtext class="qopname">tanh</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>x</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.3</mn><mi>x</mi></mrow></math>
+is modeled with four rules on a Ruspini partition with peaks at
+<!-- l. 174 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn></mrow></math> from
+300 noisy samples. The normalized degrees of fulfillment are computed, and both
+estimates are obtained directly from (<a href="#x9-117001r7">4.7<!-- tex4ht:ref: eq:global  --></a>) and (<a href="#x9-118002r9">4.9<!-- tex4ht:ref: eq:local-solution  --></a>):  </p><!-- l. 175 --><pre class="lstinputlisting" id="listing-22"><span class="label"><a id="x9-119003r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">peaks</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array([-3.0, -1.0, 1.0, 3.0])</span> 
+</span><span class="label"><a id="x9-119004r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">var</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= LinguisticVariable.ruspini(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">x</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">peaks)</span> 
+</span><span class="label"><a id="x9-119005r46"></a></span><span style="color:#000000"><span class="ec-lmtt-9">B</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= var.membership(x)</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">N x c degrees beta_i(k)</span> 
+</span><span class="label"><a id="x9-119006r47"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Xe</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.column_stack([x, np.ones_like(x)])</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">regressor [x, 1]</span> 
+</span><span class="label"><a id="x9-119007r48"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">global LS: one regression, weighted regressors</span> 
+</span><span class="label"><a id="x9-119008r49"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Phi_g</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.hstack([B[:, [i]] * Xe</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">peaks</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span> 
+<span class="label"><a id="x9-119009r50"></a></span><span style="color:#000000"><span class="ec-lmtt-9">theta_g</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.linalg.lstsq(Phi_g, y, rcond=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[0].</span></span><span style="color:#000000"><span class="ec-lmtt-9">reshape</span></span><span style="color:#000000"><span class="ec-lmtt-9">(-1,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2)</span> 
+</span><span class="label"><a id="x9-119010r51"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">local LS: one weighted regression per rule</span> 
+</span><span class="label"><a id="x9-119011r52"></a></span><span style="color:#000000"><span class="ec-lmtt-9">theta_l</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array(</span> 
+</span><span class="label"><a id="x9-119012r53"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x9-119013r54"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">np.linalg.lstsq(</span> 
+</span><span class="label"><a id="x9-119014r55"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">Xe * np.sqrt(B[:, [i]]), y * np.sqrt(B[:, i]), rcond=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span> 
+<span class="label"><a id="x9-119015r56"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)[0]</span> 
+</span><span class="label"><a id="x9-119016r57"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">peaks</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-119017r58"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">]</span> 
+</span><span class="label"><a id="x9-119018r59"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-119019r60"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">slopes</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">global:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">theta_g</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">0], 2))</span> 
+</span><span class="label"><a id="x9-119020r61"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">slopes</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">local: "</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">theta_l</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">0], 2))</span> 
+</span><span class="label"><a id="x9-119021r62"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">tangents</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662">      <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">df</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">peaks</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2))</span></span>
+   </pre>
+<!-- l. 176 --><p class="noindent">The global estimate has the slopes <!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.88</mn></mrow></math>,
+<!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.05</mn></mrow></math>,
+<!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.06</mn></mrow></math>,
+<!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.83</mn></mrow></math> at the four peaks,
+the local estimate <!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.45</mn></mrow></math>,
+<!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.28</mn></mrow></math>,
+<!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.21</mn></mrow></math>,
+<!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.43</mn></mrow></math>, and the true
+tangents are <!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.32</mn></mrow></math>,
+<!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.14</mn></mrow></math>,
+<!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.14</mn></mrow></math>,
+<!-- l. 176 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.32</mn></mrow></math>: the
+local rules follow the curve, the global rules level it out. The package computes
+the same numbers:  </p><!-- l. 177 --><pre class="lstinputlisting" id="listing-23"><span class="label"><a id="x9-119025r66"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ant</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= RuleAntecedent([var])</span> 
+</span><span class="label"><a id="x9-119026r67"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x9-119027r68"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">est: TSModel(antecedent=ant, estimation=est).fit(x[:,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">y)</span> 
+</span><span class="label"><a id="x9-119028r69"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">est</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">local</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-119029r70"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x9-119030r71"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">est, theta</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">((</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">theta_g), (</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">local</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">theta_l)):</span> 
+</span><span class="label"><a id="x9-119031r72"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">m = models[est]</span> 
+</span><span class="label"><a id="x9-119032r73"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">same = np.allclose(m.coef_[:, 0, 0], theta[:, 0])</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">and</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.allclose(</span> 
+</span><span class="label"><a id="x9-119033r74"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">m.intercept_[:, 0], theta[:, 1]</span> 
+</span><span class="label"><a id="x9-119034r75"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x9-119035r76"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rmse = np.sqrt(np.mean((m.predict(x[:,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"> <span class="ec-lmtt-9">- y) ** 2))</span> 
+</span><span class="label"><a id="x9-119036r77"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">est</span></span><span style="color:#008662"><span class="ec-lmtt-9">}:</span></span><span style="color:#008662"> <span class="ec-lmtt-9">same as by hand: {same}, output RMSE {rmse:.4f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 178 --><p class="noindent">The global model fits the function better (error
+<!-- l. 178 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.04895</mn></mrow></math> against
+<!-- l. 178 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2091</mn></mrow></math>),
+but the slopes of its rules are wrong (slope error
+<!-- l. 178 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.3808</mn></mrow></math> against
+<!-- l. 178 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1136</mn></mrow></math>,
+fig. <a href="#x9-119039r6">4.6</a>). If the model is only used to predict, the global estimate is better; if its
+rules are read, constrained or used as local linear models by a controller, the local
+estimate is the right one. The local interpretation of the rules is a property of the
+                                                                     
+
+                                                                     
+estimation, not of the model structure.
+</p><!-- l. 179 --><p class="noindent"><img alt="" class="exfig" src="figures/03_prior_knowledge/plot_00_global_local_ls_1.png"/>
+<a id="x9-119039r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.6. </span></span><span class="content"><span class="ec-lmr-10">Global and local least squares. (a) The four normalized degrees of
+fulfillment. (b) The globally estimated model: a good fit, but rules (solid) that
+differ from the tangents (dotted). (c) The locally estimated model: rules close to
+the tangents, a larger output error between them.</span>
+</span></figcaption><!-- tex4ht:label?: x9-119039r6  -->
+<!-- l. 182 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">4.5   </span> <a id="x9-1200004.5"></a>Recursive least squares</h3>
+<!-- l. 183 --><p class="noindent">When the model must follow a changing process, or data arrive one sample at a
+time, the estimate is updated at every sample instead of being recomputed from all
+data. Recursive least squares (RLS) does this exactly: it propagates the estimate
+<!-- l. 183 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow></msub></math> and the
+matrix <!-- l. 183 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub></math>,
+proportional to its covariance (<a href="#x9-112001r5">4.5<!-- tex4ht:ref: eq:ls-cov  --></a>), with a forgetting factor
+<!-- l. 183 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>f</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>1</mn></mrow></math>:
+</p><table class="equation"><tr><td>
+<!-- l. 184 --><p class="indent">
+</p><!-- l. 184 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-120001r10"></mstyle><!-- endlabel --><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><mfrac><mrow><msub><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow></msub><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msub><mrow><mi>y</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msubsup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow>
+<mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>f</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo><msubsup><mrow> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow></msub></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>f</mi></mrow></msub></mrow></mfrac><mrow><mo class="MathClass-open" fence="true" mathsize="1.61em">(</mo><mrow><msub><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><mfrac><mrow><msub><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow></msub><msubsup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub></mrow>
+<mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>f</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo><msubsup><mrow> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>k</mi></mrow></msub></mrow></mfrac></mrow><mo class="MathClass-close" fence="true" mathsize="1.61em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.10)</td></tr></table>
+<!-- l. 188 --><p class="indent">   The update corrects the previous estimate in proportion to
+the new prediction error; the gain is large in the directions where
+<!-- l. 188 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>P</mi></mstyle></math>
+is large, that is, where the parameters are still uncertain. With
+                                                                     
+
+                                                                     
+<!-- l. 188 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>f</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math> and a
+large initial <!-- l. 188 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mn>0</mn></mrow></msub></math>
+the recursion gives the same result as batch least squares. With
+<!-- l. 188 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>f</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mn>1</mn></mrow></math> old data
+are discounted geometrically, and the estimator effectively remembers the last
+<!-- l. 188 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>λ</mi></mrow><mrow><mi>f</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> samples. For
+fuzzy models RLS runs on the regressor (<a href="#x9-116001r6">4.6<!-- tex4ht:ref: eq:ts-regression  --></a>) of the global objective, or once per rule with
+the weights <!-- l. 188 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>β</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+for the local objective.
+<a id="x9-120002r3"></a>
+</p><!-- l. 190 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 4.3: Following a change of gain</span>
+</p><!-- l. 191 --><p class="indent">   The first-order process <!-- l. 191 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.8</mn><mspace class="thinspace" width="0.17em"></mspace><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>b</mi><mspace class="thinspace" width="0.17em"></mspace><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+doubles its gain at <!-- l. 191 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>400</mn></mrow></math>,
+<!-- l. 191 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi></math>
+changing from 0.2 to 0.4. RLS is run sample by sample, written out as (<a href="#x9-120001r10">4.10<!-- tex4ht:ref: eq:rls  --></a>) and
+checked against the package function:  </p><!-- l. 192 --><pre class="lstinputlisting" id="listing-24"><span class="label"><a id="x9-120004r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Phi</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.column_stack([y[:-1], u[:-1]])</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">[y(k-1), u(k-1)]</span> 
+</span><span class="label"><a id="x9-120005r33"></a></span><span style="color:#000000"><span class="ec-lmtt-9">t</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= y[1:]</span> 
+</span><span class="label"><a id="x9-120006r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">history</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x9-120007r35"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">lam</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(1.0, 0.98):</span> 
+</span><span class="label"><a id="x9-120008r36"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">theta, P = np.zeros(2), 1e4 * np.eye(2)</span> 
+</span><span class="label"><a id="x9-120009r37"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">est = []</span> 
+</span><span class="label"><a id="x9-120010r38"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">phi, tk</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">zip</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">Phi</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t):</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">one update per sample</span> 
+</span><span class="label"><a id="x9-120011r39"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">Pphi = P @ phi</span> 
+</span><span class="label"><a id="x9-120012r40"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">gain = Pphi / (lam + phi @ Pphi)</span> 
+</span><span class="label"><a id="x9-120013r41"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">theta = theta + gain * (tk - phi @ theta)</span> 
+</span><span class="label"><a id="x9-120014r42"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">P = (P - np.outer(gain, Pphi)) / lam</span> 
+</span><span class="label"><a id="x9-120015r43"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">est.append(theta.copy())</span> 
+</span><span class="label"><a id="x9-120016r44"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">history[lam] = np.array(est)</span> 
+</span><span class="label"><a id="x9-120017r45"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">ref, _ = recursive_least_squares(</span> 
+</span><span class="label"><a id="x9-120018r46"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">Phi, t, forgetting=lam, theta0=np.zeros(2), P0=1e4</span> 
+</span><span class="label"><a id="x9-120019r47"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x9-120020r48"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-120021r49"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">lambda</span></span><span style="color:#008662"><span class="ec-lmtt-9">={</span></span><span style="color:#008662"><span class="ec-lmtt-9">lam</span></span><span style="color:#008662"><span class="ec-lmtt-9">}:</span></span><span style="color:#008662"> <span class="ec-lmtt-9">a={theta[0]:.3f}, b={theta[1]:.3f}, "</span> 
+</span><span class="label"><a id="x9-120022r50"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">package</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{np.round(ref, 3)}"</span> 
+</span><span class="label"><a id="x9-120023r51"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 193 --><p class="noindent">Without forgetting the estimate of <!-- l. 193 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi></math>
+creeps towards the new value and reaches only
+<!-- l. 193 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2389</mn></mrow></math> after
+400 samples, because the old data still count as much as the new ones; with
+<!-- l. 193 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>f</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.98</mn></mrow></math> it
+reaches <!-- l. 193 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.4054</mn></mrow></math>
+within some fifty samples, at the price of more noise in the estimates
+(fig. <a href="#x9-120026r7">4.7</a>).
+</p><!-- l. 194 --><p class="noindent"><img alt="" class="exfig" src="figures/03_prior_knowledge/plot_06_recursive_ls_1.png"/>
+<a id="x9-120026r7"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.7.      </span></span><span class="content"><span class="ec-lmr-10">Recursive      least      squares      estimates      of      the      two
+parameters     of     a     first-order     process     whose     gain     doubles     at</span>
+<!-- l. 194 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>400</mn></mrow></math><span class="ec-lmr-10">,
+without and with forgetting.</span>
+</span></figcaption><!-- tex4ht:label?: x9-120026r7  -->
+<!-- l. 197 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">4.6   </span> <a id="x9-1210004.6"></a>Prior knowledge as linear constraints</h3>
+<!-- l. 198 --><p class="noindent">The methods so far use only data. Consider again the local SISO ARX model of
+rule <!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>,
+</p><table class="equation"><tr><td>
+<!-- l. 199 --><p class="indent">
+</p><!-- l. 199 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-121001r11"></mstyle><!-- endlabel --><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">+</mo><mo class="MathClass-rel" stretchy="false">⋯</mo><mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub></mrow></msub><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">+</mo><mo class="MathClass-rel" stretchy="false">⋯</mo><mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub></mrow></msub><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.11)</td></tr></table>
+<!-- l. 202 --><p class="indent">   with <!-- l. 202 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math>.
+The properties of Section <a href="03-dynamic-models-from-linear-to.html#x7-77000doc">3.4<!-- tex4ht:ref: sec:local-dynamics  --></a>, stability, gain, time constant and steady state, are
+functions of these parameters, and many of them can be written as linear
+inequalities (table <a href="#x9-121002r1">4.1</a>). This is what makes prior knowledge usable in
+identification: a linear inequality on the parameters keeps the estimation a
+convex problem.
+</p>
+<div class="table">
+<!-- l. 204 --><p class="indent"> </p><figure class="float">
+<a id="x9-121002r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 4.1.  </span></span><span class="content"><span class="ec-lmr-10">Prior  knowledge  and  the  corresponding  linear  constraints  on  the
+parameters of a local ARX model.</span> </span></figcaption><!-- tex4ht:label?: x9-121002r1  -->
+<table class="tabular" id="TBL-39"><colgroup id="TBL-39-1g"><col id="TBL-39-1"/><col id="TBL-39-2"/></colgroup><tr id="TBL-39-1-"><td class="td01" id="TBL-39-1-1" style="text-align:left;"><!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">knowledge</span> </p></td><td class="td10" id="TBL-39-1-2" style="text-align:left;"> <!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">linear
+  constraints
+  on</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math></p></td>
+</tr><tr id="TBL-39-2-"><td class="td01" id="TBL-39-2-1" style="text-align:left;"><!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">stability,</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math> </p></td><td class="td10" id="TBL-39-2-2" style="text-align:left;"> <!-- l. 219 --><p class="noindent"><!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mn>1</mn></mrow></math>
+<span class="ec-lmr-10">(with</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub></mrow></math><span class="ec-lmr-10">:
+  no
+  sign
+  changes)</span> </p></td>
+</tr><tr id="TBL-39-3-"><td class="td01" id="TBL-39-3-1" style="text-align:left;"><!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">stability,</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math> </p></td><td class="td10" id="TBL-39-3-2" style="text-align:left;"> <!-- l. 219 --><p class="noindent"><!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math><span class="ec-lmr-10">,</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mn>1</mn></mrow></math><span class="ec-lmr-10">,</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mn>1</mn></mrow></math></p></td>
+</tr><tr id="TBL-39-4-"><td class="td01" id="TBL-39-4-1" style="text-align:left;"><!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">sign
+of
+the
+gain</span> </p></td><td class="td10" id="TBL-39-4-2" style="text-align:left;"> <!-- l. 219 --><p class="noindent"><!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>0</mn></mrow></math>
+<span class="ec-lmr-10">(with
+  stability)</span> </p></td>
+</tr><tr id="TBL-39-5-"><td class="td01" id="TBL-39-5-1" style="text-align:left;"><!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">gain
+in</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> </p></td><td class="td10" id="TBL-39-5-2" style="text-align:left;"> <!-- l. 219 --><p class="noindent"><!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mo>∑</mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>0</mn></mrow></math><span class="ec-lmr-10">,</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mo>∑</mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>0</mn></mrow></math></p></td>
+</tr><tr id="TBL-39-6-"><td class="td01" id="TBL-39-6-1" style="text-align:left;"><!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">time
+constant
+in</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>T</mi></mrow><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>T</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo></mrow></math><span class="ec-lmr-10">,</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math> </p></td><td class="td10" id="TBL-39-6-2" style="text-align:left;"> <!-- l. 219 --><p class="noindent"><!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>T</mi></mrow><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></mrow></msup> <mo class="MathClass-rel" stretchy="false">≤</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">≤</mo><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>T</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></mrow></msup></mrow></math></p></td>
+</tr><tr id="TBL-39-7-"><td class="td01" id="TBL-39-7-1" style="text-align:left;"><!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">steady
+state</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>y</mi></mrow><mrow><mi>s</mi></mrow></msub></math>
+<span class="ec-lmr-10">at</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub></math> </p></td><td class="td10" id="TBL-39-7-2" style="text-align:left;"> <!-- l. 219 --><p class="noindent"><!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>y</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≤</mo><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub><msub><mrow><mo> ∑</mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≤</mo><msub><mrow><mi>y</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mo>∑</mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p> </td>
+</tr><tr id="TBL-39-8-"><td class="td01" id="TBL-39-8-1" style="text-align:left;"><!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">Hammerstein
+structure</span> </p></td><td class="td10" id="TBL-39-8-2" style="text-align:left;"> <!-- l. 219 --><p class="noindent"><!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>a</mi></mrow><mrow><mi>l</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub></mrow></math>
+<span class="ec-lmr-10">for
+  all
+  rules</span>
+<!-- l. 219 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>l</mi></mrow></math>
+<span class="ec-lmr-10">(equality)</span> </p></td>
+</tr><tr id="TBL-39-9-"><td class="td01" id="TBL-39-9-1" style="text-align:left;"><!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">monotone
+grid
+model</span> </p></td><td class="td10" id="TBL-39-9-2" style="text-align:left;"> <!-- l. 219 --><p class="noindent"><span class="ec-lmr-10">consequents
+  increase
+  along
+  the
+  terms
+  of
+  an
+  input</span> </p></td>
+</tr><tr id="TBL-39-10-"><td class="td01" id="TBL-39-10-1" style="text-align:left;"><!-- l. 219 --><p class="noindent"> </p></td></tr></table>
+</figure>
+</div>
+<dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Stability.</span> </dt><dd class="description">
+<!-- l. 223 --><p class="noindent"> For first-order models the strict Schur region is an open interval.
+     For  second-order  models  it  is  the  interior  of  a  triangle  in  the
+     <!-- l. 223 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     plane,  described  by  three  strict  linear  inequalities  (fig. <a href="#x9-124037r10">4.10</a>).  The
+     strictness matters: the closed triangle contains polynomials with a root
+     on the unit circle, for instance <!-- l. 223 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+     <!-- l. 223 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math>,
+     whose static gain <!-- l. 223 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>b</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mo>∑</mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     is undefined. <span class="ec-lmtt-10x-x-109">fuzzymbc </span>therefore imposes the inequalities with a small
+     margin (<span class="ec-lmtt-10x-x-109">stable="exact"</span>). For higher orders the stability region is
+     not convex. The first edition used linear inequalities obtained from the
+     bilinear transformation <!-- l. 223 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>s</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>s</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     and  from  a  shifted  polynomial  (<span class="ec-lmtt-10x-x-109">stable="book"</span>).  These  legacy
+     conditions  impose  additional  restrictions  and  may  admit  complex
+     poles; for orders above two they are not even sufficient (example <a href="#x9-124029r5">4.5</a>).
+     We use them as a screening step and check the roots of every fitted
+     polynomial explicitly (<span class="ec-lmtt-10x-x-109">rule_poles</span>). Stable local models do not make
+     the fuzzy model stable either: the interpolation of stable rules can be
+     unstable, and Section <a href="15-stability-analysis-and-parallel-distributed.html#x21-26400015.2">15.2<!-- tex4ht:ref: sec:quadratic-stability  --></a> gives the tools that do prove it.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Static gain.</span> </dt><dd class="description">
+<!-- l. 224 --><p class="noindent"> With stability, <!-- l. 224 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></mrow></math>,
+     so <!-- l. 224 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>K</mi></mrow><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">≤</mo><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mo>∑</mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≤</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></mrow></math>
+     becomes two linear inequalities after multiplication by the positive
+     denominator.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Settling time.</span> </dt><dd class="description">
+<!-- l. 225 --><p class="noindent"> For first-order models the pole is <!-- l. 225 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>T</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></msup></mrow></math>,
+     so bounds on the time constant are bounds on <!-- l. 225 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub></math>.
+     For  second-order  models  a  bound  on  the  pole  radius  gives  linear
+     conditions on <!-- l. 225 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Steady state.</span> </dt><dd class="description">
+<!-- l. 226 --><p class="noindent"> The equilibrium output of rule <!-- l. 226 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+     at the input <!-- l. 226 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub></math>
+                                                                     
+
+                                                                     
+     is <!-- l. 226 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>b</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>c</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mo>∑</mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>;
+     bounds on it are linear after multiplication by <!-- l. 226 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub></mrow></math>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Structure.</span> </dt><dd class="description">
+<!-- l. 227 --><p class="noindent"> A Hammerstein process has the same dynamics in every operating
+     point: the autoregressive coefficients of all rules are equal (equality
+     constraints).
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Monotonicity.</span> </dt><dd class="description">
+<!-- l. 228 --><p class="noindent"> In a zero-order grid model, neighboring consequents must increase (or
+     decrease) along an axis (<span class="ec-lmtt-10x-x-109">grid_monotonicity</span>); in a Delaunay model
+     the gradients of the simplices are bounded (Chapter <a href="06-fuzzy-models-with-multivariate-membership.html#x11-1500006">6<!-- tex4ht:ref: ch:mmf  --></a>).</p></dd></dl>
+<!-- l. 230 --><p class="noindent">Constraints may be <span class="ec-lmri-10x-x-109">global </span>(the same for every rule) or <span class="ec-lmri-10x-x-109">local</span>: the
+gain and the time constant of a tank grow with the level,
+<!-- l. 230 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi> <mo class="MathClass-rel" stretchy="false">∝</mo><msqrt><mrow><mi>h</mi></mrow></msqrt></mrow></math> and
+<!-- l. 230 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi> <mo class="MathClass-rel" stretchy="false">∝</mo><msqrt><mrow><mi>h</mi></mrow></msqrt></mrow></math>, so
+every rule gets its own interval, computed at the peak of its antecedent
+set.
+</p>
+<h3 class="sectionHead"><span class="titlemark">4.7   </span> <a id="x9-1220004.7"></a>Constrained estimation by quadratic programming</h3>
+<!-- l. 233 --><p class="noindent">With the constraints collected as <!-- l. 233 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>G</mi></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">≤</mo><mstyle mathvariant="bold"><mi>h</mi></mstyle></mrow></math>
+and <!-- l. 233 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>G</mi></mstyle></mrow><mrow><mi>e</mi></mrow></msub><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mstyle mathvariant="bold"><mi>h</mi></mstyle></mrow><mrow><mi>e</mi></mrow></msub></mrow></math>,
+the identification is the quadratic program </p><table class="equation"><tr><td>
+<!-- l. 234 --><p class="indent">
+</p><!-- l. 234 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-122001r12"></mstyle><!-- endlabel --><munder class="msub"><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></munder><mspace class="nbsp" width="0.33em"></mspace><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><msup><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mspace class="quad" width="1em"></mspace><mstyle class="text"><mtext>subject to</mtext></mstyle><mspace class="quad" width="1em"></mspace><mstyle mathvariant="bold"><mi>G</mi></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">≤</mo><mstyle mathvariant="bold"><mi>h</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mspace class="nbsp" width="0.33em"></mspace><msub><mrow><mstyle mathvariant="bold"><mi>G</mi></mstyle></mrow><mrow>
+<mi>e</mi></mrow></msub><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mstyle mathvariant="bold"><mi>h</mi></mstyle></mrow><mrow><mi>e</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.12)</td></tr></table>
+<!-- l. 237 --><p class="indent">   where <!-- l. 237 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></math>
+is the regression matrix of the chosen objective (for the local objective, the
+block-diagonal stack of the weighted local problems). Its solution is unique when
+<!-- l. 237 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></math> has
+full column rank. Geometrically (fig. <a href="#x9-122002r8">4.8</a>), the level sets of the least-squares cost
+are ellipsoids around the unconstrained estimate, elongated in the directions that
+the data determine poorly (<a href="#x9-112001r5">4.5<!-- tex4ht:ref: eq:ls-cov  --></a>). When the unconstrained estimate violates the
+knowledge, the constrained estimate is the point of the feasible region on the
+smallest ellipsoid. It differs from the unconstrained estimate mostly along the
+elongated axes: knowledge supplies exactly the information that the data
+lack.
+</p>
+<figure class="figure">
+<!-- l. 241 --><p class="noindent"><img alt="Figure 4.8" src="main_web38x.svg"/>
+<a id="x9-122002r8"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.8. </span></span><span class="content"><span class="ec-lmr-10">Constrained least squares. The contours of the least-squares cost are
+elongated in the directions the data determine poorly; the constrained estimate
+moves along these directions into the region allowed by prior knowledge.</span>
+</span></figcaption><!-- tex4ht:label?: x9-122002r8  -->
+</figure>
+<!-- l. 257 --><p class="indent"> <span class="ec-lmtt-10x-x-109">fuzzymbc </span>solves (<a href="#x9-122001r12">4.12<!-- tex4ht:ref: eq:qp  --></a>) with OSQP [<a id="x9-122003"></a><a href="bibliography.html#cite.0@stellato:2020">24</a>], after equilibrating the constraint
+rows and with solution polishing, which gives the accuracy that parameter
+estimation needs (algorithm <a href="#x9-122004r1">4.1</a>).
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web39x.svg"/><a id="x9-122004r1"></a><a id="x9-122005r1"></a><a id="x9-122006r1"></a><a id="x9-122007r2"></a><a id="x9-122008r3"></a><a id="x9-122009r4"></a><a id="x9-122010r5"></a><a id="x9-122011r6"></a>
+</p><!-- l. 268 --><p class="noindent"><span class="paragraphHead"><a id="x9-123000"></a><span class="ec-lmbx-10x-x-109">Recursive estimation with constraints.</span></span>
+   RLS (<a href="#x9-120001r10">4.10<!-- tex4ht:ref: eq:rls  --></a>) does not handle constraints, but its matrix
+<!-- l. 268 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>P</mi></mstyle></math>
+tells how well each direction of the parameter space is determined. The
+constrained estimate closest to the recursive estimate in the metric
+<!-- l. 268 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>,
+</p><table class="equation"><tr><td>
+<!-- l. 269 --><p class="indent">
+</p><!-- l. 269 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-123001r13"></mstyle><!-- endlabel --><msub><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></msub><mspace class="nbsp" width="0.33em"></mspace><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msubsup><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow>
+<mi>k</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msubsup><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover></mrow><mrow>
+<mi>k</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mspace class="quad" width="1em"></mspace><mstyle class="text"><mtext>subject to the constraints</mtext></mstyle><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.13)</td></tr></table>
+<!-- l. 272 --><p class="indent">   moves the poorly determined directions and keeps the well determined ones,
+the recursive counterpart of fig. <a href="#x9-122002r8">4.8</a> (<span class="ec-lmtt-10x-x-109">project_onto_constraints</span>)<a id="x9-123001rdoc"></a>. With
+equality constraints only, the solution is explicit. This projection is the basis of
+the adaptive grey-box controller of Chapter <a href="14-adaptive-grey-box-predictive-control.html#x20-25200014">14<!-- tex4ht:ref: ch:adaptive  --></a> and of the projection algorithm
+for fuzzy Hammerstein models (Chapter <a href="07-identification-of-block-oriented-fuzzy.html#x12-1610007">7<!-- tex4ht:ref: ch:block  --></a>).
+</p>
+<!-- l. 274 --><p class="noindent"><span class="paragraphHead"><a id="x9-124000"></a><span class="ec-lmbx-10x-x-109">In </span><span class="ec-lmtk-10x-x-109">fuzzymbc</span><span class="ec-lmbx-10x-x-109">.</span></span>
+   The functions of <span class="ec-lmtt-10x-x-109">fuzzymbc.identify </span>implement the chapter:
+</p>
+<div class="box apibox">
+<!-- l. 275 --><p class="noindent"><span class="ec-lmtk-10x-x-109">fuzzymbc.identify</span>
+</p><!-- l. 276 --><p class="indent"> <span class="ec-lmtt-10x-x-109">estimate_consequents(B, X, Y, estimation, local_weight,
+constraints)</span>: least squares under constraints; <span class="ec-lmtt-10x-x-109">LinearConstraints(A, b, Aeq,
+beq)</span>, added with <span class="ec-lmtt-10x-x-109">+</span>; <span class="ec-lmtt-10x-x-109">arx_constraints(n_rules, na, nb, stable, gain,
+settling, steady_state, hammerstein, ...)</span>; <span class="ec-lmtt-10x-x-109">grid_monotonicity</span>;
+<span class="ec-lmtt-10x-x-109">recursive_least_squares</span>; <span class="ec-lmtt-10x-x-109">project_onto_constraints</span>. A <span class="ec-lmtt-10x-x-109">TSModel </span>takes the
+constraints as <span class="ec-lmtt-10x-x-109">constraints=...</span>, or as a function of the model when they depend
+on its antecedents.
+</p>
+</div>
+<p><a id="x9-124001r4"></a>
+</p><!-- l. 279 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 4.4: Prior knowledge for a Hammerstein system (first edition,
+Example 4.2)</span>
+</p><!-- l. 280 --><p class="indent">   A two-rule fuzzy model of the Hammerstein system of example <a href="03-dynamic-models-from-linear-to.html#x7-77003r3">3.3</a> is
+identified from noisy data, once without and once with the knowledge that the
+process has one common dynamics (equal autoregressive coefficients in all rules)
+and is stable:  </p><!-- l. 281 --><pre class="lstinputlisting" id="listing-25"><span class="label"><a id="x9-124003r42"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">layout of every rule: [a1, b1, c] for y(k) = a1 y(k-1) + b1 u(k-1) + c</span> 
+</span><span class="label"><a id="x9-124004r43"></a></span><span style="color:#000000"><span class="ec-lmtt-9">prior</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= arx_constraints(</span> 
+</span><span class="label"><a id="x9-124005r44"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_rules=2, na=1, nb=1, stable=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exact</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">hammerstein=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span> 
+<span class="label"><a id="x9-124006r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-124007r46"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cases</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x9-124008r47"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">TSModel(</span> 
+</span><span class="label"><a id="x9-124009r48"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">antecedent=ant, antecedent_features=[1], estimation=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span> 
+<span class="label"><a id="x9-124010r49"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">),</span> 
+</span><span class="label"><a id="x9-124011r50"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ prior knowledge"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">TSModel(</span> 
+</span><span class="label"><a id="x9-124012r51"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">antecedent=ant,</span> 
+</span><span class="label"><a id="x9-124013r52"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">antecedent_features=[1],</span> 
+</span><span class="label"><a id="x9-124014r53"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">estimation=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-124015r54"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">constraints=prior,</span> 
+</span><span class="label"><a id="x9-124016r55"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">),</span> 
+</span><span class="label"><a id="x9-124017r56"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">local</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">TSModel(</span> 
+</span><span class="label"><a id="x9-124018r57"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">antecedent=ant, antecedent_features=[1], estimation=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">local</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span> 
+<span class="label"><a id="x9-124019r58"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">),</span> 
+</span><span class="label"><a id="x9-124020r59"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x9-124021r60"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x9-124022r61"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">name: FuzzyNARX(ts, na=1, nb=1).fit(u, y)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, ts</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">cases.items()</span> 
+</span><span class="label"><a id="x9-124023r62"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x9-124024r63"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, m</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">models.items():</span> 
+</span><span class="label"><a id="x9-124025r64"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">}:\</span></span><span style="color:#008662"><span class="ec-lmtt-9">n</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">m</span></span><span style="color:#008662"><span class="ec-lmtt-9">.</span></span><span style="color:#008662"><span class="ec-lmtt-9">model_</span></span><span style="color:#008662"><span class="ec-lmtt-9">.</span></span><span style="color:#008662"><span class="ec-lmtt-9">describe</span></span><span style="color:#008662"><span class="ec-lmtt-9">()</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 282 --><p class="noindent">Without the constraints the global estimate gives the two rules different dynamics
+(<!-- l. 282 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.9012</mn></mrow></math> and
+<!-- l. 282 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.8842</mn></mrow></math>),
+                                                                     
+
+                                                                     
+although the process has one pole, 0.9. With them the dynamics are common
+(<!-- l. 282 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.8925</mn></mrow></math>)
+and the steady state stays accurate (maximal error
+<!-- l. 282 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1733</mn></mrow></math>, fig. <a href="#x9-124028r9">4.9</a>). One
+equality constraint, <!-- l. 282 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>a</mi></mrow><mrow><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn></mrow></msub></mrow></math>,
+removes a freedom that the data could not resolve.
+</p><!-- l. 283 --><p class="noindent"><img alt="" class="exfig" src="figures/03_prior_knowledge/plot_02_hammerstein_prior_1.png"/>
+<a id="x9-124028r9"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.9. </span></span><span class="content"><span class="ec-lmr-10">Prior knowledge (common dynamics, stability) removes the physically
+meaningless  freedom  of  the  global  estimate;  the  smoothed  blend  of  the  two
+linearizations is shown for reference.</span>
+</span></figcaption><!-- tex4ht:label?: x9-124028r9  -->
+<p><a id="x9-124029r5"></a>
+</p><!-- l. 286 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 4.5: Stability as linear constraints (first edition, Example
+4.4)</span>
+</p><!-- l. 287 --><p class="indent">   For a second-order local model the three strict inequalities of table <a href="#x9-121002r1">4.1</a>
+describe the stability triangle exactly. The example draws random parameter
+pairs and checks them against the poles:  </p><!-- l. 288 --><pre class="lstinputlisting" id="listing-26"><span class="label"><a id="x9-124031r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">G_exact</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">h_exact = stability_conditions(2,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exact</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-124032r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">G_book</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">h_book = stability_conditions(2,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">book</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-124033r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">in_exact</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">all</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">a</span></span><span style="color:#000000"> <span class="ec-lmtt-9">@ G_exact.T &lt;= h_exact, axis=1)</span> 
+</span><span class="label"><a id="x9-124034r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">in_book</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">all</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">a</span></span><span style="color:#000000"> <span class="ec-lmtt-9">@ G_book.T &lt;= h_book, axis=1)</span></span>
+   </pre>
+<!-- l. 289 --><p class="noindent">For all pairs the exact triangle coincides with stability (yes). Every pair inside the more
+restrictive conditions of the first edition is stable (yes), but these conditions do not
+exclude oscillation: 65 % of the admitted pairs have complex poles, for instance
+<!-- l. 289 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>a</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>0.3</mn><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">−</mo><mn>0.1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> with the
+poles <!-- l. 289 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.15</mn> <mo class="MathClass-bin" stretchy="false">±</mo><mn>0.278</mn><mi>i</mi></mrow></math>
+(fig. <a href="#x9-124037r10">4.10</a>). For higher orders the legacy conditions lose even
+their stability guarantee. The fourth-order polynomial with
+<!-- l. 289 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>a</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">−</mo><mn>2.98</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1.98</mn><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">−</mo><mn>0.494</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> satisfies all of them
+with the margin <!-- l. 289 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.004</mn></mrow></math>,
+yet its poles <!-- l. 289 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.5</mn> <mo class="MathClass-bin" stretchy="false">±</mo><mn>1.199</mn><mi>i</mi></mrow></math>
+and <!-- l. 289 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.5</mn> <mo class="MathClass-bin" stretchy="false">±</mo><mn>0.207</mn><mi>i</mi></mrow></math> have the
+spectral radius <!-- l. 289 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.2989</mn></mrow></math>.
+This is why the roots of every fitted polynomial are checked after a constrained
+estimation.
+</p><!-- l. 290 --><p class="noindent"><img alt="" class="exfig" src="figures/03_prior_knowledge/plot_03_stability_region_1.png"/>
+<a id="x9-124037r10"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.10. </span></span><span class="content"><span class="ec-lmr-10">The stability triangle of a second-order local model is described
+exactly by three strict linear inequalities; the conditions of the first edition select
+an inner part of it, which still contains complex poles.</span>
+</span></figcaption><!-- tex4ht:label?: x9-124037r10  -->
+<p><a id="x9-124038r6"></a>
+</p><!-- l. 293 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 4.6: Measured data and prior knowledge: the liquid level rig
+(first edition, Examples 4.5–4.6)</span>
+</p><!-- l. 294 --><p class="indent">   Six rules on the level of the lower tank of the laboratory rig carry
+second-order local models. The 1400 measured samples are fitted three times:
+without constraints, with stability and gain constraints, and in addition
+with settling-time constraints that encode the first-principles knowledge
+<!-- l. 294 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi> <mo class="MathClass-rel" stretchy="false">∝</mo><msqrt><mrow><mi>h</mi></mrow></msqrt></mrow></math>:
+</p><!-- l. 295 --><pre class="lstinputlisting" id="listing-27"><span class="label"><a id="x9-124040r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">n_rules</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">Ts = 6, 2.5</span> 
+</span><span class="label"><a id="x9-124041r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">free</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= estimate_consequents(B, X, Y,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-124042r46"></a></span><span style="color:#000000"><span class="ec-lmtt-9">c1</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= arx_constraints(</span> 
+</span><span class="label"><a id="x9-124043r47"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_rules, na=2, nb=1, stable=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">gain=(0.0, 2.5), sign_pattern=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span> 
+<span class="label"><a id="x9-124044r48"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-124045r49"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cons1</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= estimate_consequents(B, X, Y,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">constraints=c1)</span> 
+</span><span class="label"><a id="x9-124046r50"></a></span><span style="color:#000000"><span class="ec-lmtt-9">c2</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= arx_constraints(</span> 
+</span><span class="label"><a id="x9-124047r51"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_rules,</span> 
+</span><span class="label"><a id="x9-124048r52"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">na=2,</span> 
+</span><span class="label"><a id="x9-124049r53"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">nb=1,</span> 
+</span><span class="label"><a id="x9-124050r54"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">stable=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-124051r55"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">gain=(0.0, 2.5),</span> 
+</span><span class="label"><a id="x9-124052r56"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">sign_pattern=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-124053r57"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">settling=([15, 40, 60, 70, 80, 80], [30, 60, 100, 120, 140, 140], Ts),</span> 
+</span><span class="label"><a id="x9-124054r58"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-124055r59"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cons2</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= estimate_consequents(B, X, Y,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">constraints=c2)</span></span>
+   </pre>
+<!-- l. 296 --><p class="noindent">The estimates are compared with three measured step responses not used
+for identification (fig. <a href="#x9-124058r11">4.11</a>). The unconstrained estimate violates the
+stability and gain conditions; the constrained estimates satisfy them; the
+settling-time constraints reduce the step-response error at the three levels from
+<!-- l. 296 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.157</mn></mrow></math>,
+<!-- l. 296 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.9133</mn></mrow></math>,
+<!-- l. 296 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.054</mn></mrow></math> to
+<!-- l. 296 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.07000</mn></mrow></math>,
+<!-- l. 296 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2003</mn></mrow></math>,
+<!-- l. 296 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.07890</mn></mrow></math>. The
+fit to the identification data is almost the same: the information missing from the
+data is supplied by knowledge.
+</p><!-- l. 297 --><p class="noindent"><img alt="" class="exfig" src="figures/03_prior_knowledge/plot_04_liquid_level_rig_1.png"/>
+<a id="x9-124058r11"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.11. </span></span><span class="content"><span class="ec-lmr-10">Measured step responses of the liquid level rig at three levels and the
+responses of the local models: settling-time constraints derived from first principles
+make the local dynamics right.</span>
+</span></figcaption><!-- tex4ht:label?: x9-124058r11  -->
+<p><a id="x9-124059r7"></a>
+</p><!-- l. 300 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 4.7: A monotone model of the gas furnace (first edition,
+Example 4.8)</span>
+</p><!-- l. 301 --><p class="indent">   A <!-- l. 301 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>4</mn></mrow></math>
+zero-order grid model of the measured Box–Jenkins gas furnace data [<a id="x9-124060"></a><a href="bibliography.html#cite.0@box:1970">3</a>] is
+identified without and with monotonicity constraints:  </p><!-- l. 302 --><pre class="lstinputlisting" id="listing-28"><span class="label"><a id="x9-124062r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">free</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= TSModel(</span> 
+</span><span class="label"><a id="x9-124063r31"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_sets=[4, 4],</span> 
+</span><span class="label"><a id="x9-124064r32"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">order=0,</span> 
+</span><span class="label"><a id="x9-124065r33"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">estimation=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-124066r34"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">u</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">k</span></span><span style="color:#008662"><span class="ec-lmtt-9">-2)</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">y</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">k</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span> 
+<span class="label"><a id="x9-124067r35"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">y)</span> 
+</span><span class="label"><a id="x9-124068r36"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mono</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= grid_monotonicity(</span> 
+</span><span class="label"><a id="x9-124069r37"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[4, 4], min_step=[0.25, 0.25], increasing=[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x9-124070r38"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">+ bounds_constraints(16, y.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">min</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">y.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-124071r39"></a></span><span style="color:#000000"><span class="ec-lmtt-9">constrained</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= TSModel(</span> 
+</span><span class="label"><a id="x9-124072r40"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_sets=[4, 4],</span> 
+</span><span class="label"><a id="x9-124073r41"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">order=0,</span> 
+</span><span class="label"><a id="x9-124074r42"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">estimation=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-124075r43"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">constraints=mono,</span> 
+</span><span class="label"><a id="x9-124076r44"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">u</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">k</span></span><span style="color:#008662"><span class="ec-lmtt-9">-2)</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">y</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">k</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span> 
+<span class="label"><a id="x9-124077r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">y)</span></span>
+   </pre>
+<!-- l. 303 --><p class="noindent">Without constraints it fits slightly better (MSE
+<!-- l. 303 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1510</mn></mrow></math> against
+<!-- l. 303 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1594</mn></mrow></math>), but
+the unconstrained surface has a physically impossible shape in the rules that see
+few data; the monotone surface is physically sound (fig. <a href="#x9-124080r12">4.12</a>).
+</p><!-- l. 304 --><p class="noindent"><img alt="" class="exfig" src="figures/03_prior_knowledge/plot_05_box_jenkins_monotone_1.png"/>
+<a id="x9-124080r12"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.12. </span></span><span class="content"><span class="ec-lmr-10">Without constraints the rules with few data take arbitrary values
+(a); monotonicity constraints give a physically sound surface at almost the same fit
+(b).</span>
+</span></figcaption><!-- tex4ht:label?: x9-124080r12  -->
+<div class="box summarybox">
+<!-- l. 307 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Identification with prior knowledge</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Identification: data <!-- l. 309 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>Z</mi></mrow><mrow><mi>N</mi></mrow></msup></math>,
+     a model set of predictors <!-- l. 309 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-rel" stretchy="false">|</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+     a criterion <!-- l. 309 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>V</mi> </mrow><mrow><mi>N</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     built from prediction errors, the estimate <!-- l. 309 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi>N</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> arg</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> <msub><mrow><mi>V</mi> </mrow><mrow><mi>N</mi></mrow></msub></mrow></math>,
+     and validation.
+     </li>
+<li class="itemize">Models linear in their parameters are estimated by least squares in one
+     step; the covariance <!-- l. 310 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>σ</mi></mrow><mrow><mn>2</mn></mrow></msup><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></mrow></math>
+     shows which directions the data determine.
+                                                                     
+
+                                                                     
+     </li>
+<li class="itemize">Fuzzy models are separable: with fixed antecedents the consequents are
+     a linear regression. Global LS predicts best; local weighted LS keeps
+     the rules as local linearizations.
+     </li>
+<li class="itemize">RLS updates the estimate sample by sample; forgetting lets it follow
+     changes.
+     </li>
+<li class="itemize">Stability, gain, settling time, steady state, structure and monotonicity
+     are linear constraints on the consequents; the constrained estimate is
+     a QP that changes the estimate mainly in the directions the data do
+     not determine.</li></ul>
+</div>
+<!-- l. 317 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x9-125000"></a>Questions</h3>
+<!-- l. 319 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Derive the normal equations (<a href="#x9-111002r4">4.4<!-- tex4ht:ref: eq:ls  --></a>) from the criterion (<a href="#x9-106005r1">4.1<!-- tex4ht:ref: eq:criterion  --></a>).
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">Write the regression matrix of local least squares for one rule. Why
+     does local estimation decouple into independent problems?
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">In example <a href="#x9-119001r2">4.2</a>, why are the slopes of the outer global rules too large
+     and those of the inner rules too small?
+     </dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem">A first-order rule has the pole <!-- l. 322 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.98</mn></mrow></math>
+     at <!-- l. 322 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math> s.
+     Which  time  constant  does  it  represent?  Write  the  constraint  that
+     bounds the time constant between 60 and 120 s.
+     </dd><dt class="enumerate-enumitem">
+   5. </dt><dd class="enumerate-enumitem">Why does a gain constraint need the stability constraint to be linear?
+     </dd><dt class="enumerate-enumitem">
+                                                                     
+
+                                                                     
+   6. </dt><dd class="enumerate-enumitem">In fig. <a href="#x9-122002r8">4.8</a>, why does the constrained estimate move mainly along the
+     long axis of the ellipses?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch4.html"></a> </p>
+<nav class='pager'><a class='prev' href='part-ii-identification.html'><small>Previous</small>Identification</a><a class='next' href='05-antecedents-partitions-clusters-and-model.html'><small>Next</small>Antecedents: partitions, clusters and model structure</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x9-1050004.1'>4.1 The identification problem</a></li><li><a href='#x9-1090004.2'>4.2 Linear regression and least squares</a></li><li><a href='#x9-1140004.3'>4.3 The nonlinear identification problem</a></li><li><a href='#x9-1150004.4'>4.4 Least squares for fuzzy models: global and local</a></li><li><a href='#x9-1200004.5'>4.5 Recursive least squares</a></li><li><a href='#x9-1210004.6'>4.6 Prior knowledge as linear constraints</a></li><li><a href='#x9-1220004.7'>4.7 Constrained estimation by quadratic programming</a></li><li><a href='#x9-125000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

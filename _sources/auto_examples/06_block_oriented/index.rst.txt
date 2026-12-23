@@ -1,0 +1,66 @@
+
+
+.. _sphx_glr_auto_examples_06_block_oriented:
+
+Block-oriented fuzzy models
+---------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The outlet temperature of the water heater of Appendix A.2 depends on the heating signal u through a static nonlinearity (the power of the cartridge, Q(u)=Q_M[u-\sin(2\pi u)/(2\pi)]) and on the flow rate F, which changes both the gain and the dynamics. Following the book:">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_block_oriented/images/thumb/sphx_glr_plot_01_water_heater_hfcm_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_block_oriented/plot_01_water_heater_hfcm`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">HFCM of an electrical water heater (book Example 4.11)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The heating power is a static nonlinear function of the control signal, so the water heater (at constant flow) is a Hammerstein system. A fuzzy Hammerstein model with six triangular sets on u and a second-order linear part (n_a=n_b=2, dead time of two samples) is identified from the book&#x27;s identification data (501 samples, 2 s, simulated by the original Simulink model). Prior knowledge: the steady-state characteristic increases with u and lies in [10, 50] °C — linear constraints on the singleton consequents d_l (the constraint matrix of Example 4.12 is printed). Both identification algorithms of the book are compared: alternating optimization (QP in d_l) and RLS on the over-parameterized model followed by the projection onto the bilinear constraints. The identified static map is compared with the true steady states of the process.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_block_oriented/images/thumb/sphx_glr_plot_02_water_heater_fh_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_block_oriented/plot_02_water_heater_fh`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fuzzy Hammerstein model of the water heater (book Examples 4.12–4.13)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/06_block_oriented/plot_01_water_heater_hfcm
+   /auto_examples/06_block_oriented/plot_02_water_heater_fh
+

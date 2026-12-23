@@ -1,0 +1,12 @@
+﻿fuzzymbc.datasets.load\_water\_heater\_fh
+=========================================
+
+.. currentmodule:: fuzzymbc.datasets
+
+.. autofunction:: load_water_heater_fh
+
+.. include:: fuzzymbc.datasets.load_water_heater_fh.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

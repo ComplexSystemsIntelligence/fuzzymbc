@@ -1,0 +1,12 @@
+﻿fuzzymbc.plotting.plot\_surface
+===============================
+
+.. currentmodule:: fuzzymbc.plotting
+
+.. autofunction:: plot_surface
+
+.. include:: fuzzymbc.plotting.plot_surface.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

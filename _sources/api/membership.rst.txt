@@ -1,0 +1,33 @@
+``fuzzymbc.membership``
+=======================
+
+.. currentmodule:: fuzzymbc.membership
+
+.. automodule:: fuzzymbc.membership
+   :no-members:
+
+Trapezoidal and Gaussian fuzzy sets, Ruspini partitions, grid and Gaussian rule antecedents.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   FuzzySet
+   Partition
+   Antecedent
+   RuleAntecedent
+   GaussianAntecedent
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   trapezoid
+   trapezoid_derivative
+   gaussian

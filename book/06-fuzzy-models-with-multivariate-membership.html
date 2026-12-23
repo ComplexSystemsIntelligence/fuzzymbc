@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>6 Fuzzy models with multivariate membership functions · Fuzzy Model Identification for Control</title>
+<meta name="description" content="Grid partitions place rules on lines parallel to the axes, and clustering places them where the data are, but neither guarantees that the model has exact local linear models with a simple relation to its parameters." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/06-fuzzy-models-with-multivariate-membership.html" />
+<meta property="og:title" content="6 Fuzzy models with multivariate membership functions · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/06-fuzzy-models-with-multivariate-membership.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="Grid partitions place rules on lines parallel to the axes, and clustering places them where the data are, but neither guarantees that the model has exact local linear models with a simple relation to its parameters." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/06-fuzzy-models-with-multivariate-membership.html#chapter","name":"6 Fuzzy models with multivariate membership functions","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/06-fuzzy-models-with-multivariate-membership.html","description":"Grid partitions place rules on lines parallel to the axes, and clustering places them where the data are, but neither guarantees that the model has exact local linear models with a simple relation to its parameters.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/06-fuzzy-models-with-multivariate-membership.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li class='current'><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 6</span><br/><a id="x11-1500006"></a>Fuzzy models with multivariate membership functions</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Grid partitions place rules on lines parallel to the axes, and clustering places
+them where the data are, but neither guarantees that the model has exact local
+linear models with a simple relation to its parameters. Fuzzy models with
+multivariate membership functions (MMF models, Section <a href="02-fuzzy-systems-and-their-python.html#x6-610002.12">2.12<!-- tex4ht:ref: sec:mmf-intro  --></a>) do: they
+partition the input space into simplices, triangles in two dimensions, and every
+simplex is an exact local linear model. The chapter first explains why
+such partitions suit dynamic processes and how the memberships are
+computed, with a worked example. It then shows how the model is built step
+by step from data, how the number of nodes is chosen, and how prior
+knowledge on monotonicity, stability and steady-state gains enters as linear
+constraints on the node values. The examples identify the gas furnace
+and the pH process; the pH model built here is inverted for control in
+Chapter <a href="10-inverse-model-and-internal-model.html#x16-20000010">10<!-- tex4ht:ref: ch:inverse  --></a>.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">6.1   </span> <a id="x11-1510006.1"></a>Simplicial partitions and multivariate membership functions</h3>
+<!-- l. 7 --><p class="noindent"><span class="paragraphHead"><a id="x11-152000"></a><span class="ec-lmbx-10x-x-109">Why simplices?</span></span>
+   The behavior of a dynamic process that matters most for
+control lies along its steady-state curve, the set of equilibria
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>y</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, which is curved
+in the space of <!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+A grid partition can only follow it with rules aligned to the axes, and most of
+the grid cells see no data. Clusters follow it, but their projections lose
+the exact local models (Section <a href="05-antecedents-partitions-clusters-and-model.html#x10-1350005.3">5.3<!-- tex4ht:ref: sec:clustering  --></a>). A partition into simplices, line
+segments in one dimension, triangles in two and tetrahedra in three, can
+follow any curve, its nodes can be placed where the model error is large,
+and inside every simplex the model is exactly affine. Because the model
+is piecewise affine, its gradients, the stability of its local models and
+its steady-state gains are linear functions of the node values, so prior
+knowledge about them keeps the identification a quadratic program, as in
+                                                                     
+
+                                                                     
+Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>.
+</p>
+<!-- l. 9 --><p class="noindent"><span class="paragraphHead"><a id="x11-153000"></a><span class="ec-lmbx-10x-x-109">Memberships as barycentric coordinates.</span></span>
+   In one dimension the idea is already familiar: a Ruspini partition of
+triangular fuzzy sets assigns a point between two neighboring peaks the
+memberships that interpolate linearly between them, and a zero-order
+TS model on it is the piecewise linear interpolation of its consequents.
+The multivariate generalization replaces the intervals by simplices. Let
+<!-- l. 9 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>n</mi></mstyle></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold"><mi>n</mi></mstyle></mrow><mrow><mi>M</mi></mrow></msub></mrow></math>
+be nodes in the input space and consider their Delaunay triangulation,
+the triangulation whose simplices have no node inside their
+circumscribed spheres, which avoids thin, elongated triangles. A point
+<!-- l. 9 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math> inside a simplex
+with the vertices <!-- l. 9 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>n</mi></mstyle></mrow><mrow><msub><mrow><mi>v</mi></mrow><mrow><mn>0</mn></mrow></msub></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold"><mi>n</mi></mstyle></mrow><mrow><msub><mrow><mi>v</mi></mrow><mrow><mi>n</mi></mrow></msub></mrow></msub></mrow></math>
+is written uniquely as a convex combination of the vertices, </p><table class="equation"><tr><td>
+<!-- l. 10 --><p class="indent">
+</p><!-- l. 10 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x11-153001r1"></mstyle><!-- endlabel --><mstyle mathvariant="bold"><mi>x</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>0</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mrow><mi>μ</mi></mrow><mrow><msub><mrow>
+<mi>v</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mstyle mathvariant="bold"><mi>n</mi></mstyle></mrow><mrow><msub><mrow><mi>v</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><munderover accent="false" accentunder="false"><mrow><mo>∑</mo>
+</mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>0</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mrow><mi>μ</mi></mrow><mrow><msub><mrow>
+<mi>v</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="quad" width="1em"></mspace><msub><mrow><mi>μ</mi></mrow><mrow><msub><mrow><mi>v</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></msub> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(6.1)</td></tr></table>
+<!-- l. 13 --><p class="indent">   These <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn></mrow></math> equations
+are linear in the <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn></mrow></math>
+unknown weights, the <span class="ec-lmri-10x-x-109">barycentric coordinates </span>of
+<!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math>. They are the
+memberships of <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math>
+in the rules attached to the vertices; all other memberships are zero.
+Each membership function is a pyramid with its peak at its node, falling
+linearly to zero at the neighboring nodes: a <span class="ec-lmri-10x-x-109">multivariate </span>membership
+function, which cannot be written as a conjunction of one-dimensional fuzzy
+sets. The memberships form a partition of unity, so no normalization is
+                                                                     
+
+                                                                     
+needed.
+</p>
+<!-- l. 15 --><p class="noindent"><span class="paragraphHead"><a id="x11-154000"></a><span class="ec-lmbx-10x-x-109">The model.</span></span>
+   Every node carries a value <!-- l. 15 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>p</mi></mrow><mrow><mi>v</mi></mrow></msub></math>,
+and the model is </p><table class="equation"><tr><td>
+<!-- l. 16 --><p class="indent">
+</p><!-- l. 16 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x11-154001r2"></mstyle><!-- endlabel --><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>v</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>M</mi></mrow></munderover><msub><mrow><mi>μ</mi></mrow><mrow>
+<mi>v</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>p</mi></mrow><mrow><mi>v</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.2)</td></tr></table>
+<!-- l. 19 --><p class="indent">   a zero-order TS model with multivariate membership functions: the rule of node
+<!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math> reads “IF
+<!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math> is near
+<!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>n</mi></mstyle></mrow><mrow><mi>v</mi></mrow></msub></math> THEN
+<!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>p</mi></mrow><mrow><mi>v</mi></mrow></msub></mrow></math>”. Inside a
+simplex <!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math>
+the barycentric coordinates are affine functions of
+<!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math>, so the model
+is affine, <!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi> <mo class="MathClass-rel" stretchy="false">=</mo><msubsup><mrow> <mstyle mathvariant="bold"><mi>g</mi></mstyle></mrow><mrow><mi>s</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><mstyle mathvariant="bold"><mi>x</mi></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>h</mi></mrow><mrow><mi>s</mi></mrow></msub></mrow></math>.
+The coefficients follow from the node values by a linear map: writing
+the extended vertex coordinates of the simplex as the rows of
+<!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>s</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msubsup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">[</mo><mrow><msubsup><mrow><mstyle mathvariant="bold"><mi>n</mi></mstyle></mrow><mrow><msub><mrow><mi>v</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><mspace class="nbsp" width="0.33em"></mspace><mn>1</mn></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">]</mo></mrow></mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>0</mn></mrow><mrow><mi>n</mi></mrow></msubsup></mrow></math> and the vertex
+values as <!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>p</mi></mstyle></mrow><mrow><mi>s</mi></mrow></msub></math>,
+</p><table class="equation"><tr><td>
+<!-- l. 20 --><p class="indent">
+</p><!-- l. 20 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x11-154002r3"></mstyle><!-- endlabel --> <mrow><mo fence="true" form="prefix"> [</mo><mrow><mtable align="axis" class="array" columnlines="none none none none none none none none none" displaystyle="true" equalcolumns="false" equalrows="false" style=""> <mtr class="array-row"><mtd class="array-td" columnalign="center"><msub><mrow> <mstyle mathvariant="bold"><mi>g</mi></mstyle></mrow><mrow><mi>s</mi></mrow></msub> </mtd>
+</mtr> <!-- *\c@MaxMatrixCols c --></mtable> </mrow><mo fence="true" form="postfix">]</mo></mrow> <mo class="MathClass-rel" stretchy="false">=</mo><msubsup><mrow> <mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>s</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msubsup><msub><mrow><mstyle mathvariant="bold"><mi>p</mi></mstyle></mrow><mrow>
+<mi>s</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(6.3)</td></tr></table>
+<!-- l. 23 --><p class="indent">   The model is continuous and piecewise affine, and every simplex is
+an exact local linear model; the local and the global interpretation
+of Section <a href="02-fuzzy-systems-and-their-python.html#x6-570002.9">2.9<!-- tex4ht:ref: sec:local-global  --></a> therefore coincide. For a dynamic model the inputs
+<!-- l. 23 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math> are the regressors,
+for example <!-- l. 23 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math> for a
+first-order model <!-- l. 23 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+<a id="x11-154003r1"></a>
+</p><!-- l. 25 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.1: Barycentric coordinates by hand</span>
+</p><!-- l. 26 --><p class="indent">   Five nodes, the corners of the unit square and an inner node
+<!-- l. 26 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>0.6</mn><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mn>0.4</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+are triangulated, and the node values are fitted to
+<!-- l. 26 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msubsup><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math>. For the
+point <!-- l. 26 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>0.5</mn><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mn>0.2</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+the triangle that contains it is found, and (<a href="#x11-153001r1">6.1<!-- tex4ht:ref: eq:mmfbary  --></a>) is solved as a
+<!-- l. 26 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>3</mn></mrow></math> linear
+system:  </p><!-- l. 27 --><pre class="lstinputlisting" id="listing-37"><span class="label"><a id="x11-154005r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= MMFModel(n_nodes=5, nodes=[[0.6, 0.4]]).fit(X, y)</span> 
+</span><span class="label"><a id="x11-154006r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">x</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array([0.5, 0.2])</span> 
+</span><span class="label"><a id="x11-154007r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">s</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= model.find_simplex(x[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:])[0]</span> 
+</span><span class="label"><a id="x11-154008r30"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">the three vertices of the triangle that contains x</span> 
+</span><span class="label"><a id="x11-154009r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">V</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= model.nodes_[model.simplices_[s]]</span> 
+</span><span class="label"><a id="x11-154010r32"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">solve sum_l mu_l n_l = x and sum_l mu_l = 1</span> 
+</span><span class="label"><a id="x11-154011r33"></a></span><span style="color:#000000"><span class="ec-lmtt-9">A</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.vstack([V.T, np.ones(3)])</span> 
+</span><span class="label"><a id="x11-154012r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mu</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.linalg.solve(A, np.append(x, 1.0))</span> 
+</span><span class="label"><a id="x11-154013r35"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mu_pkg</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= model.memberships(x[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:])[0, model.simplices_[s]]</span> 
+</span><span class="label"><a id="x11-154014r36"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">vertices</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">V</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2).tolist())</span> 
+</span><span class="label"><a id="x11-154015r37"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">by</span></span><span style="color:#008662"> <span class="ec-lmtt-9">hand:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">mu</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">4),</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MMFModel:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">mu_pkg</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">4))</span></span>
+   </pre>
+<!-- l. 28 --><p class="noindent">The point lies in the triangle with the vertices
+<!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+<!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>0.6</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>0.4</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and
+<!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, and its
+memberships are <!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2000</mn></mrow></math>,
+<!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.5000</mn></mrow></math> and
+<!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.3000</mn></mrow></math>, the
+same as those of <span class="ec-lmtt-10x-x-109">MMFModel </span>(fig. <a href="#x11-154028r1">6.1</a>a). Inside the triangle the model is the affine
+function (<a href="#x11-154002r3">6.3<!-- tex4ht:ref: eq:mmf-local  --></a>):  </p><!-- l. 29 --><pre class="lstinputlisting" id="listing-38"><span class="label"><a id="x11-154019r41"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">local model of the triangle: y = g1 x1 + g2 x2 + h</span> 
+</span><span class="label"><a id="x11-154020r42"></a></span><span style="color:#000000"><span class="ec-lmtt-9">g1</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">g2, h = model.local_parameters()[s]</span> 
+</span><span class="label"><a id="x11-154021r43"></a></span><span style="color:#000000"><span class="ec-lmtt-9">y_model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= model.predict(x[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:])[0]</span> 
+</span><span class="label"><a id="x11-154022r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">y_local</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= g1 * x[0] + g2 * x[1] + h</span> 
+</span><span class="label"><a id="x11-154023r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">y_nodes</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= mu @ model.values_[model.simplices_[s]]</span> 
+</span><span class="label"><a id="x11-154024r46"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">y</span></span><span style="color:#008662"> <span class="ec-lmtt-9">= {g1:.3f} x1 + {g2:.3f} x2 + {h:.3f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-154025r47"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">model</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{y_model:.4f}, local {y_local:.4f}, nodes {y_nodes:.4f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 30 --><p class="noindent">The local model <!-- l. 30 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1.017</mn><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.4251</mn><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.08348</mn></mrow></math> gives
+the same output, <!-- l. 30 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.5101</mn></mrow></math>,
+as the membership-weighted node values: one formula, two readings (fig. <a href="#x11-154028r1">6.1</a>b).
+</p><!-- l. 31 --><p class="noindent"><img alt="" class="exfig" src="figures/05_mmf/plot_00_barycentric_1.png"/>
+<a id="x11-154028r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.1. </span></span><span class="content"><span class="ec-lmr-10">Multivariate membership functions. (a) The Delaunay partition of
+five nodes; the memberships of the marked point are its barycentric coordinates
+in the shaded triangle. (b) The piecewise affine model over the triangles and the
+function it approximates.</span>
+</span></figcaption><!-- tex4ht:label?: x11-154028r1  -->
+<!-- l. 34 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">6.2   </span> <a id="x11-1550006.2"></a>Building the partition step by step</h3>
+<!-- l. 35 --><p class="noindent">The nodes are not chosen in advance. The construction starts from a coarse
+partition, the corners of the data box and, in two dimensions, also the
+edge midpoints, and adds one node at a time where the model is worst
+(algorithm <a href="#x11-156002r1">6.1</a>). After every insertion the triangulation is updated, the
+memberships of all samples are recomputed, and the node values are
+re-estimated by least squares: the model (<a href="#x11-154001r2">6.2<!-- tex4ht:ref: eq:mmf  --></a>) is linear in the node values,
+<!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>W</mi></mstyle><mstyle mathvariant="bold"><mi>p</mi></mstyle></mrow></math> with
+<!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>W</mi></mrow><mrow><mi mathvariant="italic">kv</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>μ</mi></mrow><mrow><mi>v</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, so
+this is one linear solve, or a quadratic program when constraints are imposed.
+The new node is placed at the error-weighted center of the simplex with the
+largest sum of squared errors, </p><table class="equation"><tr><td>
+<!-- l. 36 --><p class="indent">
+</p><!-- l. 36 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x11-155001r4"></mstyle><!-- endlabel --><msub><mrow><mstyle mathvariant="bold"><mi>n</mi></mstyle></mrow><mrow><mstyle class="text"><mtext>new</mtext></mstyle></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>k</mi><mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mi>S</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup></mrow></msub><msubsup><mrow><mi>e</mi></mrow><mrow><mi>k</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub></mrow>
+<mrow><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>k</mi><mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mi>S</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup></mrow></msub><msubsup><mrow><mi>e</mi></mrow><mrow><mi>k</mi></mrow><mrow><mn>2</mn></mrow></msubsup></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.4)</td></tr></table>
+<!-- l. 39 --><p class="indent">   so the partition is refined where the model is worst (fig. <a href="#x11-155002r2">6.2</a>).
+</p>
+<figure class="figure">
+<!-- l. 43 --><p class="noindent"><img alt="Figure 6.2" src="main_web47x.svg"/>
+<a id="x11-155002r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.2.   </span></span><span class="content"><span class="ec-lmr-10">Step-wise   construction   of   a   Delaunay   (MMF)   model.   The
+error-weighted center of the simplex with the largest squared error becomes a new
+node, and the triangulation is updated.</span>
+</span></figcaption><!-- tex4ht:label?: x11-155002r2  -->
+</figure>
+<!-- l. 68 --><p class="noindent"><span class="paragraphHead"><a id="x11-156000"></a><span class="ec-lmbx-10x-x-109">How many nodes?</span></span>
+   Every new node decreases the error on the identification data, so the error
+alone cannot tell when to stop. After every insertion the mean squared error and
+an information criterion are recorded; the Bayesian information criterion
+</p><table class="equation"><tr><td>
+<!-- l. 69 --><p class="indent">
+</p><!-- l. 69 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x11-156001r5"></mstyle><!-- endlabel --><mstyle mathvariant="normal"><mi>BIC</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>N</mi><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mstyle mathvariant="normal"><mi>MSE</mi></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>M</mi><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>N</mi>
+</mrow></math></td><td class="eq-no">(6.5)</td></tr></table>
+<!-- l. 72 --><p class="indent">   with <!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>M</mi></math>
+nodes and <!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>
+samples adds a penalty for every parameter, and its minimum chooses the size of
+the model. The BIC penalizes more strongly than the Akaike criterion
+(<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>M</mi></mrow></math> instead
+of <!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>N</mi></mrow></math>)
+and so favors smaller models, which suits a partition that should stay
+readable.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web48x.svg"/><a id="x11-156002r1"></a><a id="x11-156003r4"></a><a id="x11-156004r1"></a><a id="x11-156005r2"></a><a id="x11-156006r3"></a><a id="x11-156007r4"></a><a id="x11-156008r5"></a><a id="x11-156009r6"></a>
+</p><!-- l. 85 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">6.3   </span> <a id="x11-1570006.3"></a>Prior knowledge as constraints on the node values</h3>
+<!-- l. 86 --><p class="noindent">Because the coefficients of every local model are linear functions
+of the node values, every property of Section <a href="03-dynamic-models-from-linear-to.html#x7-77000doc">3.4<!-- tex4ht:ref: sec:local-dynamics  --></a> that is linear in
+the local coefficients is linear in the node values too. In simplex
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math> the local
+model is <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi> <mo class="MathClass-rel" stretchy="false">=</mo><msubsup><mrow> <mstyle mathvariant="bold"><mi>g</mi></mstyle></mrow><mrow><mi>s</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><mstyle mathvariant="bold"><mi>x</mi></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>h</mi></mrow><mrow><mi>s</mi></mrow></msub></mrow></math>
+with <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><msubsup><mrow><mstyle mathvariant="bold"><mi>g</mi></mstyle></mrow><mrow><mi>s</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><mspace class="nbsp" width="0.33em"></mspace><msub><mrow><mi>h</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo><msubsup><mrow> <mstyle mathvariant="bold"><mi>P</mi></mstyle></mrow><mrow><mi>s</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msubsup><msub><mrow><mstyle mathvariant="bold"><mi>p</mi></mstyle></mrow><mrow><mi>s</mi></mrow></msub></mrow></math>,
+a linear function of the node values. For a first-order dynamic model
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> the local
+model is <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi></mrow></msub><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi></mrow></msub><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>h</mi></mrow><mrow><mi>s</mi></mrow></msub></mrow></math>,
+and [<a id="x11-157001"></a><a href="bibliography.html#cite.0@abonyi:2001:mmf">40</a>]: </p>
+<ul class="itemize1">
+<li class="itemize"><span class="ec-lmbx-10x-x-109">monotonicity</span>: <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></mrow></math>
+     and <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></mrow></math>
+     in every simplex;
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">stability </span>of the local models along the steady-state curve: <!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≤</mo><msub><mrow><mi>a</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mn>1</mn></mrow></math>
+                                                                     
+
+                                                                     
+     in the simplices that the curve crosses;
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">steady-state gain</span>: in these simplices <!-- l. 90 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>K</mi></mrow><mrow><mi>s</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     lies within the range of slopes of the known steady-state curve; with
+     <!-- l. 90 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></mrow></math>
+     this is <!-- l. 90 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>0</mn></mrow></math>,
+     <!-- l. 90 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>g</mi></mrow><mrow><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>0</mn></mrow></math>.</li></ul>
+<!-- l. 92 --><p class="noindent">Because the constraints depend on the triangulation, they are passed to
+<span class="ec-lmtt-10x-x-109">MMFModel </span>as a function of the model and re-evaluated at every step
+(<span class="ec-lmtt-10x-x-109">stability_gain_constraints</span>, <span class="ec-lmtt-10x-x-109">gradient_constraints</span>).
+</p><!-- l. 94 --><p class="indent">   The shaded simplices of fig. <a href="#x11-158001r3">6.3</a> are those crossed by the steady-state curve:
+these local models describe the process near its equilibria, where it operates in
+steady state, so stability and gain constraints are imposed on them; monotonicity
+holds everywhere.
+</p>
+<!-- l. 96 --><p class="noindent"><span class="paragraphHead"><a id="x11-158000"></a><span class="ec-lmbx-10x-x-109">Inversion.</span></span>
+   Along the line <!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">{</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">}</mo></mrow></math>
+with fixed <!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> the model
+is piecewise linear in <!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math>,
+so the equation <!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>y</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup></mrow></math>
+is solved exactly, segment by segment; monotonicity in
+<!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math>
+guarantees a unique solution. This exact inversion is what makes MMF models
+attractive for the inverse-model control of Chapter <a href="10-inverse-model-and-internal-model.html#x16-20000010">10<!-- tex4ht:ref: ch:inverse  --></a>.
+</p>
+<figure class="figure">
+<!-- l. 100 --><p class="noindent"><img alt="Figure 6.3" src="main_web49x.svg"/>
+<a id="x11-158001r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.3. </span></span><span class="content"><span class="ec-lmr-10">Prior knowledge on a Delaunay partition of a first-order dynamic
+model </span><!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-10">.
+The steady-state curve crosses some simplices; stability and gain constraints are
+imposed on their local models, monotonicity on all.</span>
+</span></figcaption><!-- tex4ht:label?: x11-158001r3  -->
+</figure>
+<div class="box summarybox">
+<!-- l. 116 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: MMF models</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Delaunay partition; every simplex an exact local linear model; local
+     and global interpretation coincide.
+     </li>
+<li class="itemize">Nodes are inserted where the error is largest; BIC chooses the size.
+     </li>
+<li class="itemize">Monotonicity, stability and steady-state gains are linear constraints on
+     the node values.
+     </li>
+<li class="itemize">Along a line of fixed <!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     the model is piecewise linear in <!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math>
+     and is inverted exactly.</li></ul>
+</div>
+<!-- l. 125 --><p class="noindent"><span class="paragraphHead"><a id="x11-159000"></a><span class="ec-lmbx-10x-x-109">In </span><span class="ec-lmtk-10x-x-109">fuzzymbc</span><span class="ec-lmbx-10x-x-109">.</span></span>
+   The class <span class="ec-lmtt-10x-x-109">MMFModel(n_nodes, nodes, constraints) </span>builds the
+model; its methods <span class="ec-lmtt-10x-x-109">memberships</span>, <span class="ec-lmtt-10x-x-109">local_parameters </span>and <span class="ec-lmtt-10x-x-109">find_simplex</span>
+expose the structure. The functions <span class="ec-lmtt-10x-x-109">stability_gain_constraints </span>and
+<span class="ec-lmtt-10x-x-109">gradient_constraints </span>return the constraints of this section as functions of the
+current triangulation.
+<a id="x11-159001r2"></a>
+</p><!-- l. 127 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.2: The gas furnace (first edition, Example 4.9)</span>
+</p><!-- l. 128 --><p class="indent">   A first-order MMF model <!-- l. 128 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+of the measured Box–Jenkins furnace data is built step by step up to 30 nodes,
+and the size with the smallest BIC is selected:  </p><!-- l. 129 --><pre class="lstinputlisting" id="listing-39"><span class="label"><a id="x11-159003r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mmf</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= MMFModel(n_nodes=30).fit(X, y)</span> 
+</span><span class="label"><a id="x11-159004r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">h</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= mmf.history_</span> 
+</span><span class="label"><a id="x11-159005r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">best</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">int</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">h</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">n_nodes</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">][</span></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">argmin</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">h</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ic</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span> 
+<span class="label"><a id="x11-159006r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= MMFModel(n_nodes=best).fit(X, y)</span> 
+</span><span class="label"><a id="x11-159007r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mse</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">float</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">mean</span></span><span style="color:#000000"><span class="ec-lmtt-9">((</span></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">predict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">- y) ** 2))</span> 
+</span><span class="label"><a id="x11-159008r33"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">BIC</span></span><span style="color:#008662"> <span class="ec-lmtt-9">optimum: {best} nodes, MSE = {mse:.4f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 130 --><p class="noindent">The BIC is minimal with <!-- l. 130 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mn>9</mn></math>
+nodes (fig. <a href="#x11-159011r4">6.4</a>); the inserted nodes lie inside the data cloud,
+which runs from the upper left to the lower right of the
+<!-- l. 130 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> plane because
+the gain of the furnace is negative. The one-step MSE of the selected model on the measured
+data is <!-- l. 130 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1577</mn></mrow></math>
+(fig. <a href="#x11-159012r5">6.5</a>).
+</p><!-- l. 131 --><p class="noindent"><img alt="" class="exfig" src="figures/05_mmf/plot_01_box_jenkins_mmf_1.png"/>
+<a id="x11-159011r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.4. </span></span><span class="content"><span class="ec-lmr-10">MSE and BIC during the step-wise construction (a) and the selected
+Delaunay partition over the measured data (b).</span>
+</span></figcaption><!-- tex4ht:label?: x11-159011r4  -->
+<p><img alt="" class="exfig" src="figures/05_mmf/plot_01_box_jenkins_mmf_2.png"/>
+<a id="x11-159012r5"></a>
+</p><figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.5.  </span></span><span class="content"><span class="ec-lmr-10">One-step-ahead  prediction  of  the  selected  MMF  model  on  the
+measured gas furnace data.</span>
+</span></figcaption><!-- tex4ht:label?: x11-159012r5  -->
+<p><a id="x11-159013r3"></a>
+</p><!-- l. 135 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.3: The pH process with prior knowledge (first edition,
+Example 4.10)</span>
+</p><!-- l. 136 --><p class="indent">   The pH reactor (fig. <a href="a-process-models-of-the-case.html#x22-272001r1">A.1</a>) is modeled by
+<!-- l. 136 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>pH</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>F</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="normal"><mi>pH</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+Three models with 25 nodes are built from the same data: from data only; with
+monotonicity and local stability; and additionally with the steady-state gains,
+taken from the slopes of the titration curve:  </p><!-- l. 137 --><pre class="lstinputlisting" id="listing-40"><span class="label"><a id="x11-159015r41"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">node positions from the data-only construction</span> 
+</span><span class="label"><a id="x11-159016r42"></a></span><span style="color:#000000"><span class="ec-lmtt-9">base</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= MMFModel(n_nodes=25).fit(X, y)</span> 
+</span><span class="label"><a id="x11-159017r43"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">data</span></span><span style="color:#008662"> <span class="ec-lmtt-9">only"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">base}</span> 
+</span><span class="label"><a id="x11-159018r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cases</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">monotone</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ stable"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">+</span></span><span style="color:#008662"> <span class="ec-lmtt-9">steady-state gains"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x11-159019r45"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, gain</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">cases:</span> 
+</span><span class="label"><a id="x11-159020r46"></a></span> 
+<span class="label"><a id="x11-159021r47"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">def</span></span><span style="color:#000000"> <span class="ec-lmtt-9">cons(mod, g=gain):</span> 
+</span><span class="label"><a id="x11-159022r48"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">return</span></span><span style="color:#000000"> <span class="ec-lmtt-9">stability_gain_constraints(mod, Fs, pHs, gain_constraints=g)</span> 
+</span><span class="label"><a id="x11-159023r49"></a></span> 
+<span class="label"><a id="x11-159024r50"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">m = MMFModel(n_nodes=25, nodes=base.nodes_, constraints=cons)</span> 
+</span><span class="label"><a id="x11-159025r51"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">models[name] = m.fit(X, y)</span></span>
+   </pre>
+<!-- l. 138 --><p class="noindent">Monotonicity and local stability alone improve the steady state (RMS error
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2047</mn></mrow></math>
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-rel" stretchy="false">→</mo></mrow></math>
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1773</mn></mrow></math>)
+at the price of a slightly worse free-run prediction (RMSE
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.3204</mn></mrow></math>
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-rel" stretchy="false">→</mo></mrow></math>
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.3265</mn></mrow></math>): they
+                                                                     
+
+                                                                     
+restrict the model without adding information. The steady-state gains do add
+information, and the full set of constraints improves both the prediction (RMSE
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2321</mn></mrow></math>) and, above all,
+the steady state (<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1516</mn></mrow></math>),
+which matters most in control (figs. <a href="#x11-159028r6">6.6</a> and <a href="#x11-159029r7">6.7</a>). The partitions differ
+little; the node values do: the data alone leave the values in sparsely
+visited regions free, and the constraints fix them where the physics is
+known.
+</p><!-- l. 139 --><p class="noindent"><img alt="" class="exfig" src="figures/05_mmf/plot_02_ph_mmf_prior_1.png"/>
+<a id="x11-159028r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.6. </span></span><span class="content"><span class="ec-lmr-10">Delaunay partitions of the three pH models with the steady-state
+curve; shaded simplices carry stable local models on the curve.</span>
+</span></figcaption><!-- tex4ht:label?: x11-159028r6  -->
+<p><img alt="" class="exfig" src="figures/05_mmf/plot_02_ph_mmf_prior_2.png"/>
+<a id="x11-159029r7"></a>
+</p><figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.7.  </span></span><span class="content"><span class="ec-lmr-10">Free-run  validation  of  the  three  MMF  models:  the  model  with
+steady-state gain constraints follows the process best.</span>
+</span></figcaption><!-- tex4ht:label?: x11-159029r7  -->
+<!-- l. 143 --><p class="indent">   The MMF model, its constrained identification and its use in control were
+introduced in [<a id="x11-159030"></a><a href="bibliography.html#cite.0@abonyi:2001:mmf">40</a>]; piecewise-affine models obtained by clustering, a related class,
+are discussed in [<a id="x11-159031"></a><a href="bibliography.html#cite.0@kenesei:2013">41</a>].
+</p><!-- l. 145 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x11-160000"></a>Questions</h3>
+<!-- l. 147 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Show that the MMF model (<a href="#x11-154001r2">6.2<!-- tex4ht:ref: eq:mmf  --></a>) is affine inside every simplex.
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">Compute by hand the memberships of the point <!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>0.25</mn><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mn>0.5</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     in the triangle with vertices <!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+     <!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+     <!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">Why are the local and the global interpretation of an MMF model the
+     same?
+                                                                     
+
+                                                                     
+     </dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem">Which simplices must satisfy the stability constraint in fig. <a href="#x11-158001r3">6.3</a>, and
+     why only those?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch6.html"></a> </p>
+<nav class='pager'><a class='prev' href='05-antecedents-partitions-clusters-and-model.html'><small>Previous</small>Antecedents: partitions, clusters and model structure</a><a class='next' href='07-identification-of-block-oriented-fuzzy.html'><small>Next</small>Identification of block-oriented fuzzy models</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x11-1510006.1'>6.1 Simplicial partitions and multivariate membership functions</a></li><li><a href='#x11-1550006.2'>6.2 Building the partition step by step</a></li><li><a href='#x11-1570006.3'>6.3 Prior knowledge as constraints on the node values</a></li><li><a href='#x11-160000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

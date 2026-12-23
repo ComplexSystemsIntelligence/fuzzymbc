@@ -1,0 +1,12 @@
+﻿fuzzymbc.datasets.load\_box\_jenkins
+====================================
+
+.. currentmodule:: fuzzymbc.datasets
+
+.. autofunction:: load_box_jenkins
+
+.. include:: fuzzymbc.datasets.load_box_jenkins.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

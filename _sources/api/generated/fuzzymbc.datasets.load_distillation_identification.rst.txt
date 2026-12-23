@@ -1,0 +1,12 @@
+﻿fuzzymbc.datasets.load\_distillation\_identification
+====================================================
+
+.. currentmodule:: fuzzymbc.datasets
+
+.. autofunction:: load_distillation_identification
+
+.. include:: fuzzymbc.datasets.load_distillation_identification.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

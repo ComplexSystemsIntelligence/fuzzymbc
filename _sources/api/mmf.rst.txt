@@ -1,0 +1,28 @@
+``fuzzymbc.mmf``
+================
+
+.. currentmodule:: fuzzymbc.mmf
+
+.. automodule:: fuzzymbc.mmf
+   :no-members:
+
+Multivariate membership functions on a Delaunay partition, node insertion, gradient, stability and gain constraints.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   MMFModel
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   gradient_constraints
+   stability_gain_constraints

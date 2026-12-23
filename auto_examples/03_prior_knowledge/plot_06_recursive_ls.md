@@ -1,0 +1,87 @@
+> The parameters of a first-order process y(k)=a,y(k-1)+b,u(k-1)+e(k) are estimated sample by sample with recursive least squares (RLS). At k=400 the gain of the process doubles (b from 0.2 to 0.4).
+
+Source: https://complexsystemsintelligence.github.io/fuzzymbc/auto_examples/03_prior_knowledge/plot_06_recursive_ls.html
+
+# Recursive least squares and forgetting
+
+The parameters of a first-order process $y(k)=a\,y(k-1)+b\,u(k-1)+e(k)$ are estimated sample by sample with recursive least squares (RLS). At $k=400$ the gain of the process doubles ($b$ from 0.2 to 0.4). Without forgetting ($\lambda=1$) the estimator weighs the old data as much as the new ones and adapts only slowly; with the forgetting factor $\lambda=0.98$ it effectively remembers the last $1/(1-\lambda)=50$ samples and follows the change, at the price of noisier estimates.
+
+![(a) estimate of a, (b) estimate of b](https://complexsystemsintelligence.github.io/fuzzymbc/_images/sphx_glr_plot_06_recursive_ls_001.png)
+
+```
+lambda=1.0: a=0.846, b=0.239, package: [0.846 0.239]
+lambda=0.98: a=0.800, b=0.405, package: [0.8   0.405]
+
+```
+
+```Python
+import matplotlib.pyplot as plt
+import numpy as np
+
+from fuzzymbc.identify import [recursive_least_squares](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.identify.recursive_least_squares.html#fuzzymbc.identify.recursive_least_squares)
+from fuzzymbc.plotting import [PALETTE](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.plotting.PALETTE.html#fuzzymbc.plotting.PALETTE)
+
+rng = [np.random.default_rng](https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng)(6)
+n = 800
+u = [np.repeat](https://numpy.org/doc/stable/reference/generated/numpy.repeat.html#numpy.repeat)(rng.uniform(-1, 1, n // 20), 20)
+b_true = [np.where](https://numpy.org/doc/stable/reference/generated/numpy.where.html#numpy.where)([np.arange](https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange)(n) < 400, 0.2, 0.4)
+y = [np.zeros](https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros)(n)
+for k in range(1, n):
+    y[k] = (
+        0.8 * y[k - 1] + b_true[k] * u[k - 1] + 0.01 * rng.standard_normal()
+    )
+
+# [snippet:rls]
+Phi = [np.column_stack](https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack)([y[:-1], u[:-1]])  # [y(k-1), u(k-1)]
+t = y[1:]
+history = {}
+for lam in (1.0, 0.98):
+    theta, P = [np.zeros](https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros)(2), 1e4 * [np.eye](https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye)(2)
+    est = 
+    for phi, tk in zip(Phi, t):  # one update per sample
+        Pphi = P @ phi
+        gain = Pphi / (lam + phi @ Pphi)
+        theta = theta + gain * (tk - phi @ theta)
+        P = (P - [np.outer](https://numpy.org/doc/stable/reference/generated/numpy.outer.html#numpy.outer)(gain, Pphi)) / lam
+        est.append(theta.copy())
+    history[lam] = [np.array](https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array)(est)
+    ref, _ = [recursive_least_squares](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.identify.recursive_least_squares.html#fuzzymbc.identify.recursive_least_squares)(
+        Phi, t, forgetting=lam, theta0=[np.zeros](https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros)(2), P0=1e4
+    )
+    print(
+        f"lambda={lam}: a={theta[0]:.3f}, b={theta[1]:.3f}, "
+        f"package: {[np.round](https://numpy.org/doc/stable/reference/generated/numpy.round.html#numpy.round)(ref, 3)}"
+    )
+# [/snippet:rls]
+
+fig, axes = [plt.subplots](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html#matplotlib.pyplot.subplots)(1, 2, figsize=(10, 3.2), sharex=True)
+k = [np.arange](https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange)(1, n)
+for j, (name, idx, true) in enumerate(
+    (("a", 0, [np.full](https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full)(n - 1, 0.8)), ("b", 1, b_true[1:]))
+):
+    ax = axes[j]
+    ax.plot(k, true, color="black", lw=2.0, alpha=0.3, label="true")
+    for i, lam in enumerate((1.0, 0.98)):
+        ax.plot(
+            k,
+            history[lam][:, idx],
+            color=[PALETTE](https://complexsystemsintelligence.github.io/fuzzymbc/api/generated/fuzzymbc.plotting.PALETTE.html#fuzzymbc.plotting.PALETTE)[i],
+            lw=1.1,
+            label=f"RLS, λ = {lam}",
+        )
+    ax.set_ylim(0, 1 if name == "a" else 0.6)
+    ax.set_xlabel("k")
+    ax.set_title(f"({'ab'[j]}) estimate of {name}", fontsize=9)
+    ax.legend(fontsize=7)
+fig.tight_layout()
+
+RESULTS = {
+    "rls_b_end_1": float(history[1.0][-1, 1]),
+    "rls_b_end_098": float(history[0.98][-1, 1]),
+}
+
+```
+
+**Total running time of the script:** (0 minutes 0.253 seconds)
+
+[Gallery generated by Sphinx-Gallery](https://sphinx-gallery.github.io)

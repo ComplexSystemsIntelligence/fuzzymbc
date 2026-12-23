@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>7 Identification of block-oriented fuzzy models · Fuzzy Model Identification for Control</title>
+<meta name="description" content="Block-oriented models separate a static nonlinearity from linear dynamics (Section 3.11), which matches the physics of many process units and lets steady-state and dynamic knowledge enter the model separately." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/07-identification-of-block-oriented-fuzzy.html" />
+<meta property="og:title" content="7 Identification of block-oriented fuzzy models · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/07-identification-of-block-oriented-fuzzy.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="Block-oriented models separate a static nonlinearity from linear dynamics (Section 3.11), which matches the physics of many process units and lets steady-state and dynamic knowledge enter the model separately." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/07-identification-of-block-oriented-fuzzy.html#chapter","name":"7 Identification of block-oriented fuzzy models","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/07-identification-of-block-oriented-fuzzy.html","description":"Block-oriented models separate a static nonlinearity from linear dynamics (Section 3.11), which matches the physics of many process units and lets steady-state and dynamic knowledge enter the model separately.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/07-identification-of-block-oriented-fuzzy.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li class='current'><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 7</span><br/><a id="x12-1610007"></a>Identification of block-oriented fuzzy models</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Block-oriented models separate a static nonlinearity from linear dynamics
+(Section <a href="03-dynamic-models-from-linear-to.html#x7-920003.11">3.11<!-- tex4ht:ref: sec:block-oriented  --></a>), which matches the physics of many process units and lets
+steady-state and dynamic knowledge enter the model separately. This
+chapter shows how the two block-oriented fuzzy models of the book are
+identified. It first explains, on the electrical water heater, why the separation
+pays off in identification. It then builds the hybrid fuzzy convolution
+model from steady states and step tests, without any further dynamic
+data, and the fuzzy Hammerstein model from input–output data, whose
+parameters enter bilinearly; two algorithms solve this problem, an alternating
+quadratic program with monotonicity constraints and recursive least
+squares with a projection. The controllers based on both models follow in
+Chapter <a href="13-control-with-block-oriented-fuzzy.html#x19-24100013">13<!-- tex4ht:ref: ch:blockcontrol  --></a>.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">7.1   </span> <a id="x12-1620007.1"></a>Why separate statics and dynamics</h3>
+<!-- l. 7 --><p class="noindent"><span class="paragraphHead"><a id="x12-163000"></a><span class="ec-lmbx-10x-x-109">The water heater.</span></span>
+   In the electrical water heater of the book (fig. <a href="#x12-163001r1">7.1</a>, Appendix <a href="a-process-models-of-the-case.html#x22-273000A.2">A.2<!-- tex4ht:ref: sec:heater  --></a>), cold water
+flows through a tube heated by a cartridge, and the outlet temperature is
+controlled by the heating signal. The steady-state outlet temperature depends
+nonlinearly on the heating signal, through the characteristic of the power unit,
+and on the flow rate, which divides the heat among more or less water. The flow
+rate also changes the dynamics: at high flow the water stays a shorter time in the
+tube, so the outlet temperature responds faster. A black-box model, a
+fuzzy NARX model for example, would have to learn all of this from
+dynamic data that cover every combination of heating signal and flow
+rate.
+</p>
+<figure class="figure">
+<!-- l. 10 --><p class="noindent"><img alt="Figure 7.1" src="main_web50x.svg"/>
+<a id="x12-163001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.1.     </span></span><span class="content"><span class="ec-lmr-10">The     electrical     water     heater:     the     heating     signal</span>
+<!-- l. 11 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math>
+<span class="ec-lmr-10">is        the        manipulated        input,        the        outlet        temperature</span>
+<!-- l. 11 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>
+<span class="ec-lmr-10">the             controlled             output,             the             flow             rate</span>
+<!-- l. 11 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi></math>
+<span class="ec-lmr-10">a measured disturbance that changes both the gain and the speed of the process.</span>
+</span></figcaption><!-- tex4ht:label?: x12-163001r1  -->
+</figure>
+<!-- l. 15 --><p class="noindent"><span class="paragraphHead"><a id="x12-164000"></a><span class="ec-lmbx-10x-x-109">Different information for different blocks.</span></span>
+   A block-oriented model needs much less, because its two blocks can be
+identified from different kinds of information (fig. <a href="#x12-164001r2">7.2</a>). The static block is the
+steady-state characteristic of the process. It can be measured point by point,
+after the process has settled, or computed from energy and mass balances,
+and knowledge about it is easy to state: the temperature rises with the
+heating signal, it lies between the inlet temperature and the boiling point.
+The dynamic block, normalized to unit gain, describes only <span class="ec-lmri-10x-x-109">how fast</span>
+the process responds, and that is governed by residence times, which
+follow from volumes and flows. The identification problem therefore splits
+into two simpler problems, each with its own data and its own prior
+knowledge.
+</p>
+<figure class="figure">
+<!-- l. 19 --><p class="noindent"><img alt="Figure 7.2" src="main_web51x.svg"/>
+<a id="x12-164001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.2. </span></span><span class="content"><span class="ec-lmr-10">The two parts of the HFCM come from different information: the
+static part from steady states, the dynamic part from step tests or residence-time
+knowledge.</span>
+</span></figcaption><!-- tex4ht:label?: x12-164001r2  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">7.2   </span> <a id="x12-1650007.2"></a>Identification of the hybrid fuzzy convolution model</h3>
+<!-- l. 35 --><p class="noindent">The HFCM (<a href="03-dynamic-models-from-linear-to.html#x7-99002r21">3.21<!-- tex4ht:ref: eq:hfcmv  --></a>) has two parts that are identified separately [<a id="x12-165001"></a><a href="bibliography.html#cite.0@abonyi:2000:hfcm">22</a>].
+</p>
+<!-- l. 37 --><p class="noindent"><span class="paragraphHead"><a id="x12-166000"></a><span class="ec-lmbx-10x-x-109">The static part.</span></span>
+   Steady states <!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>u</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold"><mi>d</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>y</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+recorded on a grid of heating signals and flow rates form a table. A zero-order TS
+model on a Ruspini grid whose peaks are the grid points, with the table entries as
+consequents, reproduces the table exactly at the grid points and interpolates
+multilinearly between them. No estimation is needed: the steady-state
+table <span class="ec-lmri-10x-x-109">is </span>the rule base, and each entry reads “IF the heating signal is
+<!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>u</mi></mrow><mrow><mi>i</mi></mrow></msub></math> AND the flow is
+<!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub></math> THEN the outlet
+temperature is <!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math>”.
+</p>
+<!-- l. 39 --><p class="noindent"><span class="paragraphHead"><a id="x12-167000"></a><span class="ec-lmbx-10x-x-109">The dynamic part.</span></span>
+   A small step of the input at an operating point gives a step response
+<!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+Its differences are the impulse response, and dividing them by the gain
+<!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>S</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>∞</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> gives
+the <span class="ec-lmri-10x-x-109">normalized </span>impulse response </p><table class="equation"><tr><td>
+<!-- l. 40 --><p class="indent">
+</p><!-- l. 40 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x12-167001r1"></mstyle><!-- endlabel --><msub><mrow><mi>h</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mi>S</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>S</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>j</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow>
+<mrow><mi>K</mi></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>h</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(7.1)</td></tr></table>
+<!-- l. 43 --><p class="indent">   which describes only the shape of the response. If the normalized responses
+coincide for steps at different heating signals but differ for different flow rates, the
+dynamics depend on the flow only, and the flow is the scheduling variable of
+the dynamic part. Rather than storing a table of impulse responses for
+every flow, a parametric residence-time density is fitted at each operating
+point. For two mixed volumes in series it is the gamma-type density
+</p><table class="equation"><tr><td>
+<!-- l. 44 --><p class="indent">
+</p><!-- l. 44 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x12-167002r2"></mstyle><!-- endlabel --><msub><mrow><mi>h</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∝</mo><msup><mrow><mi>p</mi></mrow><mrow><mn>2</mn></mrow></msup><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>t</mi></mrow><mrow>
+<mi>j</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>p</mi><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>t</mi></mrow><mrow><mi>j</mi></mrow></msub>
+</mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mi>t</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>j</mi><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(7.2)</td></tr></table>
+<!-- l. 47 --><p class="indent">   whose single parameter <!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math>
+is the inverse of the time constant of each volume. The parameter is then related
+to the scheduling variable by a simple law, for a flow-driven process a power law
+<!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>p</mi></mrow><mrow><mi>a</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>F</mi><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>F</mi></mrow><mrow><mn>0</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><msub><mrow><mi>p</mi></mrow><mrow><mi>b</mi></mrow></msub></mrow></msup></mrow></math>; a plug flow
+would give <!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>p</mi></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>.
+</p><!-- l. 49 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">7.3   </span> <a id="x12-1680007.3"></a>Identification of the fuzzy Hammerstein model</h3>
+<!-- l. 50 --><p class="noindent"><span class="paragraphHead"><a id="x12-169000"></a><span class="ec-lmbx-10x-x-109">A bilinear problem.</span></span>
+   The fuzzy Hammerstein model (<a href="03-dynamic-models-from-linear-to.html#x7-98002r20">3.20<!-- tex4ht:ref: eq:fh  --></a>) writes the output as </p><table class="equation"><tr><td>
+<!-- l. 51 --><p class="indent">
+</p><!-- l. 51 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x12-169001r3"></mstyle><!-- endlabel --><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub>
+</mrow></munderover><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub>
+</mrow></munderover><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>L</mi></mrow></munderover><msub><mrow><mi>b</mi></mrow><mrow>
+<mi>j</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>μ</mi></mrow><mrow><mi>l</mi></mrow></msub><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>j</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(7.3)</td></tr></table>
+<!-- l. 54 --><p class="indent">   It is linear in the autoregressive parameters
+<!-- l. 54 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub></math>, but the static
+values <!-- l. 54 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi></mrow></msub></math> and the
+input parameters <!-- l. 54 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>b</mi></mrow><mrow><mi>j</mi></mrow></msub></math>
+appear as products: the model is <span class="ec-lmri-10x-x-109">bilinear </span>in its parameters, and least squares
+does not apply directly. Two algorithms are used [<a id="x12-169002"></a><a href="bibliography.html#cite.0@abonyi:2000:fh">21</a>].
+</p><!-- l. 56 --><p class="indent">   The bilinearity has a simple meaning: the model output
+does not change if the linear part is multiplied by a number
+<!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math> and the static
+part divided by it, <!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>b</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">→</mo><mi>s</mi><msub><mrow><mi>b</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow></math>,
+<!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">→</mo><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mi>s</mi></mrow></math>.
+The scaling is fixed by normalizing the linear part to unit static gain,
+<!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>b</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mo>∑</mo>
+<!-- nolimits --></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></math>,
+which also makes the static values the steady-state outputs of the process at the
+cores of the input sets, the quantities about which knowledge is easiest to
+state.
+</p>
+<!-- l. 58 --><p class="noindent"><span class="paragraphHead"><a id="x12-170000"></a><span class="ec-lmbx-10x-x-109">Alternating optimization.</span></span>
+   For fixed static values <!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi></mrow></msub></math>
+the intermediate signal <!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>l</mi></mrow></msub><msub><mrow><mi>μ</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></math>
+is known, and the linear part is an ordinary ARX regression in
+<!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>b</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> on
+                                                                     
+
+                                                                     
+<!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi></math> and
+<!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math>. For
+fixed dynamics the model is linear in the static values: the regressors are the filtered
+memberships <!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>b</mi></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>μ</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>j</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+and the <!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi></mrow></msub></math>
+follow from a quadratic program with linear constraints for monotonicity,
+<!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≤</mo><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msub></mrow></math>, and
+for physical bounds. The two steps alternate until the error stops decreasing
+(algorithm <a href="#x12-171001r1">7.1</a>); each step cannot increase the error, so the iteration converges.
+Convergence is slow along the scaling direction, which the final normalization to
+unit static gain removes.
+</p>
+<!-- l. 60 --><p class="noindent"><span class="paragraphHead"><a id="x12-171000"></a><span class="ec-lmbx-10x-x-109">Recursive least squares with projection.</span></span>
+   Writing <!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>c</mi></mrow><mrow><mi mathvariant="italic">jl</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>b</mi></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></math> makes the
+model linear in <!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>c</mi></mrow><mrow><mi mathvariant="italic">jl</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, an
+over-parameterized model with <!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub><mi>L</mi></mrow></math>
+parameters that recursive least squares estimates. The
+estimate does not have the product structure: the matrix
+<!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>c</mi></mrow><mrow><mi mathvariant="italic">jl</mi></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>
+is not of rank one. It is projected onto the bilinear manifold
+<!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>c</mi></mrow><mrow><mi mathvariant="italic">jl</mi></mrow></msub><msub><mrow><mi>c</mi></mrow><mrow><mn>0</mn><mi>r</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>c</mi></mrow><mrow><mn>0</mn><mi>l</mi></mrow></msub><msub><mrow><mi>c</mi></mrow><mrow><mi mathvariant="italic">jr</mi></mrow></msub></mrow></math>
+in the metric of the RLS covariance, by Gauss–Newton iterations on
+the linearized constraints, the nonlinear counterpart of the projection
+(<a href="04-identification-from-least-squares-to.html#x9-123001r13">4.13<!-- tex4ht:ref: eq:projection  --></a>). The covariance also takes care of the directions that the data
+leave undetermined: with Ruspini memberships, adding a constant to all
+<!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>c</mi></mrow><mrow><mn>1</mn><mi>l</mi></mrow></msub></math> and subtracting
+it from all <!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>c</mi></mrow><mrow><mn>2</mn><mi>l</mi></mrow></msub></math>
+does not change the output, and the projection moves the estimate along such
+directions first.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web52x.svg"/><a id="x12-171001r1"></a><a id="x12-171002r5"></a><a id="x12-171003r1"></a><a id="x12-171004r2"></a><a id="x12-171005r3"></a><a id="x12-171006r4"></a><a id="x12-171007r5"></a><a id="x12-171008r6"></a>
+</p><!-- l. 73 --><p class="noindent"><span class="paragraphHead"><a id="x12-172000"></a><span class="ec-lmbx-10x-x-109">In </span><span class="ec-lmtk-10x-x-109">fuzzymbc</span><span class="ec-lmbx-10x-x-109">.</span></span>
+<span class="ec-lmtt-10x-x-109">HFCM(static, irm, n_irm, dt) </span>combines a static TS model with an
+impulse-response model (<span class="ec-lmtt-10x-x-109">GammaIRM</span>, <span class="ec-lmtt-10x-x-109">FirstOrderIRM</span>, <span class="ec-lmtt-10x-x-109">TabulatedIRM</span>);
+<span class="ec-lmtt-10x-x-109">fit_gamma_irm </span>fits (<a href="#x12-167002r2">7.2<!-- tex4ht:ref: eq:gamma-irm  --></a>) to a measured normalized response; the class
+<span class="ec-lmtt-10x-x-109">FuzzyHammerstein </span>identifies the FH model with the option <span class="ec-lmtt-10x-x-109">method </span>set to
+<span class="ec-lmtt-10x-x-109">"alternating" </span>or <span class="ec-lmtt-10x-x-109">"projection"</span>.
+<a id="x12-172001r1"></a>
+</p><!-- l. 75 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 7.1: The HFCM of the water heater (first edition, Example
+4.11)</span>
+</p><!-- l. 76 --><p class="indent">   Step tests on the simulated heater at five heating signals and
+constant flow give identical normalized impulse responses; at five flow
+rates they differ (fig. <a href="#x12-172024r3">7.3</a>). The gamma density (<a href="#x12-167002r2">7.2<!-- tex4ht:ref: eq:gamma-irm  --></a>) is fitted at each
+flow and its parameter is related to the flow; the static part is the
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>5</mn></mrow></math> table
+of steady states of the first edition:  </p><!-- l. 77 --><pre class="lstinputlisting" id="listing-41"><span class="label"><a id="x12-172003r51"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">dynamic part: a gamma-type IRM fitted at five flow rates ...</span> 
+</span><span class="label"><a id="x12-172004r52"></a></span><span style="color:#000000"><span class="ec-lmtt-9">flows</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [50.0, 60.0, 70.0, 80.0, 90.0]</span> 
+</span><span class="label"><a id="x12-172005r53"></a></span><span style="color:#000000"><span class="ec-lmtt-9">p_fit</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [fit_gamma_irm(normalized_irm(0.45, F)[1], dt)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">F</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">flows]</span> 
+</span><span class="label"><a id="x12-172006r54"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">... and its parameter scheduled by the flow: p = pa (F/70)^pb</span> 
+</span><span class="label"><a id="x12-172007r55"></a></span><span style="color:#000000"><span class="ec-lmtt-9">law</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">lambda</span></span><span style="color:#000000"> <span class="ec-lmtt-9">F, a, b: a * (F / 70.0) ** b</span> 
+</span><span class="label"><a id="x12-172008r56"></a></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">pa</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">pb), _ = curve_fit(law, flows, p_fit, p0=[0.06, 0.5])</span> 
+</span><span class="label"><a id="x12-172009r57"></a></span><span style="color:#000000"><span class="ec-lmtt-9">irm</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= GammaIRM(p=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">lambda</span></span><span style="color:#000000"> <span class="ec-lmtt-9">d: pa * (d[0] / 70.0) ** pb)</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">d = [F]</span> 
+</span><span class="label"><a id="x12-172010r58"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">static part: the table of steady states on a Ruspini grid</span> 
+</span><span class="label"><a id="x12-172011r59"></a></span><span style="color:#000000"><span class="ec-lmtt-9">st</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= load_water_heater_steady_states()</span> 
+</span><span class="label"><a id="x12-172012r60"></a></span><span style="color:#000000"><span class="ec-lmtt-9">parts</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span> 
+</span><span class="label"><a id="x12-172013r61"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">Partition.ruspini(st.u, name=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">u_s</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x12-172014r62"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">Partition.ruspini(st.F, name=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">F</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x12-172015r63"></a></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x12-172016r64"></a></span><span style="color:#000000"><span class="ec-lmtt-9">UU</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">FF = np.meshgrid(st.u, st.F)</span> 
+</span><span class="label"><a id="x12-172017r65"></a></span><span style="color:#000000"><span class="ec-lmtt-9">grid</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.column_stack([UU.ravel(), FF.ravel()])</span> 
+</span><span class="label"><a id="x12-172018r66"></a></span><span style="color:#000000"><span class="ec-lmtt-9">static</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= TSModel(antecedent=RuleAntecedent(parts), order=0)</span> 
+</span><span class="label"><a id="x12-172019r67"></a></span><span style="color:#000000"><span class="ec-lmtt-9">static</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">grid</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">st.T_out.ravel())</span> 
+</span><span class="label"><a id="x12-172020r68"></a></span><span style="color:#000000"><span class="ec-lmtt-9">hfcm</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= HFCM(static, irm, n_irm=N, dt=dt)</span> 
+</span><span class="label"><a id="x12-172021r69"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">p</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">F</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"> <span class="ec-lmtt-9">= {pa:.4f} (F/70)^{pb:.3f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 78 --><p class="noindent">The fitted law is <!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>F</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.08312</mn><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>F</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mn>70</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>0.2021</mn></mrow></msup></mrow></math>:
+                                                                     
+
+                                                                     
+the response becomes faster with the flow, but much less than in proportion to it,
+because the heat capacities of the heating cartridge and of the tube wall, which
+the simulator models, slow the response independently of the flow. Without any
+further dynamic data, the HFCM follows the process in free run under
+simultaneous changes of the heating signal and of the flow rate with an RMSE of
+<!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.085</mn></mrow></math> <span class="ts1-lmr10-x-x-109">°</span>C
+(fig. <a href="#x12-172025r4">7.4</a>).
+</p><!-- l. 79 --><p class="noindent"><img alt="" class="exfig" src="figures/06_block_oriented/plot_01_water_heater_hfcm_1.png"/>
+<a id="x12-172024r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.3. </span></span><span class="content"><span class="ec-lmr-10">At constant flow the normalized impulse responses coincide for every
+heating signal (a); they depend on the flow rate (b), which the fitted residence-time
+density reproduces (dotted).</span>
+</span></figcaption><!-- tex4ht:label?: x12-172024r3  -->
+<p><img alt="" class="exfig" src="figures/06_block_oriented/plot_01_water_heater_hfcm_2.png"/>
+<a id="x12-172025r4"></a>
+</p><figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.4. </span></span><span class="content"><span class="ec-lmr-10">The HFCM, built from steady states and step tests, predicts the outlet
+temperature in free run under changing heating signal and flow rate.</span>
+</span></figcaption><!-- tex4ht:label?: x12-172025r4  -->
+<p><a id="x12-172026r2"></a>
+</p><!-- l. 83 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 7.2: The fuzzy Hammerstein model of the water heater (first
+edition, Examples 4.12–4.13)</span>
+</p><!-- l. 84 --><p class="indent">   Six triangular sets on the heating signal and a second-order linear part with a
+dead time of three samples are identified from the data of the first edition, by
+both algorithms:  </p><!-- l. 85 --><pre class="lstinputlisting" id="listing-42"><span class="label"><a id="x12-172028r33"></a></span><span style="color:#000000"><span class="ec-lmtt-9">orders</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">na</span></span><span style="color:#000000"><span class="ec-lmtt-9">=2,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">nb=2, nk=3)</span> 
+</span><span class="label"><a id="x12-172029r34"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">monotone static part with bounds on the steady-state values</span> 
+</span><span class="label"><a id="x12-172030r35"></a></span><span style="color:#000000"><span class="ec-lmtt-9">qp</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">method</span></span><span style="color:#000000"><span class="ec-lmtt-9">=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alternating</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">monotone=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">increasing</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">d_bounds=(10, 50))</span> 
+</span><span class="label"><a id="x12-172031r36"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x12-172032r37"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alternating</span></span><span style="color:#008662"> <span class="ec-lmtt-9">(QP)"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">FuzzyHammerstein(cores, **orders, **qp),</span> 
+</span><span class="label"><a id="x12-172033r38"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">RLS</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ projection"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">FuzzyHammerstein(</span> 
+</span><span class="label"><a id="x12-172034r39"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">cores, **orders, method=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">projection</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span> 
+<span class="label"><a id="x12-172035r40"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">),</span> 
+</span><span class="label"><a id="x12-172036r41"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x12-172037r42"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, m</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">models.items():</span> 
+</span><span class="label"><a id="x12-172038r43"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">m.fit(u, y)</span> 
+</span><span class="label"><a id="x12-172039r44"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">}:</span></span><span style="color:#008662"> <span class="ec-lmtt-9">a = {m.a_.round(4)}, b = {m.b_.round(4)}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-172040r45"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">   <span class="ec-lmtt-9">d = {m.d_.round(2)}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-172041r46"></a></span><span style="color:#000000"><span class="ec-lmtt-9">G</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= models[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alternating</span></span><span style="color:#008662"> <span class="ec-lmtt-9">(QP)"</span></span><span style="color:#000000"><span class="ec-lmtt-9">].</span></span><span style="color:#000000"><span class="ec-lmtt-9">_d_constraints</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">A</span></span> 
+<span class="label"><a id="x12-172042r47"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">constraint</span></span><span style="color:#008662"> <span class="ec-lmtt-9">matrix of the static part (G d &lt;= h):"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-172043r48"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">G</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 86 --><p class="noindent">The monotonicity constraints are the differences of neighboring static values,
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>d</mi></mrow><mrow><mi>l</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>0</mn></mrow></math>, the
+rows of the printed matrix. Both algorithms give practically the same model. Its
+static characteristic matches the steady states of the process with an RMS error
+of <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2889</mn></mrow></math> <span class="ts1-lmr10-x-x-109">°</span>C,
+and the free-run RMSE on the identification data is
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1052</mn></mrow></math> <span class="ts1-lmr10-x-x-109">°</span>C (fig. <a href="#x12-172046r5">7.5</a>):
+ten parameters (<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>6</mn></mrow></math>
+static values, <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>)
+                                                                     
+
+                                                                     
+describe the heater over its whole range of heating signals.
+</p><!-- l. 87 --><p class="noindent"><img alt="" class="exfig" src="figures/06_block_oriented/plot_02_water_heater_fh_1.png"/>
+<a id="x12-172046r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.5. </span></span><span class="content"><span class="ec-lmr-10">The static part of the fuzzy Hammerstein model is the steady-state
+characteristic of the heater (a); the model follows the data in free run (b).</span>
+</span></figcaption><!-- tex4ht:label?: x12-172046r5  -->
+<!-- l. 90 --><p class="indent">   Block-oriented models within the general landscape of nonlinear system
+identification are surveyed in [<a id="x12-172047"></a><a href="bibliography.html#cite.0@schoukens:2019">20</a>].
+</p>
+<div class="box summarybox">
+<!-- l. 92 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Block-oriented identification</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Statics and dynamics come from different information: steady states
+     (measured or from balances) and step tests or residence times.
+     </li>
+<li class="itemize">HFCM: the steady-state table is the rule base; the normalized impulse
+     response  is  a  residence-time  density  scheduled  by  the  measured
+     disturbance.
+     </li>
+<li class="itemize">FH: bilinear in the parameters; alternating least squares and QP with
+     monotonicity, or RLS on the over-parameterized model with projection
+     onto the product structure.
+     </li>
+<li class="itemize">Unit  static  gain  of  the  linear  part  makes  the  static  block  the
+     steady-state characteristic, where knowledge is easiest to state.</li></ul>
+</div>
+<!-- l. 101 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x12-173000"></a>Questions</h3>
+<!-- l. 103 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Why do normalized impulse responses coincide for different heating
+     signals at constant flow, but not for different flows?
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">Explain the scaling ambiguity of the fuzzy Hammerstein model and
+     how normalization removes it.
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">Which  parameters  of  the  fuzzy  Hammerstein  model  would  you
+     constrain  if  you  knew  that  the  outlet  temperature  rises  with  the
+     heating signal?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch7.html"></a> </p>
+<nav class='pager'><a class='prev' href='06-fuzzy-models-with-multivariate-membership.html'><small>Previous</small>Fuzzy models with multivariate membership functions</a><a class='next' href='08-identification-of-mimo-fuzzy-models.html'><small>Next</small>Identification of MIMO fuzzy models</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x12-1620007.1'>7.1 Why separate statics and dynamics</a></li><li><a href='#x12-1650007.2'>7.2 Identification of the hybrid fuzzy convolution model</a></li><li><a href='#x12-1680007.3'>7.3 Identification of the fuzzy Hammerstein model</a></li><li><a href='#x12-173000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

@@ -1,0 +1,34 @@
+``fuzzymbc.processes``
+======================
+
+.. currentmodule:: fuzzymbc.processes
+
+.. automodule:: fuzzymbc.processes
+   :no-members:
+
+pH reactor, water heater, distillation column, tanks and the Hammerstein test system.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   Process
+   DiscreteProcess
+   PHProcess
+   WaterHeater
+   DistillationColumn
+   LiquidLevelTank
+   HammersteinSystem
+   TwoTankSystem
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   ph_from_state

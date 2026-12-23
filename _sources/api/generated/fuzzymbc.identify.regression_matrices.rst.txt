@@ -1,0 +1,12 @@
+﻿fuzzymbc.identify.regression\_matrices
+======================================
+
+.. currentmodule:: fuzzymbc.identify
+
+.. autofunction:: regression_matrices
+
+.. include:: fuzzymbc.identify.regression_matrices.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

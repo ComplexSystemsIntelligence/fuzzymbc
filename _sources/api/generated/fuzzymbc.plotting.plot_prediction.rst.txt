@@ -1,0 +1,12 @@
+﻿fuzzymbc.plotting.plot\_prediction
+==================================
+
+.. currentmodule:: fuzzymbc.plotting
+
+.. autofunction:: plot_prediction
+
+.. include:: fuzzymbc.plotting.plot_prediction.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

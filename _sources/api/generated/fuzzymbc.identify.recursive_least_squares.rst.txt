@@ -1,0 +1,12 @@
+﻿fuzzymbc.identify.recursive\_least\_squares
+===========================================
+
+.. currentmodule:: fuzzymbc.identify
+
+.. autofunction:: recursive_least_squares
+
+.. include:: fuzzymbc.identify.recursive_least_squares.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

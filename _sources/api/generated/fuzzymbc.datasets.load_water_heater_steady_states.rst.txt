@@ -1,0 +1,12 @@
+﻿fuzzymbc.datasets.load\_water\_heater\_steady\_states
+=====================================================
+
+.. currentmodule:: fuzzymbc.datasets
+
+.. autofunction:: load_water_heater_steady_states
+
+.. include:: fuzzymbc.datasets.load_water_heater_steady_states.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

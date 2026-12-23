@@ -1,0 +1,32 @@
+``fuzzymbc.plotting``
+=====================
+
+.. currentmodule:: fuzzymbc.plotting
+
+.. automodule:: fuzzymbc.plotting
+   :no-members:
+
+Membership functions, surfaces, predictions, closed loops and MMF partitions.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   plot_memberships
+   plot_surface
+   plot_closed_loop
+   plot_mmf_partition
+   tag_data_source
+   plot_prediction
+
+Constants
+---------
+
+.. autosummary::
+   :toctree: generated/
+
+   PALETTE
+   PANNON_BLUE

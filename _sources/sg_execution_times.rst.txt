@@ -1,0 +1,202 @@
+
+:orphan:
+
+.. _sphx_glr_sg_execution_times:
+
+
+Computation times
+=================
+**31:50.364** total execution time for 56 files **from all galleries**:
+
+.. container::
+
+  .. raw:: html
+
+    <style scoped>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" class="init">
+    $(document).ready( function () {
+        $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+    } );
+    </script>
+
+  .. list-table::
+   :header-rows: 1
+   :class: table table-striped sg-datatable
+
+   * - Example
+     - Time
+     - Mem (MB)
+   * - :ref:`sphx_glr_auto_examples_02_dynamic_plot_02_hammerstein_local_global.py` (``../examples/02_dynamic/plot_02_hammerstein_local_global.py``)
+     - 10:10.980
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_prior_knowledge_plot_02_hammerstein_prior.py` (``../examples/03_prior_knowledge/plot_02_hammerstein_prior.py``)
+     - 10:00.056
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_09_inverse_control_plot_02_liquid_level_inverse.py` (``../examples/09_inverse_control/plot_02_liquid_level_inverse.py``)
+     - 02:13.636
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_11_multivariable_mpc_plot_01_distillation_mpc.py` (``../examples/11_multivariable_mpc/plot_01_distillation_mpc.py``)
+     - 02:05.025
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_10_predictive_control_plot_02_ph_mpc.py` (``../examples/10_predictive_control/plot_02_ph_mpc.py``)
+     - 01:52.854
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_dynamic_plot_05_operating_point.py` (``../examples/02_dynamic/plot_05_operating_point.py``)
+     - 01:26.239
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_05_mmf_plot_02_ph_mmf_prior.py` (``../examples/05_mmf/plot_02_ph_mmf_prior.py``)
+     - 01:14.612
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_14_stability_pdc_plot_01_pdc_design.py` (``../examples/14_stability_pdc/plot_01_pdc_design.py``)
+     - 01:07.104
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_10_predictive_control_plot_01_sixteen_configurations.py` (``../examples/10_predictive_control/plot_01_sixteen_configurations.py``)
+     - 00:18.468
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_08_online_learning_plot_02_gradient_tsk.py` (``../examples/08_online_learning/plot_02_gradient_tsk.py``)
+     - 00:12.053
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_13_adaptive_control_plot_01_adaptive_grey_box_mpc.py` (``../examples/13_adaptive_control/plot_01_adaptive_grey_box_mpc.py``)
+     - 00:09.146
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_12_block_oriented_control_plot_01_water_heater_pcc_gpc.py` (``../examples/12_block_oriented_control/plot_01_water_heater_pcc_gpc.py``)
+     - 00:08.548
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_10_predictive_control_plot_00_receding_horizon.py` (``../examples/10_predictive_control/plot_00_receding_horizon.py``)
+     - 00:06.245
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_02_model_order.py` (``../examples/04_antecedents_structure/plot_02_model_order.py``)
+     - 00:05.584
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_09_inverse_control_plot_01_ph_mmf_imc.py` (``../examples/09_inverse_control/plot_01_ph_mmf_imc.py``)
+     - 00:05.376
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_01_clustering_antecedents.py` (``../examples/04_antecedents_structure/plot_01_clustering_antecedents.py``)
+     - 00:04.355
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_07_mimo_plot_01_distillation_identification.py` (``../examples/07_mimo/plot_01_distillation_identification.py``)
+     - 00:03.885
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_12_block_oriented_control_plot_02_water_heater_fh_mpc.py` (``../examples/12_block_oriented_control/plot_02_water_heater_fh_mpc.py``)
+     - 00:03.214
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_dynamic_plot_03_ph_hfcm.py` (``../examples/02_dynamic/plot_03_ph_hfcm.py``)
+     - 00:03.142
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_06_number_of_rules.py` (``../examples/04_antecedents_structure/plot_06_number_of_rules.py``)
+     - 00:02.205
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_00_fuzzy_systems_plot_02_mamdani_shower.py` (``../examples/00_fuzzy_systems/plot_02_mamdani_shower.py``)
+     - 00:01.955
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_09_inverse_control_plot_03_fuzzy_pi_surface.py` (``../examples/09_inverse_control/plot_03_fuzzy_pi_surface.py``)
+     - 00:01.917
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_09_inverse_control_plot_00_fuzzy_pi_control.py` (``../examples/09_inverse_control/plot_00_fuzzy_pi_control.py``)
+     - 00:01.175
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_dynamic_plot_01_ph_zero_order.py` (``../examples/02_dynamic/plot_01_ph_zero_order.py``)
+     - 00:00.994
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_08_online_learning_plot_01_evolving_ts.py` (``../examples/08_online_learning/plot_01_evolving_ts.py``)
+     - 00:00.971
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_06_block_oriented_plot_01_water_heater_hfcm.py` (``../examples/06_block_oriented/plot_01_water_heater_hfcm.py``)
+     - 00:00.795
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_00_fuzzy_systems_plot_06_python_representation.py` (``../examples/00_fuzzy_systems/plot_06_python_representation.py``)
+     - 00:00.706
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_00_fuzzy_systems_plot_01_membership_functions.py` (``../examples/00_fuzzy_systems/plot_01_membership_functions.py``)
+     - 00:00.612
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_05_clusters_to_rules.py` (``../examples/04_antecedents_structure/plot_05_clusters_to_rules.py``)
+     - 00:00.530
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_04_linguistic_interpretability.py` (``../examples/04_antecedents_structure/plot_04_linguistic_interpretability.py``)
+     - 00:00.512
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_00_fuzzy_systems_plot_03_takagi_sugeno.py` (``../examples/00_fuzzy_systems/plot_03_takagi_sugeno.py``)
+     - 00:00.502
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_prior_knowledge_plot_01_arx_least_squares.py` (``../examples/03_prior_knowledge/plot_01_arx_least_squares.py``)
+     - 00:00.480
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_00_fuzzy_systems_plot_04_local_global.py` (``../examples/00_fuzzy_systems/plot_04_local_global.py``)
+     - 00:00.390
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_prior_knowledge_plot_03_stability_region.py` (``../examples/03_prior_knowledge/plot_03_stability_region.py``)
+     - 00:00.389
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_antecedents_structure_plot_03_ols_structure.py` (``../examples/04_antecedents_structure/plot_03_ols_structure.py``)
+     - 00:00.387
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_structures_plot_01_siso_ts.py` (``../examples/01_structures/plot_01_siso_ts.py``)
+     - 00:00.333
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_00_fuzzy_systems_plot_08_accuracy_interpretability.py` (``../examples/00_fuzzy_systems/plot_08_accuracy_interpretability.py``)
+     - 00:00.311
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_14_stability_pdc_plot_00_stable_rules_unstable_model.py` (``../examples/14_stability_pdc/plot_00_stable_rules_unstable_model.py``)
+     - 00:00.303
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_prior_knowledge_plot_05_box_jenkins_monotone.py` (``../examples/03_prior_knowledge/plot_05_box_jenkins_monotone.py``)
+     - 00:00.298
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_dynamic_plot_04_one_step_vs_simulation.py` (``../examples/02_dynamic/plot_04_one_step_vs_simulation.py``)
+     - 00:00.294
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_dynamic_plot_07_impulse_step.py` (``../examples/02_dynamic/plot_07_impulse_step.py``)
+     - 00:00.292
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_05_mmf_plot_01_box_jenkins_mmf.py` (``../examples/05_mmf/plot_01_box_jenkins_mmf.py``)
+     - 00:00.283
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_structures_plot_02_ruspini_grid.py` (``../examples/01_structures/plot_02_ruspini_grid.py``)
+     - 00:00.278
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_00_fuzzy_systems_plot_05_inversion.py` (``../examples/00_fuzzy_systems/plot_05_inversion.py``)
+     - 00:00.262
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_prior_knowledge_plot_06_recursive_ls.py` (``../examples/03_prior_knowledge/plot_06_recursive_ls.py``)
+     - 00:00.253
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_10_predictive_control_plot_03_gpc_diophantine.py` (``../examples/10_predictive_control/plot_03_gpc_diophantine.py``)
+     - 00:00.251
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_prior_knowledge_plot_00_global_local_ls.py` (``../examples/03_prior_knowledge/plot_00_global_local_ls.py``)
+     - 00:00.251
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_dynamic_plot_06_block_oriented.py` (``../examples/02_dynamic/plot_06_block_oriented.py``)
+     - 00:00.251
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_dynamic_plot_09_mimo_arx.py` (``../examples/02_dynamic/plot_09_mimo_arx.py``)
+     - 00:00.250
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_06_block_oriented_plot_02_water_heater_fh.py` (``../examples/06_block_oriented/plot_02_water_heater_fh.py``)
+     - 00:00.249
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_00_fuzzy_systems_plot_07_build_by_hand.py` (``../examples/00_fuzzy_systems/plot_07_build_by_hand.py``)
+     - 00:00.235
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_prior_knowledge_plot_04_liquid_level_rig.py` (``../examples/03_prior_knowledge/plot_04_liquid_level_rig.py``)
+     - 00:00.228
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_05_mmf_plot_00_barycentric.py` (``../examples/05_mmf/plot_00_barycentric.py``)
+     - 00:00.218
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_structures_plot_03_mmf_membership.py` (``../examples/01_structures/plot_03_mmf_membership.py``)
+     - 00:00.218
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_structures_plot_04_derivatives.py` (``../examples/01_structures/plot_04_derivatives.py``)
+     - 00:00.179
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_dynamic_plot_08_state_space.py` (``../examples/02_dynamic/plot_08_state_space.py``)
+     - 00:00.087
+     - 0.0

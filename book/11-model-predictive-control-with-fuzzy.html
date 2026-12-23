@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>11 Model predictive control with fuzzy models · Fuzzy Model Identification for Control</title>
+<meta name="description" content="Model predictive control (MPC) is the most widely used advanced control method in the process industries." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/11-model-predictive-control-with-fuzzy.html" />
+<meta property="og:title" content="11 Model predictive control with fuzzy models · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/11-model-predictive-control-with-fuzzy.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="Model predictive control (MPC) is the most widely used advanced control method in the process industries." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/11-model-predictive-control-with-fuzzy.html#chapter","name":"11 Model predictive control with fuzzy models","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/11-model-predictive-control-with-fuzzy.html","description":"Model predictive control (MPC) is the most widely used advanced control method in the process industries.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/11-model-predictive-control-with-fuzzy.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li class='current'><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 11</span><br/><a id="x17-21300011"></a>Model predictive control with fuzzy models</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Model predictive control (MPC) is the most widely used advanced
+control method in the process industries. Its idea is simple: at every
+sample, use a model to predict the output over a future horizon, choose
+the future input moves that keep the prediction close to the reference
+without moving the inputs too much and without violating the limits of the
+process, apply the first move, and repeat at the next sample with the new
+measurement. MPC is a framework rather than one algorithm, and the chapter
+first separates the framework from its two classical algorithms, dynamic
+matrix control (DMC) and generalized predictive control (GPC). It then
+develops the framework step by step: the receding-horizon principle, the
+prediction equations of a linear model (free and forced response, the dynamic
+matrix), the cost function and the meaning of its tuning parameters
+(prediction horizon, control horizon, move suppression), constraints and the
+resulting quadratic program, and offset-free control. It then extends MPC to
+fuzzy models, first by instantaneous linearization at every sample, then
+as full nonlinear MPC, and shows how the controllers are organized in
+<span class="ec-lmtt-10x-x-109">fuzzymbc</span>.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">11.1   </span> <a id="x17-21400011.1"></a>The receding-horizon principle</h3>
+<!-- l. 7 --><p class="noindent">An inverse-model controller (Chapter <a href="10-inverse-model-and-internal-model.html#x16-20000010">10<!-- tex4ht:ref: ch:inverse  --></a>) looks one step ahead. A predictive
+controller looks further: it considers the whole future response of the process to a
+sequence of input moves and chooses the sequence that is best over a horizon
+(fig. <a href="#x17-214001r1">11.1</a>).
+</p>
+<figure class="figure">
+<!-- l. 11 --><p class="noindent"><img alt="Figure 11.1" src="main_web63x.svg"/>
+<a id="x17-214001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.1.        </span></span><span class="content"><span class="ec-lmr-10">The        receding-horizon        principle.        At        time</span>
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+<span class="ec-lmr-10">the      controller      predicts      the      output      for      a      sequence      of</span>
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub></math>
+<span class="ec-lmr-10">future                          input                          moves                          (held
+constant afterwards) and chooses the moves that bring the prediction close to the
+reference trajectory over the prediction horizon. Only the first move is applied; at</span>
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn></mrow></math>
+<span class="ec-lmr-10">the computation is repeated with the new measurement.</span>
+</span></figcaption><!-- tex4ht:label?: x17-214001r1  -->
+</figure>
+<!-- l. 45 --><p class="indent">   Three features distinguish MPC from the controllers of the previous chapter:
+</p>
+<ul class="itemize1">
+<li class="itemize"><span class="ec-lmbx-10x-x-109">It anticipates. </span>The controller sees the predicted consequences of its
+     moves over a horizon; future reference changes and dead times are
+     handled naturally.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">It optimizes. </span>The moves are the solution of an optimization problem,
+     so  conflicting  goals  (accuracy  against  input  effort,  several  outputs
+     against each other) are traded off explicitly.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">It respects constraints. </span>Limits on inputs, input moves and outputs
+     are part of the optimization problem, not an afterthought.</li></ul>
+<!-- l. 51 --><p class="noindent">Repeating the optimization at every sample with a new measurement makes MPC a
+feedback controller: model errors and disturbances are corrected because every
+prediction starts from the measured present.
+</p><!-- l. 53 --><p class="indent">   Figure <a href="#x17-214002r2">11.2</a> shows this on the Hammerstein system of the book. The
+controller has been frozen at one sample shortly after a set-point change; the
+figure shows what it “sees”: the measured past, the reference over the horizon,
+the free response (what would happen if the input stayed where it is), the
+optimal predicted output and the planned input sequence.
+</p>
+<figure class="figure">
+<!-- l. 55 --><p class="noindent"><img alt="Figure 11.2" class="exfig" src="figures/10_predictive_control/plot_00_receding_horizon_1.png"/> <a id="x17-214002r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.2.    </span></span><span class="content"><span class="ec-lmr-10">A    predictive    controller    frozen    at    one    sample.    Top:
+the    measured    output,    the    reference,    the    free    response    if    the
+input    were    held,    and    the    optimal    prediction    over    the    horizon</span>
+<!-- l. 55 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>12</mn></mrow></math><span class="ec-lmr-10">.
+Bottom:       the       past       inputs       and       the       planned       moves
+(</span><!-- l. 55 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math><span class="ec-lmr-10">),
+the input limits dashed. Only the first planned move is applied.</span> </span></figcaption><!-- tex4ht:label?: x17-214002r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/fuzzymbc/blob/gh-pages/notebooks/auto_examples/10_predictive_control/plot_00_receding_horizon.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/10_predictive_control/plot_00_receding_horizon.html" target="_blank" rel="noopener">Example <code>plot_00_receding_horizon.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">11.2   </span> <a id="x17-21500011.2"></a>The elements of a predictive controller</h3>
+<!-- l. 58 --><p class="noindent">Every MPC algorithm consists of the same elements (fig. <a href="#x17-215002r3">11.3</a>): a <span class="ec-lmri-10x-x-109">prediction
+model</span>, a <span class="ec-lmri-10x-x-109">reference trajectory</span>, a <span class="ec-lmri-10x-x-109">cost function</span>, <span class="ec-lmri-10x-x-109">constraints</span>, an <span class="ec-lmri-10x-x-109">optimizer</span>, and the
+<span class="ec-lmri-10x-x-109">receding-horizon </span>implementation with feedback of the measurement. The
+algorithms in the literature (DMC, GPC, MPC with state-space models,
+nonlinear MPC) differ in the kind of model and in how the optimization is
+solved, not in this structure [<a id="x17-215001"></a><a href="bibliography.html#cite.0@camacho:2007">47</a>].
+</p>
+<figure class="figure">
+<!-- l. 62 --><p class="noindent"><img alt="Figure 11.3" src="main_web64x.svg"/>
+<a id="x17-215002r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.3.   </span></span><span class="content"><span class="ec-lmr-10">The   elements   of   a   predictive   controller.   At   every   sample
+the  prediction  model  computes  from  the  measured  past  the  free  response</span>
+<!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>p</mi></mstyle></math>
+<span class="ec-lmr-10">and                                              the                                              effect</span>
+<!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></math>
+<span class="ec-lmr-10">of future moves; the optimizer chooses the moves under the constraints; the first
+move is applied.</span>
+</span></figcaption><!-- tex4ht:label?: x17-215002r3  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">11.3   </span> <a id="x17-21600011.3"></a>The framework and the classical algorithms: DMC and GPC</h3>
+<!-- l. 83 --><p class="noindent">The words MPC and GPC are often used interchangeably, but they mean
+different things. <span class="ec-lmri-10x-x-109">Model predictive control </span>is the framework of fig. <a href="#x17-215002r3">11.3</a>:
+any model, any cost, any constraints, solved over a receding horizon. A
+specific <span class="ec-lmri-10x-x-109">algorithm </span>fixes the model type, how the free response is computed,
+which disturbance is assumed and how the cost is defined. Two algorithms
+shaped the field, and both live on in the fuzzy predictive controllers of this
+book.
+</p>
+<!-- l. 85 --><p class="noindent"><span class="paragraphHead"><a id="x17-217000"></a><span class="ec-lmbx-10x-x-109">Dynamic matrix control.</span></span>
+   DMC was developed at Shell in the 1970s [<a id="x17-217001"></a><a href="bibliography.html#cite.0@cutler:1980">48</a>]. The model
+is the step response of the process, measured in plant tests,
+<!-- l. 85 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>S</mi></mrow><mrow><mi>N</mi></mrow></msub></mrow></math>,
+truncated when it has settled. The free response is computed from the stored
+past moves, and the difference between the measured output and the model
+output is assumed to be a constant <span class="ec-lmri-10x-x-109">output </span>disturbance that continues unchanged
+over the horizon. The cost penalizes the predicted control errors and
+the moves, and the moves are found by least squares, later by a QP.
+DMC needs no parametric model and handles any stable process, but
+the step-response model must be long and it cannot describe unstable
+processes.
+</p>
+<!-- l. 87 --><p class="noindent"><span class="paragraphHead"><a id="x17-218000"></a><span class="ec-lmbx-10x-x-109">Generalized predictive control.</span></span>
+   GPC was introduced by Clarke, Mohtadi and Tuffs [<a id="x17-218001"></a><a href="bibliography.html#cite.0@clarke:1987">49</a>] in the language of
+adaptive control. Its model is a transfer function with a noise model, the
+CARIMA (controlled autoregressive integrated moving average) model
+</p><table class="equation"><tr><td>
+<!-- l. 88 --><p class="indent">
+</p><!-- l. 88 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-218002r1"></mstyle><!-- endlabel --><mi>A</mi><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>B</mi><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>C</mi><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mfrac><mrow><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow>
+<mrow><mi mathvariant="normal">Δ</mi></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mi mathvariant="normal">Δ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(11.1)</td></tr></table>
+<!-- l. 91 --><p class="indent">   where <!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi></math> is white noise.
+The integrated noise <!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi mathvariant="normal">Δ</mi></mrow></math>
+models disturbances that drift and steps that persist, the typical disturbances of
+process plants, and it is the source of the integral action of GPC. With
+<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math> and
+<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mi>A</mi></mrow><mo accent="true">~</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <mi mathvariant="normal">Δ</mi><mi>A</mi></mrow></math>, the optimal
+<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math>-step-ahead
+prediction is obtained by separating the future noise, which cannot be
+predicted, from the known past. This is done by the <span class="ec-lmri-10x-x-109">Diophantine equation</span>
+</p><table class="equation"><tr><td>
+<!-- l. 92 --><p class="indent">
+</p><!-- l. 92 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-218003r2"></mstyle><!-- endlabel --><mn>1</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>E</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mover accent="true"><mrow><mi>A</mi></mrow><mo accent="true">~</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>j</mi></mrow></msup><msub><mrow><mi>F</mi></mrow><mrow>
+<mi>j</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(11.2)</td></tr></table>
+<!-- l. 95 --><p class="indent">   in which <!-- l. 95 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>E</mi></mrow><mrow><mi>j</mi></mrow></msub></math>
+has degree <!-- l. 95 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math> and
+<!-- l. 95 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub></math> the degree of
+<!-- l. 95 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mrow><mi>A</mi></mrow><mo accent="true">~</mo></mover></math> minus one.
+Multiplying (<a href="#x17-218002r1">11.1<!-- tex4ht:ref: eq:carima  --></a>) by <!-- l. 95 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>E</mi></mrow><mrow><mi>j</mi></mrow></msub><mi mathvariant="normal">Δ</mi><msup><mrow><mi>q</mi></mrow><mrow><mi>j</mi></mrow></msup></mrow></math>
+and using (<a href="#x17-218003r2">11.2<!-- tex4ht:ref: eq:diophantine  --></a>) gives </p><table class="equation"><tr><td>
+<!-- l. 96 --><p class="indent">
+</p><!-- l. 96 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-218004r3"></mstyle><!-- endlabel --><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-rel" stretchy="false">|</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><munder accentunder="false"><mrow> <msub><mrow><mi>G</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>j</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo>⏟</mo></munder></mrow><mrow>
+<mstyle class="text"><mtext>future and past moves</mtext></mstyle></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><munder accentunder="false"><mrow><msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo>⏟</mo></munder></mrow><mrow>
+<mstyle class="text"><mtext>measured outputs</mtext></mstyle></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mi>G</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>E</mi></mrow><mrow><mi>j</mi></mrow></msub><mi>B</mi><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(11.3)</td></tr></table>
+<!-- l. 99 --><p class="indent">   The first <!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math>
+coefficients of <!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>G</mi></mrow><mrow><mi>j</mi></mrow></msub></math>
+are the step-response coefficients of the model, so the part of (<a href="#x17-218004r3">11.3<!-- tex4ht:ref: eq:gpc-predictor  --></a>) that contains
+future moves is exactly the forced response (<a href="#x17-221001r5">11.5<!-- tex4ht:ref: eq:mpc-superposition  --></a>) with the dynamic matrix
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></math>;
+everything else forms the free response. The polynomials
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>E</mi></mrow><mrow><mi>j</mi></mrow></msub></math> and
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub></math> follow
+recursively from <!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>E</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>F</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>q</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mover accent="true"><mrow><mi>A</mi></mrow><mo accent="true">~</mo></mover><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>: with
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>f</mi></mrow><mrow><mi>j</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>0</mn></mrow></msub></math> the leading
+coefficient of <!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub></math>,
+</p><table class="equation"><tr><td>
+<!-- l. 100 --><p class="indent">
+</p><!-- l. 100 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-218005r4"></mstyle><!-- endlabel --><msub><mrow><mi>E</mi></mrow><mrow><mi>j</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>E</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>f</mi></mrow><mrow><mi>j</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>0</mn></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>j</mi></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mi>F</mi></mrow><mrow>
+<mi>j</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>q</mi><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>f</mi></mrow><mrow><mi>j</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>0</mn></mrow></msub><mover accent="true"><mrow><mi>A</mi></mrow><mo accent="true">~</mo></mover></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(11.4)</td></tr></table>
+<!-- l. 103 --><p class="indent">   The GPC cost is (<a href="#x17-223002r7">11.7<!-- tex4ht:ref: eq:gpc  --></a>) below, with the prediction horizons
+<!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub></math>,
+<!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></math>, the control
+horizon <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub></math> and the
+move suppression <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>,
+all introduced by Clarke et al.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 105 --><p class="noindent"><span class="paragraphHead"><a id="x17-219000"></a><span class="ec-lmbx-10x-x-109">The relation of the two.</span></span>
+   DMC and GPC compute the same forced response; they differ in the free
+response, that is, in the assumed disturbance. DMC assumes a constant offset at
+the output; GPC with the CARIMA model assumes an integrated disturbance
+that enters the model equation and is filtered by the process dynamics
+<!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>A</mi></mrow></math>. For
+a step disturbance at the input of the process the GPC assumption is the right
+one and gives faster rejection; for measurement offsets the DMC assumption is.
+<span class="ec-lmtt-10x-x-109">fuzzymbc </span>offers both as <span class="ec-lmtt-10x-x-109">disturbance="output" </span>and <span class="ec-lmtt-10x-x-109">"equation" </span>(Section <a href="#x17-22700011.7">11.7<!-- tex4ht:ref: sec:mpc-offset  --></a>).
+The fuzzy predictive controllers of this book are GPC-type controllers whose
+linear model changes with the operating point: the fuzzy model supplies
+<!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></math> and
+the free response at every sample.
+<a id="x17-219001r1"></a>
+</p><!-- l. 107 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 11.1: The GPC predictor from the Diophantine equation</span>
+</p><!-- l. 108 --><p class="indent">   For the first-order process <!-- l. 108 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.8</mn><mspace class="thinspace" width="0.17em"></mspace><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.4</mn><mspace class="thinspace" width="0.17em"></mspace><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+the Diophantine equation is solved recursively by (<a href="#x17-218005r4">11.4<!-- tex4ht:ref: eq:diophantine-recursion  --></a>) for
+<!-- l. 108 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>10</mn></mrow></math>, and the GPC gain
+is computed for <!-- l. 108 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>,
+<!-- l. 108 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.1</mn></mrow></math>:
+</p><!-- l. 109 --><pre class="lstinputlisting" id="listing-51"><span class="label"><a id="x17-219003r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">At</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array([1.0, -(1 + a), a])</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">A~ = (1 - q^-1)(1 - a q^-1)</span> 
+</span><span class="label"><a id="x17-219004r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">E</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">F = [np.array([1.0])], [-At[1:]]</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">j = 1: E_1 = 1, F_1 = q (1 - A~)</span> 
+</span><span class="label"><a id="x17-219005r32"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">j</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">Hp):</span> 
+</span><span class="label"><a id="x17-219006r33"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">f0 = F[-1][0]</span> 
+</span><span class="label"><a id="x17-219007r34"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">E.append(np.r_[E[-1], f0])</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">E_{j+1} = E_j + f_{j,0} q^-j</span> 
+</span><span class="label"><a id="x17-219008r35"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">F.append(np.r_[F[-1][1:], 0.0] - f0 * At[1:])</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">F_{j+1}</span> 
+</span><span class="label"><a id="x17-219009r36"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">G_j = E_j B with B = b: its coefficients are the step response</span> 
+</span><span class="label"><a id="x17-219010r37"></a></span><span style="color:#000000"><span class="ec-lmtt-9">S</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= b * E[-1]</span> 
+</span><span class="label"><a id="x17-219011r38"></a></span><span style="color:#000000"><span class="ec-lmtt-9">S_model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= b * (1 - a ** np.arange(1, Hp + 1)) / (1 - a)</span> 
+</span><span class="label"><a id="x17-219012r39"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">coefficients</span></span><span style="color:#008662"> <span class="ec-lmtt-9">of G_j:   "</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">S</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:5],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">4))</span> 
+</span><span class="label"><a id="x17-219013r40"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">step</span></span><span style="color:#008662"> <span class="ec-lmtt-9">response of model:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">S_model</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:5],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">4))</span> 
+</span><span class="label"><a id="x17-219014r41"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">dynamic matrix and the gain of the unconstrained GPC (first row)</span> 
+</span><span class="label"><a id="x17-219015r42"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Theta</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array(</span> 
+</span><span class="label"><a id="x17-219016r43"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[[S[j - i]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">j &gt;= i</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">else</span></span><span style="color:#000000"> <span class="ec-lmtt-9">0.0</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">Hc</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">j</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">Hp</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x17-219017r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x17-219018r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">K</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.linalg.solve(Theta.T @ Theta + lam * np.eye(Hc), Theta.T)[0]</span></span>
+   </pre>
+<!-- l. 110 --><p class="noindent">The coefficients of <!-- l. 110 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>G</mi></mrow><mrow><mi>j</mi></mrow></msub></math>
+coincide with the step response of the model (largest difference
+<!-- l. 110 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8.882</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>16</mn></mrow></math>,
+fig. <a href="#x17-219045r4">11.4</a>a): the predictor of GPC contains the dynamic matrix. With
+<!-- l. 110 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math> of degree zero, the
+free response is <!-- l. 110 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+alone, and the control loop is short:  </p><!-- l. 111 --><pre class="lstinputlisting" id="listing-52"><span class="label"><a id="x17-219022r49"></a></span><span style="color:#000000"><span class="ec-lmtt-9">n</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= 80</span> 
+</span><span class="label"><a id="x17-219023r50"></a></span><span style="color:#000000"><span class="ec-lmtt-9">r</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.ones(n)</span> 
+</span><span class="label"><a id="x17-219024r51"></a></span><span style="color:#000000"><span class="ec-lmtt-9">d</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.where(np.arange(n) &gt;= 40, -0.5, 0.0)</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">load step at the input</span> 
+</span><span class="label"><a id="x17-219025r52"></a></span><span style="color:#000000"><span class="ec-lmtt-9">y</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">u = np.zeros(n + 1), np.zeros(n)</span> 
+</span><span class="label"><a id="x17-219026r53"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n):</span> 
+</span><span class="label"><a id="x17-219027r54"></a></span><span style="color:#000000">    </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">free response p_j = F_j y(k): the predictor with no further moves</span> 
+</span><span class="label"><a id="x17-219028r55"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">p = np.array([Fj[0] * y[k] + Fj[1] * y[k - 1]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">Fj</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">F])</span> 
+</span><span class="label"><a id="x17-219029r56"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">u[k] = u[k - 1] + K @ (r[k] - p)</span> 
+</span><span class="label"><a id="x17-219030r57"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">y[k + 1] = a * y[k] + b * (u[k] + d[k])</span> 
+</span><span class="label"><a id="x17-219031r58"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">output</span></span><span style="color:#008662"> <span class="ec-lmtt-9">before the load step {y[39]:.4f}, at the end {y[n]:.4f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 112 --><p class="noindent">A load step of <!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.5</mn></mrow></math> at the
+process input at <!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>40</mn></mrow></math>
+is rejected without offset (fig. <a href="#x17-219045r4">11.4</a>b): the output returns to
+<!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.0000</mn></mrow></math>,
+because the integrated noise model expects exactly this kind of disturbance. The
+same controller is <span class="ec-lmtt-10x-x-109">LinearMPC </span>with the equation-error disturbance model:
+</p><!-- l. 113 --><pre class="lstinputlisting" id="listing-53"><span class="label"><a id="x17-219035r62"></a></span><span style="color:#000000"><span class="ec-lmtt-9">arx</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= ARXModel(A=np.array([[[a]]]), B=np.array([[[b]]]), c=np.zeros(1))</span> 
+</span><span class="label"><a id="x17-219036r63"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mpc</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= LinearMPC(arx, hp2=Hp, hc=Hc, lam=lam, disturbance=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">equation</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x17-219037r64"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mpc</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">reset</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">zeros</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.zeros(1))</span> 
+</span><span class="label"><a id="x17-219038r65"></a></span><span style="color:#000000"><span class="ec-lmtt-9">y2</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">u2 = np.zeros(n + 1), np.zeros(n)</span> 
+</span><span class="label"><a id="x17-219039r66"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n):</span> 
+</span><span class="label"><a id="x17-219040r67"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">u2[k] = mpc.step(np.ones((mpc.preview, 1)), y2[k : k + 1])[0]</span> 
+</span><span class="label"><a id="x17-219041r68"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">y2[k + 1] = a * y2[k] + b * (u2[k] + d[k])</span> 
+</span><span class="label"><a id="x17-219042r69"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">largest</span></span><span style="color:#008662"> <span class="ec-lmtt-9">difference of the inputs:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">abs</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">u2</span></span><span style="color:#000000"> <span class="ec-lmtt-9">- u).</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 114 --><p class="noindent">Its inputs agree with those of the hand-written GPC to
+<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.885</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn><mo class="MathClass-bin" stretchy="false">−</mo><mn>15</mn></mrow></math>.
+</p><!-- l. 115 --><p class="noindent"><img alt="" class="exfig" src="figures/10_predictive_control/plot_03_gpc_diophantine_1.png"/>
+<a id="x17-219045r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.4.      </span></span><span class="content"><span class="ec-lmr-10">The     GPC     predictor.      (a)     The     coefficients     of</span>
+<!-- l. 115 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>G</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>E</mi></mrow><mrow><mi>j</mi></mrow></msub><mi>B</mi></mrow></math>
+<span class="ec-lmr-10">are the step response of the model. (b) The unconstrained GPC follows a set point
+and rejects a load step without offset.</span>
+</span></figcaption><!-- tex4ht:label?: x17-219045r4  -->
+<!-- l. 118 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">11.4   </span> <a id="x17-22000011.4"></a>Prediction with a linear model</h3>
+<!-- l. 119 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">11.4.1   </span> <a id="x17-22100011.4.1"></a>Free and forced response</h4>
+<!-- l. 120 --><p class="noindent">Consider first a linear model with step-response coefficients
+<!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>S</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mspace class="thinspace" width="0.17em"></mspace></mrow></math>
+(<!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>S</mi></mrow><mrow><mi>j</mi></mrow></msub></math> is the output
+                                                                     
+
+                                                                     
+<!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math> samples after a
+unit input step; <!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math>
+for <!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>0</mn></mrow></math>).
+Write the future inputs as the input held at its last value plus moves:
+<!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>l</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo><msubsup><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>m</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>0</mn></mrow><mrow><mi>l</mi></mrow></msubsup><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>m</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, with
+<!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>l</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math> for
+<!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>l</mi> <mo class="MathClass-rel" stretchy="false">≥</mo><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub></mrow></math>, so
+the input is held after the control horizon. By superposition, the predicted
+output is the sum of two parts: </p><table class="equation"><tr><td>
+<!-- l. 121 --><p class="indent">
+</p><!-- l. 121 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-221001r5"></mstyle><!-- endlabel --><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><munder accentunder="false"><mrow> <mi>p</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo>⏟</mo></munder></mrow><mrow><mstyle class="text"><mtext>free response</mtext></mstyle></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><munder accentunder="false"><mrow><munderover accent="false" accentunder="false"><mrow><mo>∑</mo>
+</mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>0</mn></mrow><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></munderover><msub><mrow><mi>S</mi></mrow><mrow>
+<mi>j</mi><mo class="MathClass-bin" stretchy="false">−</mo><mi>l</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>l</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo>⏟</mo></munder></mrow><mrow><mstyle class="text"><mtext>forced response</mtext></mstyle></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mi>j</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi class="MathClass-op">…</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(11.5)</td></tr></table>
+<!-- l. 124 --><p class="indent">   The <span class="ec-lmri-10x-x-109">free response </span><!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+is what the output would do if no further move were made: the consequence of
+the past inputs, the current state and the current disturbance estimate.
+The <span class="ec-lmri-10x-x-109">forced response </span>is the effect of the future moves; each move
+<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>l</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> acts like a
+step that starts <!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi></math>
+samples later (fig. <a href="#x17-221002r5">11.5</a>).
+</p>
+<figure class="figure">
+<!-- l. 128 --><p class="noindent"><img alt="Figure 11.5" src="main_web65x.svg"/>
+<a id="x17-221002r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.5. </span></span><span class="content"><span class="ec-lmr-10">Superposition of the free and the forced response. Each future move
+adds a step response, shifted to the sample where the move is made and scaled by
+its size; the predicted output is the sum of the free response and these contributions
+(shown schematically for two moves).</span>
+</span></figcaption><!-- tex4ht:label?: x17-221002r5  -->
+</figure>
+<h4 class="subsectionHead"><span class="titlemark">11.4.2   </span> <a id="x17-22200011.4.2"></a>The dynamic matrix</h4>
+<!-- l. 142 --><p class="noindent">Collecting the predictions from <!-- l. 142 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub></mrow></math>
+to <!-- l. 142 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></math> and the moves
+into vectors, <!-- l. 142 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>Y</mi></mstyle></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math>
+and <!-- l. 142 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math>,
+gives </p><table class="equation"><tr><td>
+<!-- l. 143 --><p class="indent">
+</p><!-- l. 143 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-222001r6"></mstyle><!-- endlabel --><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>Y</mi></mstyle></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>p</mi></mstyle><mo class="MathClass-bin" stretchy="false">+</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle><mspace class="thinspace" width="0.17em"></mspace><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix"> [</mo><mrow><mtable align="axis" class="array" columnlines="none none none none none none none none none" displaystyle="true" equalcolumns="false" equalrows="false" style=""> <mtr class="array-row"><mtd class="array-td" columnalign="center"> <msub><mrow><mi>S</mi></mrow><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub></mrow></msub> </mtd><mtd class="array-td" columnalign="center"> <msub><mrow><mi>S</mi></mrow><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub> </mtd><mtd class="array-td" columnalign="center"> <mo class="MathClass-rel" stretchy="false">⋯</mo> </mtd><mtd class="array-td" columnalign="center"> <msub><mrow><mi>S</mi></mrow><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msub> </mtd>
+</mtr> <mtr class="array-row"><mtd class="array-td" columnalign="center"> <mi>⋮</mi> </mtd><mtd class="array-td" columnalign="center"> </mtd><mtd class="array-td" columnalign="center"> </mtd><mtd class="array-td" columnalign="center"> <mi>⋮</mi> </mtd></mtr> <!-- *\c@MaxMatrixCols c --></mtable> </mrow><mo fence="true" form="postfix">]</mo></mrow> <mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(11.6)</td></tr></table>
+<!-- l. 147 --><p class="indent"> <!-- l. 147 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></math> is the <span class="ec-lmri-10x-x-109">dynamic
+matrix</span>; its column <!-- l. 147 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi></math> is the
+step response delayed by <!-- l. 147 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi></math>
+samples. For <!-- l. 147 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+<!-- l. 147 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math>,
+<!-- l. 147 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math> it is
+</p><table class="equation-star"><tr><td>
+<!-- l. 148 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix"> [</mo><mrow><mtable align="axis" class="array" columnlines="none none none none none none none none none" displaystyle="true" equalcolumns="false" equalrows="false" style=""> <mtr class="array-row"><mtd class="array-td" columnalign="center"> <msub><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msub> </mtd><mtd class="array-td" columnalign="center"> <mn>0</mn> </mtd>
+</mtr> <mtr class="array-row"><mtd class="array-td" columnalign="center"> <msub><mrow><mi>S</mi></mrow><mrow><mn>2</mn></mrow></msub> </mtd><mtd class="array-td" columnalign="center"> <msub><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msub> </mtd>
+</mtr> <!-- *\c@MaxMatrixCols c --></mtable> </mrow><mo fence="true" form="postfix">]</mo></mrow> <mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td></tr></table>
+<!-- l. 151 --><p class="indent">   The minimum prediction horizon <!-- l. 151 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub></math>
+is chosen larger than one when the process has a dead time
+<!-- l. 151 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub></math>: the outputs
+before <!-- l. 151 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub></mrow></math>
+cannot be influenced and need not be penalized. For MIMO processes the
+<!-- l. 151 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>S</mi></mrow><mrow><mi>j</mi></mrow></msub></math> are
+<!-- l. 151 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>m</mi></mrow></math> matrices
+and <!-- l. 151 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></math>
+is a block matrix (<span class="ec-lmtt-10x-x-109">dynamic_matrix</span>).
+</p><!-- l. 153 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">11.5   </span> <a id="x17-22300011.5"></a>The cost function and the tuning parameters</h3>
+<!-- l. 154 --><p class="noindent">The cost of the generalized predictive controller [<a id="x17-223001"></a><a href="bibliography.html#cite.0@clarke:1987">49</a>], used by all predictive
+controllers of the book, is </p><table class="equation"><tr><td>
+<!-- l. 155 --><p class="indent">
+</p><!-- l. 155 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-223002r7"></mstyle><!-- endlabel --><mi>J</mi> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi><mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub></mrow><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub>
+</mrow></munderover><msup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">−</mo><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">+</mo><mi>λ</mi><munderover accent="false" accentunder="false"><mrow><mtext>∑</mtext></mrow><mrow>
+<mi>j</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>0</mn></mrow><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></munderover><mi mathvariant="normal">Δ</mi><mi>u</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>p</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle></mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">+</mo><mi>λ</mi><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle></mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(11.7)</td></tr></table>
+<!-- l. 158 --><p class="indent">   The first term penalizes the deviation of the prediction from the
+reference trajectory, the second the input moves. For several outputs
+and inputs the squares become weighted norms with weight matrices
+                                                                     
+
+                                                                     
+<!-- l. 158 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Q</mi></mstyle></math> and
+<!-- l. 158 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Λ</mi></mstyle></mstyle></math>.
+Without constraints, setting the gradient to zero gives the explicit solution
+</p><table class="equation"><tr><td>
+<!-- l. 159 --><p class="indent">
+</p><!-- l. 159 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-223003r8"></mstyle><!-- endlabel --><mi mathvariant="normal">Δ</mi><msup><mrow><mstyle mathvariant="bold"><mi>U</mi></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo><msup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>λ</mi><mstyle mathvariant="bold"><mi>I</mi></mstyle></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>w</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>p</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi mathvariant="normal">Δ</mi><msup><mrow><mi>u</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(11.8)</td></tr></table>
+<!-- l. 162 --><p class="indent">   Only the first element is applied. Since
+<!-- l. 162 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>p</mi></mstyle></math>
+depends linearly on past inputs and outputs, the unconstrained GPC with a
+linear model is a linear controller with integral action; its gain is fixed by the
+tuning parameters (table <a href="#x17-223004r1">11.1</a>).
+</p>
+<div class="table">
+<!-- l. 164 --><p class="indent"> </p><figure class="float">
+<a id="x17-223004r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 11.1. </span></span><span class="content"><span class="ec-lmr-10">The tuning parameters of a predictive controller.</span> </span></figcaption><!-- tex4ht:label?: x17-223004r1  -->
+<div class="tabular">
+<table class="tabular" id="TBL-48"><colgroup id="TBL-48-1g"><col id="TBL-48-1"/><col id="TBL-48-2"/><col id="TBL-48-3"/></colgroup><tr id="TBL-48-1-"><td class="td11" id="TBL-48-1-1" style="text-align:left;"> <!-- l. 168 --><p class="noindent"><span class="ec-lmr-10">parameter</span> </p></td><td class="td11" id="TBL-48-1-2" style="text-align:left;"> <!-- l. 168 --><p class="noindent"><span class="ec-lmr-10">meaning</span> </p></td><td class="td11" id="TBL-48-1-3" style="text-align:left;"> <!-- l. 168 --><p class="noindent"><span class="ec-lmr-10">typical choice</span> </p></td>
+</tr><tr id="TBL-48-2-"><td class="td11" id="TBL-48-2-1" style="text-align:left;"> <!-- l. 170 --><p class="noindent"><span class="ec-lmr-10">minimum  horizon</span>
+<!-- l. 170 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub></math> </p></td><td class="td11" id="TBL-48-2-2" style="text-align:left;"> <!-- l. 170 --><p class="noindent"><span class="ec-lmr-10">first predicted sample in the
+  cost</span> </p></td><td class="td11" id="TBL-48-2-3" style="text-align:left;"> <!-- l. 170 --><p class="noindent"><span class="ec-lmr-10">dead                       time</span>
+<!-- l. 170 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub></math> </p></td>
+</tr><tr id="TBL-48-3-"><td class="td11" id="TBL-48-3-1" style="text-align:left;"> <!-- l. 171 --><p class="noindent"><span class="ec-lmr-10">prediction horizon</span>
+<!-- l. 171 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-48-3-2" style="text-align:left;"> <!-- l. 171 --><p class="noindent"><span class="ec-lmr-10">how  far  the  controller  looks
+  ahead</span> </p></td><td class="td11" id="TBL-48-3-3" style="text-align:left;"> <!-- l. 171 --><p class="noindent"><span class="ec-lmr-10">about the settling time of
+  the process</span> </p></td>
+</tr><tr id="TBL-48-4-"><td class="td11" id="TBL-48-4-1" style="text-align:left;"> <!-- l. 172 --><p class="noindent"><span class="ec-lmr-10">control     horizon</span>
+<!-- l. 172 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-48-4-2" style="text-align:left;"> <!-- l. 172 --><p class="noindent"><span class="ec-lmr-10">number of free future moves</span> </p></td><td class="td11" id="TBL-48-4-3" style="text-align:left;"> <!-- l. 172 --><p class="noindent"><span class="ec-lmr-10">1–3; more only for difficult
+  dynamics</span> </p></td>
+</tr><tr id="TBL-48-5-"><td class="td11" id="TBL-48-5-1" style="text-align:left;"> <!-- l. 173 --><p class="noindent"><span class="ec-lmr-10">move  suppression</span>
+<!-- l. 173 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math> </p></td><td class="td11" id="TBL-48-5-2" style="text-align:left;"> <!-- l. 173 --><p class="noindent"><span class="ec-lmr-10">penalty on input moves</span> </p></td><td class="td11" id="TBL-48-5-3" style="text-align:left;"> <!-- l. 173 --><p class="noindent"><span class="ec-lmr-10">increased until the input is
+  smooth enough</span> </p></td>
+</tr><tr id="TBL-48-6-"><td class="td11" id="TBL-48-6-1" style="text-align:left;"> <!-- l. 174 --><p class="noindent"><span class="ec-lmr-10">reference      filter</span>
+<!-- l. 174 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi></math> </p></td><td class="td11" id="TBL-48-6-2" style="text-align:left;"> <!-- l. 174 --><p class="noindent"><span class="ec-lmr-10">speed    of    the    reference
+  trajectory</span> </p></td><td class="td11" id="TBL-48-6-3" style="text-align:left;"> <!-- l. 174 --><p class="noindent"><span class="ec-lmr-10">desired closed-loop speed</span> </p></td>
+</tr><tr id="TBL-48-7-"><td class="td11" id="TBL-48-7-1" style="text-align:left;"> <!-- l. 175 --><p class="noindent"><span class="ec-lmr-10">weights</span>
+<!-- l. 175 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Q</mi></mstyle></math> </p></td><td class="td11" id="TBL-48-7-2" style="text-align:left;"> <!-- l. 175 --><p class="noindent"><span class="ec-lmr-10">relative importance of outputs
+  (MIMO)</span> </p></td><td class="td11" id="TBL-48-7-3" style="text-align:left;"> <!-- l. 175 --><p class="noindent"><span class="ec-lmr-10">scaled     to     comparable
+  ranges</span> </p></td>
+</tr></table> </div>
+</figure>
+</div>
+<!-- l. 180 --><p class="noindent"><span class="paragraphHead"><a id="x17-224000"></a><span class="ec-lmbx-10x-x-109">The effect of the parameters.</span></span>
+   A short prediction horizon makes the controller aggressive: it tries to correct
+the next few samples at any price, which can make the input chatter on processes
+with slow or inverse-response dynamics. A long horizon makes it consider the
+slow part of the response, which usually calms it; with reference preview it also
+starts moving earlier before a known set-point change. A control horizon of one
+move means the controller plans a single step of the input, a robust and cautious
+choice; more moves allow faster responses. Move suppression trades speed against
+input effort directly. Figure <a href="#x17-224001r6">11.6</a> shows these effects on the Hammerstein
+system, with the integral squared error (ISE) of the output and the total
+variation (TV, the sum of the absolute input moves) as measures. Here
+<!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math> and
+<!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>8</mn></mrow></math> give practically the
+same response (ISE <!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.835</mn></mrow></math> and
+<!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.876</mn></mrow></math>): the process settles
+within a few samples. <!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>20</mn></mrow></math>
+starts moving the input long before the set-point change, and since the linearization made
+at the current operating point is not accurate that far ahead, the response overshoots
+(ISE <!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.540</mn></mrow></math>, TV
+<!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.608</mn></mrow></math>). A single move
+(<!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>) is slow (ISE
+<!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.571</mn></mrow></math>); five moves are hardly
+better than two (<!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.853</mn></mrow></math>
+against <!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.981</mn></mrow></math>).
+The move suppression has the clearest effect:
+<!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.05</mn></mrow></math> lets the input
+chatter (TV <!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>9.813</mn></mrow></math>
+against <!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.536</mn></mrow></math>
+for <!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.5</mn></mrow></math>), while
+<!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>5</mn></mrow></math> gives a smooth but
+slower response (TV <!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.303</mn></mrow></math>,
+ISE <!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.132</mn></mrow></math>).
+</p>
+<figure class="figure">
+<!-- l. 182 --><p class="noindent"><img alt="Figure 11.6" class="exfig" src="figures/10_predictive_control/plot_00_receding_horizon_2.png"/> <a id="x17-224001r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.6. </span></span><span class="content"><span class="ec-lmr-10">The effect of the tuning parameters of a fuzzy predictive controller
+on  the  Hammerstein  system:  (a)  prediction  horizon,  (b)  control  horizon,  (c)
+move  suppression;  output  (top)  and  input  (bottom).  The  base  setting  is</span>
+<!-- l. 182 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>10</mn></mrow></math><span class="ec-lmr-10">,</span>
+<!-- l. 182 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math><span class="ec-lmr-10">,</span>
+<!-- l. 182 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.5</mn></mrow></math><span class="ec-lmr-10">.</span></span></figcaption><!-- tex4ht:label?: x17-224001r6  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">11.6   </span> <a id="x17-22500011.6"></a>Constraints and the quadratic program</h3>
+<!-- l. 185 --><p class="noindent">The inputs of a process are limited (a valve between closed and open),
+their rate of change is limited (actuator speed, mechanical stress),
+and outputs may have to stay within safety or quality limits. With
+<!-- l. 185 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>L</mi></mstyle></math>
+the lower triangular matrix of ones, the future inputs are
+<!-- l. 185 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>U</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mstyle mathvariant="bold"><mn>1</mn></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="bold"><mi>L</mi></mstyle><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle></mrow></math>, and all such
+limits are linear in <!-- l. 185 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle></mrow></math>:
+</p><table class="equation"><tr><td>
+<!-- l. 186 --><p class="indent">
+</p><!-- l. 186 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-225001r9"></mstyle><!-- endlabel --><mtable class="gathered" columnalign="center"><mtr>
+<mtd><msub><mrow><mi>u</mi></mrow><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mstyle mathvariant="bold"><mn>1</mn></mstyle> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mstyle mathvariant="bold"><mn>1</mn></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="bold"><mi>L</mi></mstyle><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle> <mo class="MathClass-rel" stretchy="false">≤</mo><msub><mrow><mi>u</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mstyle mathvariant="bold"><mn>1</mn></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mo class="MathClass-rel" stretchy="false">|</mo><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle><mo class="MathClass-rel" stretchy="false">|</mo><mo class="MathClass-rel" stretchy="false">≤</mo><mi mathvariant="normal">Δ</mi><msub><mrow><mi>u</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mstyle mathvariant="bold"><mn>1</mn></mstyle><mo class="MathClass-punc" stretchy="false">,</mo></mtd>
+</mtr><mtr>
+<mtd><msub><mrow><mi>y</mi></mrow><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mstyle mathvariant="bold"><mn>1</mn></mstyle> <mo class="MathClass-rel" stretchy="false">≤</mo> <mstyle mathvariant="bold"><mi>p</mi></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle> <mo class="MathClass-rel" stretchy="false">≤</mo> <msub><mrow><mi>y</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mstyle mathvariant="bold"><mn>1</mn></mstyle><mo class="MathClass-punc" stretchy="false">.</mo></mtd>
+</mtr> </mtable>
+</mrow></math></td><td class="eq-no">(11.9)</td></tr></table>
+<!-- l. 192 --><p class="indent">   Minimizing (<a href="#x17-223002r7">11.7<!-- tex4ht:ref: eq:gpc  --></a>) subject to (<a href="#x17-225001r9">11.9<!-- tex4ht:ref: eq:mpc-constraints  --></a>) is a convex quadratic program,
+</p><table class="equation"><tr><td>
+<!-- l. 193 --><p class="indent">
+</p><!-- l. 193 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-225002r10"></mstyle><!-- endlabel --><msub><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle></mrow></msub><mspace class="nbsp" width="0.33em"></mspace><mi mathvariant="normal">Δ</mi><msup><mrow><mstyle mathvariant="bold"><mi>U</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msup><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>Q</mi></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Λ</mi></mstyle></mstyle></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>2</mn><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>p</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>w</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>Q</mi></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle><mspace class="thinspace" width="0.17em"></mspace><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle><mspace class="quad" width="1em"></mspace><mstyle class="text"><mtext>subject to (</mtext><mtext class="label" xlink:href="#x17-225001r9" xlink:type="simple" xmlns:xlink="http://www.w3.org/1999/xlink">11.9<!-- tex4ht:ref: eq:mpc-constraints  --></mtext><mtext class="endlabel">)</mtext></mstyle><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(11.10)</td></tr></table>
+<!-- l. 196 --><p class="indent">   which <span class="ec-lmtt-10x-x-109">fuzzymbc </span>solves with OSQP [<a id="x17-225003"></a><a href="bibliography.html#cite.0@stellato:2020">24</a>] at every sample. Note that clipping
+the solution of the unconstrained problem (<a href="#x17-223003r8">11.8<!-- tex4ht:ref: eq:gpc-solution  --></a>) to the limits is <span class="ec-lmri-10x-x-109">not </span>the same as
+solving the QP: the QP redistributes the effort among the moves when one of
+them hits a limit.
+</p>
+<!-- l. 198 --><p class="noindent"><span class="paragraphHead"><a id="x17-226000"></a><span class="ec-lmbx-10x-x-109">When is the QP feasible?</span></span>
+   The input constraints alone are feasible under three conditions:
+the bounds do not change with time, the previous input
+<!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+lies within them, and a zero move is admissible
+(<!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><msub><mrow><mi>u</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>0</mn></mrow></math>). Then
+<!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mn>0</mn></mstyle></mrow></math>,
+holding the input, satisfies all of them. If one condition fails,
+the set can be empty. A previous input outside the bounds is the
+typical case: after a manual intervention or a change of the bounds,
+<!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math> with
+<!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>u</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>1</mn></mrow></math> and
+<!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-rel" stretchy="false">|</mo><mo class="MathClass-rel" stretchy="false">≤</mo><mn>0.1</mn></mrow></math>
+leaves no admissible move, since the first move must bring the input
+down by at least one. Output constraints may be infeasible even when
+the input constraints are not, for instance after a large disturbance,
+because no admissible input keeps the predicted output within its
+limits. A QP solver returns a status in these cases, and its iterate is
+then meaningless: without checking the status, OSQP returned the move
+<!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.1</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mn>9</mn></mrow></msup></mrow></math> for
+the example above. <span class="ec-lmtt-10x-x-109">fuzzymbc </span>therefore never applies the iterate of an
+unsuccessful solve. If the output constraints make the problem infeasible, they
+are dropped for this sample and the status says so; industrial MPC uses soft
+constraints with slack variables for the same purpose [<a id="x17-226001"></a><a href="bibliography.html#cite.0@rawlings:2017">50</a>]. If the input constraints
+themselves are infeasible, the controller applies the safest admissible move: it
+holds the input where the rate limit allows it and otherwise moves it to the
+                                                                     
+
+                                                                     
+nearest bound, because physical limits take priority over rate limits. The status
+<span class="ec-lmtt-10x-x-109">"infeasible: safe move" </span>is recorded in <span class="ec-lmtt-10x-x-109">info["status"]</span>. The same rule holds
+for every QP of the package: a constrained estimate, a projection or an MMF
+fit that the solver cannot certify raises <span class="ec-lmtt-10x-x-109">QPError </span>instead of returning a
+number.
+</p><!-- l. 200 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">11.7   </span> <a id="x17-22700011.7"></a>Offset-free predictive control</h3>
+<!-- l. 201 --><p class="noindent">A prediction that starts from the measured present but uses an imperfect model
+will be biased, and the controller would leave a steady-state offset. The remedy is
+the same as in IMC: estimate the model error and add it to the prediction. With
+the filtered one-step prediction error </p><table class="equation"><tr><td>
+<!-- l. 202 --><p class="indent">
+</p><!-- l. 202 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x17-227001r11"></mstyle><!-- endlabel --><msub><mrow><mi>e</mi></mrow><mrow><mi>f</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>γ</mi><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>e</mi></mrow><mrow><mi>f</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>γ</mi><mo class="MathClass-close" stretchy="false">)</mo><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-rel" stretchy="false">|</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(11.11)</td></tr></table>
+<!-- l. 205 --><p class="indent">   two assumptions on how the error continues are available in <span class="ec-lmtt-10x-x-109">fuzzymbc</span>
+(<span class="ec-lmtt-10x-x-109">disturbance=</span>): </p>
+<ul class="itemize1">
+<li class="itemize"><span class="ec-lmtt-10x-x-109">"output"</span>: the error is a constant offset of the output, <!-- l. 207 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">←</mo><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>e</mi></mrow><mrow><mi>f</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>;
+     this is the classical DMC and IMC choice, robust and simple.
+     </li>
+<li class="itemize"><span class="ec-lmtt-10x-x-109">"equation"</span>: the error is a constant error of the model equation, which
+     propagates through the autoregressive dynamics of the local model; the
+     correction grows over the horizon. This is the CARIMA assumption
+     of GPC (example <a href="#x17-219001r1">11.1</a>). It removes the offset when the model is used
+                                                                     
+
+                                                                     
+     one step ahead, as with fuzzy Hammerstein models (Chapter <a href="13-control-with-block-oriented-fuzzy.html#x19-24100013">13<!-- tex4ht:ref: ch:blockcontrol  --></a>); the
+     error should then be filtered, because the propagation amplifies its
+     fluctuations.</li></ul>
+<!-- l. 211 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">11.8   </span> <a id="x17-22800011.8"></a>Predictive control with fuzzy models</h3>
+<!-- l. 212 --><p class="noindent">With a nonlinear model, the prediction is no longer a linear function of
+the moves, and (<a href="#x17-222001r6">11.6<!-- tex4ht:ref: eq:freeforced  --></a>) does not hold. The fuzzy model offers a way out
+that keeps the QP: <span class="ec-lmri-10x-x-109">instantaneous linearization </span>[<a id="x17-228001"></a><a href="bibliography.html#cite.0@abonyi:2001:instlin">51</a>]. At every sample
+(fig. <a href="#x17-228005r7">11.7</a>):
+     </p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">the free response <!-- l. 214 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>p</mi></mstyle></math>
+     is computed with the nonlinear fuzzy model, by simulating it from
+     the present with the input held (it is exact as far as the model is);
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">a local linear model is extracted from the fuzzy model at the current
+     operating point (Section <a href="03-dynamic-models-from-linear-to.html#x7-890003.10">3.10<!-- tex4ht:ref: sec:rules-local-arx  --></a>); its step response gives the dynamic
+     matrix <!-- l. 215 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></math>
+     of the forced response;
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">the QP (<a href="#x17-225002r10">11.10<!-- tex4ht:ref: eq:mpc-qp  --></a>) is solved and the first move applied.</dd></dl>
+<!-- l. 218 --><p class="noindent">The linearization is repeated at every sample, so the controller adapts its gain to the
+operating point, like a gain-scheduled controller, but with all the advantages of
+MPC.
+</p>
+<figure class="figure">
+<!-- l. 222 --><p class="noindent"><img alt="Figure 11.7" src="main_web66x.svg"/>
+<a id="x17-228005r7"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.7. </span></span><span class="content"><span class="ec-lmr-10">Predictive control with instantaneous linearization of a fuzzy model.
+The free response comes from the nonlinear model, the forced response from a local
+linear model extracted at the current operating point; the optimization remains a
+quadratic program.</span>
+</span></figcaption><!-- tex4ht:label?: x17-228005r7  -->
+</figure>
+<!-- l. 237 --><p class="noindent"><span class="paragraphHead"><a id="x17-229000"></a><span class="ec-lmbx-10x-x-109">Four design decisions.</span></span>
+   A fuzzy-model-based GPC is defined by four choices [<a id="x17-229001"></a><a href="bibliography.html#cite.0@abonyi:2003">1</a>]:
+     </p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Identification</span> </dt><dd class="description">
+<!-- l. 239 --><p class="noindent"> of the model: local or global estimation (Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>).
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Linearization</span> </dt><dd class="description">
+<!-- l. 240 --><p class="noindent"> for the forced response: LPV interpretation of the rules or Taylor
+     expansion (Section <a href="02-fuzzy-systems-and-their-python.html#x6-570002.9">2.9<!-- tex4ht:ref: sec:local-global  --></a>).
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Free response</span> </dt><dd class="description">
+<!-- l. 241 --><p class="noindent"> from the nonlinear model or from the extracted linear model.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Model error compensation</span> </dt><dd class="description">
+<!-- l. 242 --><p class="noindent"> with the filtered one-step model error, or none.</p></dd></dl>
+<!-- l. 244 --><p class="noindent">The rule of Section <a href="02-fuzzy-systems-and-their-python.html#x6-570002.9">2.9<!-- tex4ht:ref: sec:local-global  --></a> predicts which combinations work: a globally identified
+model must not be read with the LPV interpretation; a locally identified one
+works with both linearizations. Example <a href="#x17-231017r2">11.2</a> compares all sixteen combinations.
+<span class="ec-lmtt-10x-x-109">fuzzymbc </span>exposes the choices as arguments of <span class="ec-lmtt-10x-x-109">FuzzyMPC</span>.
+</p><!-- l. 246 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">11.9   </span> <a id="x17-23000011.9"></a>Nonlinear MPC</h3>
+<!-- l. 247 --><p class="noindent">When the operating point moves a lot within the horizon, one
+linearization per sample is not enough: the linear model extracted at
+the present does not describe the response far ahead. Nonlinear MPC
+optimizes the moves on the fuzzy model’s own multi-step prediction
+<!-- l. 247 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>Y</mi></mstyle></mrow><mo accent="true">^</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>U</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+<span class="ec-lmtt-10x-x-109">fuzzymbc </span>solves this problem by sequential quadratic programming of the
+Gauss–Newton type (algorithm <a href="#x17-230003r1">11.1</a>): each iteration linearizes the prediction
+around the current move sequence, by finite differences of the model’s
+forecast, solves the QP of the linearized problem, and accepts the step
+after a backtracking line search. The line search puts feasibility first: a
+step is accepted if it reduces the violation of the output constraints on
+                                                                     
+
+                                                                     
+the nonlinear prediction, or, at equal violation, if it reduces the true
+cost. A search on the cost alone can get stuck at an infeasible plan: for
+<!-- l. 247 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> with the
+reference <!-- l. 247 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mn>0</mn></math> and
+the constraint <!-- l. 247 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>1</mn></mrow></math>,
+the optimum is <!-- l. 247 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+but from <!-- l. 247 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math>
+every feasible step increases the tracking cost. The final plan is checked again on
+the nonlinear prediction, and a remaining violation is reported. The previous
+solution, shifted by one sample, warm-starts the next sample. The method
+converges to a local optimum of the nonlinear problem and reduces to
+instantaneous linearization when it stops after one iteration. Efficient
+optimization for fuzzy MPC was analyzed by Mollov et al. [<a id="x17-230001"></a><a href="bibliography.html#cite.0@mollov:2004">52</a>]; large problems
+can use dedicated NMPC tools such as do-mpc [<a id="x17-230002"></a><a href="bibliography.html#cite.0@fiedler:2023">53</a>].
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web67x.svg"/><a id="x17-230003r1"></a><a id="x17-230004r8"></a><a id="x17-230005r1"></a><a id="x17-230006r2"></a><a id="x17-230007r3"></a><a id="x17-230008r4"></a><a id="x17-230009r5"></a><a id="x17-230010r6"></a><a id="x17-230011r7"></a>
+</p><!-- l. 261 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">11.10   </span> <a id="x17-23100011.10"></a>Predictive controllers in <span class="ec-lmtt-10x-x-109">fuzzymbc</span></h3>
+<!-- l. 262 --><p class="noindent">All predictive controllers of the package share one structure, which follows the
+elements of fig. <a href="#x17-215002r3">11.3</a>: </p>
+<ul class="itemize1">
+<li class="itemize">the <span class="ec-lmbx-10x-x-109">prediction model </span>is any <span class="ec-lmtt-10x-x-109">DynamicModel</span>: its method <span class="ec-lmtt-10x-x-109">forecast</span>
+     gives the free response, and its method <span class="ec-lmtt-10x-x-109">local_model </span>gives the local
+     linear model whose step response fills the dynamic matrix (without it,
+     the forecast is differentiated numerically);
+     </li>
+<li class="itemize">the  <span class="ec-lmbx-10x-x-109">cost  and  constraints </span>are  arguments  of  the  constructor:  the
+     horizons <span class="ec-lmtt-10x-x-109">hp1</span>, <span class="ec-lmtt-10x-x-109">hp2 </span>and <span class="ec-lmtt-10x-x-109">hc</span>, the weights <span class="ec-lmtt-10x-x-109">Q </span>and <span class="ec-lmtt-10x-x-109">lam</span>, and the limits <span class="ec-lmtt-10x-x-109">u_min</span>,
+     <span class="ec-lmtt-10x-x-109">u_max</span>, <span class="ec-lmtt-10x-x-109">du_max</span>, <span class="ec-lmtt-10x-x-109">y_min </span>and <span class="ec-lmtt-10x-x-109">y_max</span>;
+     </li>
+<li class="itemize">the <span class="ec-lmbx-10x-x-109">optimizer </span>is the QP of <span class="ec-lmtt-10x-x-109">solve_gpc_qp</span>, or the SQP loop when the
+     option <span class="ec-lmtt-10x-x-109">strategy </span>is set to <span class="ec-lmtt-10x-x-109">"nmpc"</span>;
+     </li>
+<li class="itemize">the  <span class="ec-lmbx-10x-x-109">receding  horizon </span>is  <span class="ec-lmtt-10x-x-109">step(r, y)</span>,  called  once  per  sample  by
+     <span class="ec-lmtt-10x-x-109">simulate_closed_loop </span>or by a real-time loop; with <span class="ec-lmtt-10x-x-109">record=True </span>the
+     controller keeps its predictions and plans for analysis (fig. <a href="#x17-214002r2">11.2</a>).</li></ul>
+<!-- l. 269 --><p class="noindent"><span class="ec-lmtt-10x-x-109">LinearMPC </span>is the same controller with a fixed ARX model, <span class="ec-lmtt-10x-x-109">DMC </span>the classical dynamic
+matrix control with a step-response model, and <span class="ec-lmtt-10x-x-109">FuzzyHammersteinMPC</span>
+(Chapter <a href="13-control-with-block-oriented-fuzzy.html#x19-24100013">13<!-- tex4ht:ref: ch:blockcontrol  --></a>) and <span class="ec-lmtt-10x-x-109">AdaptiveFuzzyMPC </span>(Chapter <a href="14-adaptive-grey-box-predictive-control.html#x20-25200014">14<!-- tex4ht:ref: ch:adaptive  --></a>) specialize the prediction
+model.  </p><!-- l. 270 --><pre class="lstinputlisting" id="listing-54"><span class="label"><a id="x17-231002r41"></a></span><span style="color:#000000"><span class="ec-lmtt-9">horizons</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">hp1</span></span><span style="color:#000000"><span class="ec-lmtt-9">=1,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">hp2=12, hc=3, lam=0.5)</span> 
+</span><span class="label"><a id="x17-231003r42"></a></span><span style="color:#000000"><span class="ec-lmtt-9">limits</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">u_min</span></span><span style="color:#000000"><span class="ec-lmtt-9">=1.0,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">u_max=2.0, du_max=0.25)</span> 
+</span><span class="label"><a id="x17-231004r43"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mpc</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= FuzzyMPC(</span> 
+</span><span class="label"><a id="x17-231005r44"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">model,</span> 
+</span><span class="label"><a id="x17-231006r45"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">**horizons,</span> 
+</span><span class="label"><a id="x17-231007r46"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">**limits,</span> 
+</span><span class="label"><a id="x17-231008r47"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">linearization=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">taylor</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x17-231009r48"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">free_response=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nonlinear</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x17-231010r49"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">record=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x17-231011r50"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x17-231012r51"></a></span><span style="color:#000000"><span class="ec-lmtt-9">res</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= simulate_closed_loop(HammersteinSystem(), mpc, r, u0=[1.5])</span> 
+</span><span class="label"><a id="x17-231013r52"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">what the controller planned at k = 22</span> 
+</span><span class="label"><a id="x17-231014r53"></a></span><span style="color:#000000"><span class="ec-lmtt-9">snap</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= mpc.info[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">predictions</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">][22]</span></span>
+</pre>
+<div class="box summarybox">
+<!-- l. 272 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Model predictive control</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Predict over a horizon, optimize the moves, apply the first, repeat:
+     feedback through the receding horizon.
+     </li>
+<li class="itemize">Linear prediction = free response + dynamic matrix <!-- l. 275 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+     moves; the cost with constraints is a QP.
+     </li>
+<li class="itemize">Tuning: <!-- l. 276 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub></math>
+     from the dead time, <!-- l. 276 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub></math>
+     about the settling time, small <!-- l. 276 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub></math>,
+     <!-- l. 276 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>
+     for smooth inputs.
+     </li>
+<li class="itemize">Fuzzy models: free response from the nonlinear model, forced response
+     from the local linear model at every sample; global models need the
+     Taylor linearization; nonlinear MPC by SQP when the operating point
+     moves far within the horizon.</li></ul>
+</div>
+<p><a id="x17-231017r2"></a>
+</p><!-- l. 281 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 11.2: Sixteen configurations on a Hammerstein system (first
+edition, Example 5.3)</span>
+</p><!-- l. 282 --><p class="indent">   Table <a href="#x17-231018r2">11.2</a> lists the MSE of the control error for all combinations of the four
+design decisions on the Hammerstein system of example <a href="03-dynamic-models-from-linear-to.html#x7-91018r8">3.8</a> (fig. <a href="a-process-models-of-the-case.html#x22-276001r5">A.5</a>)
+(<!-- l. 282 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+<!-- l. 282 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>5</mn></mrow></math>,
+<!-- l. 282 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+<!-- l. 282 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math>). The
+globally identified model with the LPV interpretation is the only clearly
+worse case; with Taylor linearization the same model is as good as the
+locally identified ones. Nonlinear MPC on the global model reaches MSE
+<!-- l. 282 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.06461</mn></mrow></math>
+(fig. <a href="#x17-231057r8">11.8</a>). </p><div class="table">
+<!-- l. 1 --><p class="indent"> </p><figure class="float">
+<a id="x17-231018r2"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 11.2. </span></span><span class="content"><span class="ec-lmr-10">The sixteen configurations of the fuzzy predictive controller for the
+Hammerstein system (Example 5.3): mean squared tracking error. The best value
+is set in bold; the last row is the full nonlinear MPC.</span> </span></figcaption><!-- tex4ht:label?: x17-231018r2  -->
+<div class="tabular">
+<table class="tabular" id="TBL-49"><colgroup id="TBL-49-1g"><col id="TBL-49-1"/><col id="TBL-49-2"/><col id="TBL-49-3"/><col id="TBL-49-4"/><col id="TBL-49-5"/></colgroup><tr id="TBL-49-1-"><td class="td11" id="TBL-49-1-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">identification  </span></td><td class="td11" id="TBL-49-1-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linearization  </span></td><td class="td11" id="TBL-49-1-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">free response  </span></td><td class="td11" id="TBL-49-1-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">model-error comp.  </span></td><td class="td11" id="TBL-49-1-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">MSE  </span></td>
+</tr><tr id="TBL-49-2-"><td class="td11" id="TBL-49-2-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">global            </span></td><td class="td11" id="TBL-49-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">LPV            </span></td><td class="td11" id="TBL-49-2-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear           </span></td><td class="td11" id="TBL-49-2-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">no                       </span></td><td class="td11" id="TBL-49-2-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0862  </span></td>
+</tr><tr id="TBL-49-3-"><td class="td11" id="TBL-49-3-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">global            </span></td><td class="td11" id="TBL-49-3-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">LPV            </span></td><td class="td11" id="TBL-49-3-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear           </span></td><td class="td11" id="TBL-49-3-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">yes                      </span></td><td class="td11" id="TBL-49-3-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0862  </span></td>
+</tr><tr id="TBL-49-4-"><td class="td11" id="TBL-49-4-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">global            </span></td><td class="td11" id="TBL-49-4-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">LPV            </span></td><td class="td11" id="TBL-49-4-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">nonlinear       </span></td><td class="td11" id="TBL-49-4-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">no                       </span></td><td class="td11" id="TBL-49-4-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0862  </span></td>
+</tr><tr id="TBL-49-5-"><td class="td11" id="TBL-49-5-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">global            </span></td><td class="td11" id="TBL-49-5-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">LPV            </span></td><td class="td11" id="TBL-49-5-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">nonlinear       </span></td><td class="td11" id="TBL-49-5-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">yes                      </span></td><td class="td11" id="TBL-49-5-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0862  </span></td>
+</tr><tr id="TBL-49-6-"><td class="td11" id="TBL-49-6-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">global            </span></td><td class="td11" id="TBL-49-6-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">taylor          </span></td><td class="td11" id="TBL-49-6-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear           </span></td><td class="td11" id="TBL-49-6-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">no                       </span></td><td class="td11" id="TBL-49-6-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0666  </span></td>
+</tr><tr id="TBL-49-7-"><td class="td11" id="TBL-49-7-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">global            </span></td><td class="td11" id="TBL-49-7-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">taylor          </span></td><td class="td11" id="TBL-49-7-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear           </span></td><td class="td11" id="TBL-49-7-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">yes                      </span></td><td class="td11" id="TBL-49-7-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0666  </span></td>
+</tr><tr id="TBL-49-8-"><td class="td11" id="TBL-49-8-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">global            </span></td><td class="td11" id="TBL-49-8-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">taylor          </span></td><td class="td11" id="TBL-49-8-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">nonlinear       </span></td><td class="td11" id="TBL-49-8-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">no                       </span></td><td class="td11" id="TBL-49-8-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0666  </span></td>
+</tr><tr id="TBL-49-9-"><td class="td11" id="TBL-49-9-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">global            </span></td><td class="td11" id="TBL-49-9-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">taylor          </span></td><td class="td11" id="TBL-49-9-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">nonlinear       </span></td><td class="td11" id="TBL-49-9-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">yes                      </span></td><td class="td11" id="TBL-49-9-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0666  </span></td>
+</tr><tr id="TBL-49-10-"><td class="td11" id="TBL-49-10-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">local              </span></td><td class="td11" id="TBL-49-10-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">LPV            </span></td><td class="td11" id="TBL-49-10-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear           </span></td><td class="td11" id="TBL-49-10-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">no                       </span></td><td class="td11" id="TBL-49-10-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0663  </span></td>
+</tr><tr id="TBL-49-11-"><td class="td11" id="TBL-49-11-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">local              </span></td><td class="td11" id="TBL-49-11-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">LPV            </span></td><td class="td11" id="TBL-49-11-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear           </span></td><td class="td11" id="TBL-49-11-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">yes                      </span></td><td class="td11" id="TBL-49-11-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmbx-10">0.0658  </span></td>
+</tr><tr id="TBL-49-12-"><td class="td11" id="TBL-49-12-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">local              </span></td><td class="td11" id="TBL-49-12-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">LPV            </span></td><td class="td11" id="TBL-49-12-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">nonlinear       </span></td><td class="td11" id="TBL-49-12-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">no                       </span></td><td class="td11" id="TBL-49-12-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0663  </span></td>
+</tr><tr id="TBL-49-13-"><td class="td11" id="TBL-49-13-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">local              </span></td><td class="td11" id="TBL-49-13-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">LPV            </span></td><td class="td11" id="TBL-49-13-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">nonlinear       </span></td><td class="td11" id="TBL-49-13-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">yes                      </span></td><td class="td11" id="TBL-49-13-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmbx-10">0.0658  </span></td>
+</tr><tr id="TBL-49-14-"><td class="td11" id="TBL-49-14-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">local              </span></td><td class="td11" id="TBL-49-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">taylor          </span></td><td class="td11" id="TBL-49-14-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear           </span></td><td class="td11" id="TBL-49-14-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">no                       </span></td><td class="td11" id="TBL-49-14-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0666  </span></td>
+</tr><tr id="TBL-49-15-"><td class="td11" id="TBL-49-15-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">local              </span></td><td class="td11" id="TBL-49-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">taylor          </span></td><td class="td11" id="TBL-49-15-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">linear           </span></td><td class="td11" id="TBL-49-15-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">yes                      </span></td><td class="td11" id="TBL-49-15-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0661  </span></td>
+</tr><tr id="TBL-49-16-"><td class="td11" id="TBL-49-16-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">local              </span></td><td class="td11" id="TBL-49-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">taylor          </span></td><td class="td11" id="TBL-49-16-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">nonlinear       </span></td><td class="td11" id="TBL-49-16-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">no                       </span></td><td class="td11" id="TBL-49-16-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0666  </span></td>
+</tr><tr id="TBL-49-17-"><td class="td11" id="TBL-49-17-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">local              </span></td><td class="td11" id="TBL-49-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">taylor          </span></td><td class="td11" id="TBL-49-17-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">nonlinear       </span></td><td class="td11" id="TBL-49-17-4" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">yes                      </span></td><td class="td11" id="TBL-49-17-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0661  </span></td>
+</tr><tr id="TBL-49-18-"><td class="td11" colspan="3" id="TBL-49-18-1" style="text-align:left; white-space:nowrap;"></td> <div class="multicolumn" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">nonlinear MPC (Gauss–Newton SQP)</span></div> <td class="td11" id="TBL-49-18-5" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">0.0646  </span></td>
+</tr></table> </div>
+</figure>
+</div>
+<!-- l. 284 --><pre class="lstinputlisting" id="listing-55"><span class="label"><a id="x17-231020r50"></a></span><span style="color:#000000"><span class="ec-lmtt-9">settings</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">hp1</span></span><span style="color:#000000"><span class="ec-lmtt-9">=1,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">hp2=5, hc=1, lam=0.0, u_min=1.0, u_max=2.0)</span> 
+</span><span class="label"><a id="x17-231021r51"></a></span><span style="color:#000000"><span class="ec-lmtt-9">choices</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= itertools.product(</span> 
+</span><span class="label"><a id="x17-231022r52"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">local</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x17-231023r53"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">lpv</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">taylor</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x17-231024r54"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nonlinear</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">linear</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x17-231025r55"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x17-231026r56"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x17-231027r57"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rows</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">runs = [], {}</span> 
+</span><span class="label"><a id="x17-231028r58"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">est, lin, free, imc</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">choices:</span> 
+</span><span class="label"><a id="x17-231029r59"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">ctrl = FuzzyMPC(</span> 
+</span><span class="label"><a id="x17-231030r60"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">models[est],</span> 
+</span><span class="label"><a id="x17-231031r61"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">linearization=lin,</span> 
+</span><span class="label"><a id="x17-231032r62"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">free_response=free,</span> 
+</span><span class="label"><a id="x17-231033r63"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">imc=imc,</span> 
+</span><span class="label"><a id="x17-231034r64"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">**settings,</span> 
+</span><span class="label"><a id="x17-231035r65"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x17-231036r66"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">label = f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">est</span></span><span style="color:#008662"><span class="ec-lmtt-9">}/{</span></span><span style="color:#008662"><span class="ec-lmtt-9">lin</span></span><span style="color:#008662"><span class="ec-lmtt-9">}/{</span></span><span style="color:#008662"><span class="ec-lmtt-9">free</span></span><span style="color:#008662"><span class="ec-lmtt-9">}/{’</span></span><span style="color:#008662"><span class="ec-lmtt-9">IMC</span></span><span style="color:#008662"><span class="ec-lmtt-9">’</span></span><span style="color:#008662"> <span class="ec-lmtt-9">if imc else ’-’}"</span> 
+</span><span class="label"><a id="x17-231037r67"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">res = simulate_closed_loop(HammersteinSystem(), ctrl, r, label=label)</span> 
+</span><span class="label"><a id="x17-231038r68"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rows.append(</span> 
+</span><span class="label"><a id="x17-231039r69"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x17-231040r70"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">identification=est,</span> 
+</span><span class="label"><a id="x17-231041r71"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">linearization=lin,</span> 
+</span><span class="label"><a id="x17-231042r72"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">free_response=free,</span> 
+</span><span class="label"><a id="x17-231043r73"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">IMC=imc,</span> 
+</span><span class="label"><a id="x17-231044r74"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">MSE=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">float</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">res</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">mse</span></span><span style="color:#000000"><span class="ec-lmtt-9">[0])</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x17-231045r75"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x17-231046r76"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x17-231047r77"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">runs[label] = res</span> 
+</span><span class="label"><a id="x17-231048r78"></a></span><span style="color:#000000"><span class="ec-lmtt-9">nmpc</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= FuzzyMPC(models[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">strategy=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nmpc</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">**settings)</span> 
+</span><span class="label"><a id="x17-231049r79"></a></span><span style="color:#000000"><span class="ec-lmtt-9">res_nmpc</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= simulate_closed_loop(</span> 
+</span><span class="label"><a id="x17-231050r80"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">HammersteinSystem(), nmpc, r, label=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"> <span class="ec-lmtt-9">model, nonlinear MPC"</span> 
+</span><span class="label"><a id="x17-231051r81"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x17-231052r82"></a></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= pd.DataFrame(rows)</span> 
+</span><span class="label"><a id="x17-231053r83"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_string</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">index</span></span><span style="color:#000000"><span class="ec-lmtt-9">=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x17-231054r84"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nonlinear</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MPC (global model): MSE = {res_nmpc.mse[0]:.4f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 285 --><p class="noindent"><img alt="" class="exfig" src="figures/10_predictive_control/plot_01_sixteen_configurations_1.png"/>
+<a id="x17-231057r8"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.8.  </span></span><span class="content"><span class="ec-lmr-10">The  globally  identified  Hammerstein  model  in  the  GPC:  Taylor
+linearization tracks the references, the LPV interpretation of its rules gives wrong
+local gains, so the control signal chatters between its bounds and the output does
+not settle at the set point.</span>
+</span></figcaption><!-- tex4ht:label?: x17-231057r8  -->
+<p><a id="x17-231058r3"></a>
+</p><!-- l. 288 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 11.3: pH control (first edition, Example 5.4)</span>
+</p><!-- l. 289 --><p class="indent">   The 24-rule zero-order model of example <a href="03-dynamic-models-from-linear-to.html#x7-91001r7">3.7</a>, a first-order model on the same
+grid, and nonlinear MPC with the first-order model control the pH process
+(<!-- l. 289 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+<!-- l. 289 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math>,
+<!-- l. 289 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>). The
+benchmark is a PI controller whose gain and integral time were optimized for the
+IAE of this very task. Table <a href="#x17-231059r3">11.3</a> summarizes the results. The PI controller,
+tuned on the task, has the smallest IAE; the predictive controllers with the
+first-order model have much smaller ISE, i.e. smaller large deviations, and
+the zero-order model, coarse around the equivalence point, leaves small
+persistent deviations that its IAE reveals. Zero-order rules have no local
+linear models, so only their Taylor linearization can be used (fig. <a href="#x17-231077r9">11.9</a>).
+</p><div class="table">
+<!-- l. 290 --><p class="indent"> </p><figure class="float">
+<a id="x17-231059r3"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 11.3.      </span></span><span class="content"><span class="ec-lmr-10">pH      control      (Example      5.4):      integral      absolute
+and    squared    errors    over    480 min    (sample    sums    multiplied    by</span>
+<!-- l. 291 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub></math><span class="ec-lmr-10">).</span></span></figcaption><!-- tex4ht:label?: x17-231059r3  -->
+<div class="tabular">
+<table class="tabular" id="TBL-50"><colgroup id="TBL-50-1g"><col id="TBL-50-1"/><col id="TBL-50-2"/><col id="TBL-50-3"/></colgroup><tr id="TBL-50-1-"><td class="td11" id="TBL-50-1-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">Controller                                </span></td><td class="td11" id="TBL-50-1-2" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">IAE  </span></td><td class="td11" id="TBL-50-1-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">ISE  </span></td>
+</tr><tr id="TBL-50-2-"><td class="td11" id="TBL-50-2-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">PI, optimized for this task            </span></td><td class="td11" id="TBL-50-2-2" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">3.543  </span></td><td class="td11" id="TBL-50-2-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">4.000  </span></td>
+</tr><tr id="TBL-50-3-"><td class="td11" id="TBL-50-3-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">MPC, zero-order model (24 rules)  </span></td><td class="td11" id="TBL-50-3-2" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">25.96  </span></td><td class="td11" id="TBL-50-3-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">3.248  </span></td>
+</tr><tr id="TBL-50-4-"><td class="td11" id="TBL-50-4-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">MPC, first-order model (24 rules)  </span></td><td class="td11" id="TBL-50-4-2" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">5.463  </span></td><td class="td11" id="TBL-50-4-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">1.308  </span></td>
+</tr><tr id="TBL-50-5-"><td class="td11" id="TBL-50-5-1" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">NMPC, first-order model             </span></td><td class="td11" id="TBL-50-5-2" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">5.308  </span></td><td class="td11" id="TBL-50-5-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-10">1.019  </span></td>
+</tr></table> </div>
+</figure>
+</div>
+<!-- l. 303 --><pre class="lstinputlisting" id="listing-56"><span class="label"><a id="x17-231061r40"></a></span><span style="color:#000000"><span class="ec-lmtt-9">settings</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x17-231062r41"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">hp1=1, hp2=3, hc=1, lam=0.0, imc=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">u_min=514.0, u_max=525.0</span> 
+</span><span class="label"><a id="x17-231063r42"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x17-231064r43"></a></span><span style="color:#000000"><span class="ec-lmtt-9">taylor</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">linearization</span></span><span style="color:#000000"><span class="ec-lmtt-9">=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">taylor</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">free_response=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nonlinear</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x17-231065r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">controllers</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x17-231066r45"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">MPC</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">zero-order model"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">FuzzyMPC(model, **taylor, **settings),</span> 
+</span><span class="label"><a id="x17-231067r46"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">MPC</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">first-order model"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">FuzzyMPC(model1, **taylor, **settings),</span> 
+</span><span class="label"><a id="x17-231068r47"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">NMPC</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">first-order model"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">FuzzyMPC(model1, strategy=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nmpc</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">**settings),</span> 
+</span><span class="label"><a id="x17-231069r48"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x17-231070r49"></a></span><span style="color:#000000"><span class="ec-lmtt-9">runs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x17-231071r50"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, ctrl</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">controllers.items():</span> 
+</span><span class="label"><a id="x17-231072r51"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">plant = PHProcess(u_min=512.0, u_max=525.0)</span> 
+</span><span class="label"><a id="x17-231073r52"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">runs[name] = simulate_closed_loop(plant, ctrl, r, x0=x0, label=name)</span> 
+</span><span class="label"><a id="x17-231074r53"></a></span><span style="color:#000000"><span class="ec-lmtt-9">res_mpc</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">res_mpc1, res_nmpc = runs.values()</span></span>
+   </pre>
+<!-- l. 304 --><p class="noindent"><img alt="" class="exfig" src="figures/10_predictive_control/plot_02_ph_mpc_1.png"/>
+<a id="x17-231077r9"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.9.  </span></span><span class="content"><span class="ec-lmr-10">pH  control  with  an  optimized  PI  controller,  the  GPC  with  the
+zero-order fuzzy model and nonlinear MPC with a first-order fuzzy model.</span>
+</span></figcaption><!-- tex4ht:label?: x17-231077r9  -->
+<!-- l. 307 --><p class="indent">   Camacho and Bordons [<a id="x17-231078"></a><a href="bibliography.html#cite.0@camacho:2007">47</a>] and Rawlings, Mayne and Diehl [<a id="x17-231079"></a><a href="bibliography.html#cite.0@rawlings:2017">50</a>] are textbooks
+on MPC. Fuzzy predictive control by instantaneous linearization is developed in
+[<a id="x17-231080"></a><a href="bibliography.html#cite.0@abonyi:2001:instlin">51</a>], its optimization in [<a id="x17-231081"></a><a href="bibliography.html#cite.0@mollov:2004">52</a>].
+</p>
+<h3 class="likesectionHead"><a id="x17-232000"></a>Questions</h3>
+<!-- l. 311 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Solve the Diophantine equation (<a href="#x17-218003r2">11.2<!-- tex4ht:ref: eq:diophantine  --></a>) for <!-- l. 311 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn></mrow></math>
+     and <!-- l. 311 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.5</mn><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></mrow></math>
+     by hand, and check the result with the recursion (<a href="#x17-218005r4">11.4<!-- tex4ht:ref: eq:diophantine-recursion  --></a>).
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">Write the dynamic matrix for <!-- l. 312 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>,
+     <!-- l. 312 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>p</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>4</mn></mrow></math>,
+     <!-- l. 312 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mi>c</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>.
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">Why is the unconstrained GPC with a linear model a linear controller?
+     Where does its integral action come from?
+     </dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem">Why is clipping the unconstrained solution to the input limits worse
+     than solving the QP?
+     </dd><dt class="enumerate-enumitem">
+   5. </dt><dd class="enumerate-enumitem">In fig. <a href="#x17-224001r6">11.6</a>, why does the long prediction horizon start moving the
+                                                                     
+
+                                                                     
+     input before the set-point change, and why does it overshoot with
+     instantaneous linearization?
+     </dd><dt class="enumerate-enumitem">
+   6. </dt><dd class="enumerate-enumitem">Which of the sixteen configurations of example <a href="#x17-231017r2">11.2</a> would you choose
+     for a model estimated by gradient training (Chapter <a href="09-evolving-and-gradient-trained-takagi.html#x14-1860009">9<!-- tex4ht:ref: ch:online  --></a>)?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch11.html"></a> </p>
+<nav class='pager'><a class='prev' href='10-inverse-model-and-internal-model.html'><small>Previous</small>Inverse-model and internal model control</a><a class='next' href='12-multivariable-fuzzy-predictive-control.html'><small>Next</small>Multivariable fuzzy predictive control</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x17-21400011.1'>11.1 The receding-horizon principle</a></li><li><a href='#x17-21500011.2'>11.2 The elements of a predictive controller</a></li><li><a href='#x17-21600011.3'>11.3 The framework and the classical algorithms: DMC and GPC</a></li><li><a href='#x17-22000011.4'>11.4 Prediction with a linear model</a></li><li><a href='#x17-22300011.5'>11.5 The cost function and the tuning parameters</a></li><li><a href='#x17-22500011.6'>11.6 Constraints and the quadratic program</a></li><li><a href='#x17-22700011.7'>11.7 Offset-free predictive control</a></li><li><a href='#x17-22800011.8'>11.8 Predictive control with fuzzy models</a></li><li><a href='#x17-23000011.9'>11.9 Nonlinear MPC</a></li><li><a href='#x17-23100011.10'>11.10 Predictive controllers in fuzzymbc</a></li><li><a href='#x17-232000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>1 Control, models and fuzzy systems · Fuzzy Model Identification for Control</title>
+<meta name="description" content="This chapter prepares the ground for the whole book and assumes no previous knowledge of fuzzy systems." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html" />
+<meta property="og:title" content="1 Control, models and fuzzy systems · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="This chapter prepares the ground for the whole book and assumes no previous knowledge of fuzzy systems." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html#chapter","name":"1 Control, models and fuzzy systems","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.html","description":"This chapter prepares the ground for the whole book and assumes no previous knowledge of fuzzy systems.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/01-control-models-and-fuzzy-systems.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li class='current'><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 1</span><br/><a id="x5-140001"></a>Control, models and fuzzy systems</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   This chapter prepares the ground for the whole book and assumes no
+previous knowledge of fuzzy systems. It starts with the control task itself: what a
+controller has to achieve, which signals it works with, and how the classical loops
+and the PID controller do the job. It then asks what a controller needs to know
+about the process and introduces the three kinds of models that can give
+this knowledge: first-principles models, data-driven models and fuzzy
+models, together with the kinds of information they are built from. A short
+introduction to fuzzy logic follows: why it was invented, how it describes
+expert knowledge with fuzzy sets and rules, and how a rule base becomes
+a model of a process. The chapter closes with the two roles of a fuzzy
+system in a control loop, the ways a model is turned into a controller, the
+modeling workflow, and the aims and structure of the book. The precise
+definitions come in Chapters <a href="02-fuzzy-systems-and-their-python.html#x6-420002">2<!-- tex4ht:ref: ch:fuzzy  --></a> and <a href="03-dynamic-models-from-linear-to.html#x7-650003">3<!-- tex4ht:ref: ch:dynamic  --></a>; here the aim is to see the whole
+picture.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">1.1   </span> <a id="x5-150001.1"></a>The control task</h3>
+<!-- l. 7 --><p class="noindent">A <span class="ec-lmri-10x-x-109">controller </span>decides how to move the adjustable inputs of a process so that its
+outputs behave as desired. The tasks met in practice fall into a few classes, and it
+pays to name them, because each asks something different from the controller
+and from the model it uses. </p>
+<ul class="itemize1">
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Regulation (disturbance rejection). </span>The desired value is constant
+     and the controller must keep the output there despite disturbances:
+     the temperature of a reactor despite changes of the feed temperature,
+     the level of a buffer tank despite a varying outflow. Most loops in the
+     process industries are regulators.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Servo control (set-point tracking). </span>The desired value changes,
+     by steps or along a trajectory, and the output has to follow: a batch
+     reactor heated along a temperature profile, a distillation column moved
+     to a new product purity when the production plan changes.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Constrained operation. </span>Every real input is limited: a valve cannot
+     open  more  than  fully,  a  heater  has  a  maximum  power,  a  pump  a
+     maximum speed, and often the rate of change is limited too. Outputs
+     have safety and quality limits. A good controller respects these limits
+     by design and does not merely clip its output.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Multivariable  control. </span>Many  processes  have  several  inputs  and
+     several outputs that interact: in a distillation column the reflux and
+     the boilup both change the top and the bottom purity. Controlling
+     each output with its own loop leads to loops that fight each other.</li></ul>
+<!-- l. 14 --><p class="noindent">Behind all four tasks lies the same requirement: the controller must anticipate how
+the process will respond to its moves. How it acquires this knowledge,
+by tuning on the plant or from a model, is the central question of this
+book.
+                                                                     
+
+                                                                     
+<a id="x5-15001r1"></a>
+</p><!-- l. 16 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 1.1: A heated tank</span>
+</p><!-- l. 17 --><p class="indent">   Water flows through a tank with an electrical heater. The outlet temperature
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>
+is to be kept at a desired value. The heating power
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>Q</mi></math>
+can be adjusted between 0 and 2 kW; the flow rate
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi></math>
+changes with the demand of the consumer and the inlet temperature
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mstyle class="text"><mtext>in</mtext></mstyle></mrow></msub></math>
+with the season. In the language of the list above, keeping
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math> constant
+while <!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi></math>
+and <!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mstyle class="text"><mtext>in</mtext></mstyle></mrow></msub></math>
+vary is a regulation task; changing the desired temperature from 40 to
+50 <!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">∘</mo></mrow></msup></math>C
+is a servo task; the power limits are constraints. The process is also nonlinear:
+at low flow the water stays longer in the tank, so the same change of
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>Q</mi></math> changes
+<!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math> more
+and more slowly than at high flow. An electrical water heater with the same
+features (Appendix <a href="a-process-models-of-the-case.html#x22-273000A.2">A.2<!-- tex4ht:ref: sec:heater  --></a>) is one of the case studies of the book.
+</p><!-- l. 18 --><p class="noindent"><img alt="Diagram" src="main_web0x.svg"/>
+<a id="x5-15002r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.1. </span></span><span class="content"><span class="ec-lmr-10">The heated tank: the heating power is the manipulated input, the
+outlet temperature the controlled output, the flow and the inlet temperature are
+disturbances.</span>
+</span></figcaption><!-- tex4ht:label?: x5-15002r1  -->
+<!-- l. 22 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.2   </span> <a id="x5-160001.2"></a>Signals and control loops</h3>
+<!-- l. 23 --><p class="noindent">The same signals appear in every control problem, and the book uses one set of
+names for them (fig. <a href="#x5-16001r2">1.2</a>). </p>
+<ul class="itemize1">
+<li class="itemize">The <span class="ec-lmri-10x-x-109">process </span>(plant) is the system to be controlled.
+     </li>
+<li class="itemize">The <span class="ec-lmri-10x-x-109">manipulated input </span><!-- l. 26 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math>
+     (control signal) is the signal the controller adjusts: a valve position, a
+     heating power, a pump speed.
+     </li>
+<li class="itemize">The <span class="ec-lmri-10x-x-109">controlled output </span><!-- l. 27 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi></math>
+     is the measured signal that should behave as desired: a temperature,
+     a level, a concentration.
+     </li>
+<li class="itemize"><span class="ec-lmri-10x-x-109">Disturbances </span><!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>
+     act on the process without being manipulated: the feed composition,
+     the ambient temperature, the demand of a consumer. Some can be
+     measured (measured disturbances), others cannot.
+     </li>
+<li class="itemize">The <span class="ec-lmri-10x-x-109">reference </span>(set point) <!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi></math>
+     is the desired value of the output; the <span class="ec-lmri-10x-x-109">control error </span>is <!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>r</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi></mrow></math>.
+     </li>
+<li class="itemize"><span class="ec-lmri-10x-x-109">Measurement noise </span>corrupts the measured output; the controller sees
+     <!-- l. 30 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi></math>
+     plus noise.</li></ul>
+<!-- l. 32 --><p class="noindent">Controllers run on computers, so all signals are <span class="ec-lmri-10x-x-109">sampled</span>:
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> denotes the value
+at time <!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub></mrow></math>, where
+                                                                     
+
+                                                                     
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub></math> is the sampling
+time and <!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+an integer. Between samples the input is held constant. Chapter <a href="03-dynamic-models-from-linear-to.html#x7-650003">3<!-- tex4ht:ref: ch:dynamic  --></a> returns to
+sampling in detail.
+</p>
+<figure class="figure">
+<!-- l. 36 --><p class="noindent"><img alt="Figure 1.2" src="main_web1x.svg"/>
+<a id="x5-16001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.2.  </span></span><span class="content"><span class="ec-lmr-10">The  signals  of  a  control  problem.  The  controller  adjusts  the
+manipulated input; the output is measured with noise; disturbances act on the
+process, and some of them are measured.</span>
+</span></figcaption><!-- tex4ht:label?: x5-16001r2  -->
+</figure>
+<h4 class="likesubsectionHead"><a id="x5-17000"></a>Open loop, feedback and feedforward</h4>
+<!-- l. 56 --><p class="noindent">How the controller uses these signals defines the basic control structures
+(fig. <a href="#x5-17001r3">1.3</a>).
+</p><!-- l. 58 --><p class="indent">   An <span class="ec-lmri-10x-x-109">open-loop </span>controller (fig. <a href="#x5-17001r3">1.3</a>a) computes the input from the reference
+alone. It would be enough if the process were perfectly known and undisturbed:
+the controller would compute the input that produces the desired output, which
+is the <span class="ec-lmri-10x-x-109">inverse </span>of the process. In practice the model is never exact and
+disturbances are never zero, so an open-loop controller drifts away from the set
+point without noticing.
+</p><!-- l. 60 --><p class="indent">   A <span class="ec-lmri-10x-x-109">feedback </span>controller (fig. <a href="#x5-17001r3">1.3</a>b) measures the output and acts on the control
+error. Feedback corrects every deviation, whatever its cause, which is why it is
+the backbone of practical control. Its weakness is that it reacts only after the
+error has appeared, and that a too aggressive feedback makes the loop oscillate or
+even unstable.
+</p><!-- l. 62 --><p class="indent">   When a disturbance can be measured before it affects the output, a
+<span class="ec-lmri-10x-x-109">feedforward </span>path (fig. <a href="#x5-17001r3">1.3</a>c) compensates it in advance: when the flow through
+the heated tank increases, the heating power is raised at once, before the outlet
+temperature drops. Feedforward needs a model of how the disturbance and the
+input affect the output. It is combined with feedback, which removes what the
+feedforward could not predict.
+</p>
+<figure class="figure">
+<!-- l. 66 --><p class="noindent"><img alt="Figure 1.3" src="main_web2x.svg"/>
+<a id="x5-17001r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.3.  </span></span><span class="content"><span class="ec-lmr-10">The  basic  control  loops.  (a)  An  open-loop  controller  computes</span>
+<!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math>
+<span class="ec-lmr-10">from                   the                   reference                   only                   and
+must know the process exactly. (b) A feedback controller acts on the control error</span>
+<!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>r</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi></mrow></math>
+<span class="ec-lmr-10">and corrects the effect of disturbances and model errors after they appear. (c) A
+measured                                                                                disturbance</span>
+<!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mi>m</mi></mrow></msub></math>
+<span class="ec-lmr-10">is compensated by a feedforward term before it reaches the output; the feedback
+loop removes what is left.</span>
+</span></figcaption><!-- tex4ht:label?: x5-17001r3  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">1.3   </span> <a id="x5-180001.3"></a>The PID controller</h3>
+<!-- l. 112 --><p class="noindent">The most widely used feedback controller combines three actions on the control
+error [<a id="x5-18001"></a><a href="bibliography.html#cite.0@astrom:1995">4</a>]. In continuous time, </p><table class="equation"><tr><td>
+<!-- l. 113 --><p class="indent">
+</p><!-- l. 113 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x5-18002r1"></mstyle><!-- endlabel --><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>K</mi></mrow><mrow><mi>c</mi></mrow></msub><mrow><mo class="MathClass-open" fence="true" mathsize="1.61em">(</mo><mrow><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><msub><mrow><mi>T</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></mfrac><msubsup><mrow><mo> ∫
+ <!-- nolimits --></mo><!-- nolimits --></mrow><mrow><mn>0</mn></mrow><mrow><mi>t</mi></mrow></msubsup><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>τ</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mi mathvariant="italic">dτ</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>T</mi></mrow><mrow>
+<mi>d</mi></mrow></msub><mfrac><mrow><mi mathvariant="italic">de</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow>
+<mrow><mi mathvariant="italic">dt</mi></mrow></mfrac> </mrow><mo class="MathClass-close" fence="true" mathsize="1.61em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(1.1)</td></tr></table>
+<!-- l. 116 --><p class="indent">   with the controller gain <!-- l. 116 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>K</mi></mrow><mrow><mi>c</mi></mrow></msub></math>,
+the integral time <!-- l. 116 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi>i</mi></mrow></msub></math> and
+the derivative time <!-- l. 116 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi>d</mi></mrow></msub></math>.
+Each term has a clear meaning (fig. <a href="#x5-18004r4">1.4</a>). </p>
+<ul class="itemize1">
+<li class="itemize">The <span class="ec-lmbx-10x-x-109">proportional (P) </span>action moves the input in proportion to the
+     present error. A larger gain gives a faster response, but a P controller
+     alone leaves a steady-state error whenever the process needs a nonzero
+     input to stay at the set point: the input is proportional to the error,
+     so some error must remain to keep the input up.
+     </li>
+<li class="itemize">The <span class="ec-lmbx-10x-x-109">integral (I) </span>action accumulates the past error. As long as any
+     error remains, the integral keeps changing the input, so in steady state
+     the error is zero. A PI controller is the workhorse of process control.
+     Too much integral action (a small <!-- l. 119 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi>i</mi></mrow></msub></math>)
+     makes the loop oscillate.
+     </li>
+<li class="itemize">The  <span class="ec-lmbx-10x-x-109">derivative  (D)  </span>action  reacts  to  the  rate  of  change  of  the
+     error,  a  crude  prediction  of  its  future:  if  the  error  is  decreasing
+     fast,  the  controller  backs  off  before  the  output  overshoots.  A  PD
+     controller is faster and better damped than a P controller, but the
+     derivative amplifies measurement noise and is therefore always filtered
+     in practice.</li></ul>
+<!-- l. 122 --><p class="noindent">In a computer the controller is implemented in discrete time. The <span class="ec-lmri-10x-x-109">velocity</span>
+(incremental) form computes the change of the input at every sample,
+</p><table class="equation"><tr><td>
+<!-- l. 123 --><p class="indent">
+</p><!-- l. 123 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x5-18003r2"></mstyle><!-- endlabel --><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">−</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>K</mi></mrow><mrow><mi>c</mi></mrow></msub><mrow><mo class="MathClass-open" fence="true" mathsize="1.61em">(</mo><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">+</mo> <mfrac><mrow><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub></mrow>
+<mrow><msub><mrow><mi>T</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></mfrac> <mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">+</mo> <mfrac><mrow><msub><mrow><mi>T</mi></mrow><mrow><mi>d</mi></mrow></msub></mrow>
+<mrow><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub></mrow></mfrac><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">−</mo><mi mathvariant="normal">Δ</mi><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow><mo class="MathClass-close" fence="true" mathsize="1.61em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(1.2)</td></tr></table>
+<!-- l. 126 --><p class="indent">   where <!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> is
+the change of the error, and adds it to the previous input. Without the derivative term,
+<!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> depends only
+on the error <!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+and its change <!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>;
+these two signals will reappear as the inputs of a fuzzy controller in Section <a href="#x5-300001.7">1.7<!-- tex4ht:ref: sec:two-roles  --></a>.
+</p>
+<figure class="figure">
+<!-- l. 130 --><p class="noindent"><img alt="Figure 1.4" src="main_web3x.svg"/>
+<a id="x5-18004r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.4.  </span></span><span class="content"><span class="ec-lmr-10">The  PID  controller  in  a  feedback  loop.  The  proportional  action
+responds to the present error, the integral action to its past, the derivative action
+to its trend.</span>
+</span></figcaption><!-- tex4ht:label?: x5-18004r4  -->
+</figure>
+<!-- l. 158 --><p class="noindent"><span class="paragraphHead"><a id="x5-19000"></a><span class="ec-lmbx-10x-x-109">What the PID controller knows about the process.</span></span>
+   A PID controller contains no explicit model, but its three parameters
+encode one: tuning rules such as those of Ziegler and Nichols or the
+modern rules based on a first-order-plus-dead-time model [<a id="x5-19001"></a><a href="bibliography.html#cite.0@astrom:1995">4</a>] compute
+<!-- l. 158 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>K</mi></mrow><mrow><mi>c</mi></mrow></msub></math>,
+<!-- l. 158 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi>i</mi></mrow></msub></math> and
+<!-- l. 158 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mi>d</mi></mrow></msub></math> from
+the gain, the time constant and the dead time of the process. The controller is
+therefore tuned for one operating point. If the process changes its gain and its
+speed when the operating point changes, the same controller becomes sluggish in
+one region and oscillating in another. This is the starting point for model-based
+control.
+</p><!-- l. 160 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.4   </span> <a id="x5-200001.4"></a>Why control needs models</h3>
+<!-- l. 161 --><p class="noindent">Many processes are <span class="ec-lmri-10x-x-109">nonlinear</span>: how strongly and how fast the output responds to
+the input depends on where the process operates. A neutralization reactor is
+extremely sensitive to the flow of the base near pH 7 and almost insensitive at
+pH 3 or pH 11; a tank drains faster when it is full; the heated tank of
+example <a href="#x5-15001r1">1.1</a> responds more slowly at low flow. The <span class="ec-lmri-10x-x-109">steady-state characteristic</span>,
+the output reached after the transients have died out as a function of a constant
+input, is then curved, and its slope, the <span class="ec-lmri-10x-x-109">gain</span>, changes along the curve
+(fig. <a href="#x5-20001r5">1.5</a>).
+</p>
+<figure class="figure">
+<!-- l. 165 --><p class="noindent"><img alt="Figure 1.5" src="main_web4x.svg"/>
+<a id="x5-20001r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.5. </span></span><span class="content"><span class="ec-lmr-10">A nonlinear steady-state characteristic and its local linear models.
+Around each operating point the process behaves like a linear system, but the slope
+(the gain) changes by an order of magnitude between the points. A single linear
+model, and a PID controller tuned from it, cannot be right everywhere.</span>
+</span></figcaption><!-- tex4ht:label?: x5-20001r5  -->
+</figure>
+<!-- l. 185 --><p class="indent">   There are two classical answers. The first keeps a simple controller and
+adjusts its parameters with the operating point (<span class="ec-lmri-10x-x-109">gain scheduling</span>): a PID
+controller is tuned at several operating points and its parameters are interpolated
+in between. The second gives the controller a nonlinear model of the
+process and lets it compute its moves from the model at every sample
+(<span class="ec-lmri-10x-x-109">model-based control</span>). Both answers need a description of how the local behavior
+of the process changes over its operating range. Before we see how a
+fuzzy model provides such a description, we look at the kinds of models
+available.
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.5   </span> <a id="x5-210001.5"></a>Three kinds of process models</h3>
+<!-- l. 188 --><p class="noindent">A <span class="ec-lmri-10x-x-109">model </span>of a process is a mathematical description that predicts the
+outputs from the inputs. Models differ in where their structure and their
+parameters come from, and three families cover the methods used for control
+(fig. <a href="#x5-21001r6">1.6</a>).
+</p>
+<figure class="figure">
+<!-- l. 192 --><p class="noindent"><img alt="Figure 1.6" src="main_web5x.svg"/>
+<a id="x5-21001r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.6. </span></span><span class="content"><span class="ec-lmr-10">Three kinds of process models. (a) A first-principles model takes its
+structure from physical laws and has few parameters. (b) A data-driven model is
+a flexible generic function fitted to data. (c) A fuzzy model takes its structure,
+the operating regions and the form of the local models, from knowledge and its
+parameters from data and constraints; its rules can be read.</span>
+</span></figcaption><!-- tex4ht:label?: x5-21001r6  -->
+</figure>
+<!-- l. 226 --><p class="noindent"><span class="paragraphHead"><a id="x5-22000"></a><span class="ec-lmbx-10x-x-109">First-principles models.</span></span>
+   Balance equations of mass, energy and momentum, reaction kinetics and
+thermodynamic equilibria describe how the process works. The resulting
+differential equations have a physical meaning, extrapolate well and have few
+parameters. Their parameters, however (heat-transfer coefficients, rate
+constants), are uncertain, and a complete first-principles model of an industrial
+process is expensive to build and to maintain. For the heated tank of
+example <a href="#x5-15001r1">1.1</a> the energy balance gives </p><table class="equation"><tr><td>
+<!-- l. 227 --><p class="indent">
+</p><!-- l. 227 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x5-22001r3"></mstyle><!-- endlabel --><mi>V</mi> <mi>ρ</mi><msub><mrow><mi>c</mi></mrow><mrow><mi>p</mi></mrow></msub><mfrac><mrow><mi mathvariant="italic">dT</mi></mrow>
+<mrow><mi mathvariant="italic">dt</mi></mrow></mfrac> <mo class="MathClass-rel" stretchy="false">=</mo> <mi mathvariant="italic">Fρ</mi><msub><mrow><mi>c</mi></mrow><mrow><mi>p</mi></mrow></msub><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msub><mrow><mi>T</mi></mrow><mrow><mstyle class="text"><mtext>in</mtext></mstyle></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>T</mi></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>Q</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi mathvariant="italic">UA</mi><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi>T</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>T</mi></mrow><mrow><mstyle class="text"><mtext>amb</mtext></mstyle></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(1.3)</td></tr></table>
+<!-- l. 230 --><p class="indent">   a model whose structure is certain but whose heat-loss coefficient
+<!-- l. 230 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="italic">UA</mi></mrow></math> must
+be estimated.
+</p>
+<!-- l. 232 --><p class="noindent"><span class="paragraphHead"><a id="x5-23000"></a><span class="ec-lmbx-10x-x-109">Data-driven models.</span></span>
+   When the physics is unknown or too complex, a generic flexible function (a
+polynomial, a neural network, a kernel model) is fitted to recorded inputs and
+outputs. Data are cheap and specific to the plant at hand, and nothing needs to
+be understood in advance. The price is that the model is only as good as the
+data: it covers only the operating conditions that occurred, it may behave
+arbitrarily outside them, and its parameters have no meaning an engineer could
+check.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 234 --><p class="noindent"><span class="paragraphHead"><a id="x5-24000"></a><span class="ec-lmbx-10x-x-109">Fuzzy models.</span></span>
+   A fuzzy model divides the operating range into overlapping regions, describes
+the process in each region by a simple local model, and blends the local
+models smoothly. In words, its rules read like “<span class="ec-lmri-10x-x-109">if </span>the flow is low <span class="ec-lmri-10x-x-109">then </span>the
+temperature responds slowly with a large gain”. The <span class="ec-lmri-10x-x-109">structure</span>, which variables
+define the regions and what form the local models have, can come from
+process knowledge; the <span class="ec-lmri-10x-x-109">parameters </span>of the local models can be estimated
+from data under constraints that express physical knowledge. A fuzzy
+model therefore sits between the two other families: it is a <span class="ec-lmri-10x-x-109">grey-box </span>model
+(fig. <a href="#x5-24001r7">1.7</a>).
+</p>
+<figure class="figure">
+<!-- l. 238 --><p class="noindent"><img alt="Figure 1.7" src="main_web6x.svg"/>
+<a id="x5-24001r7"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.7. </span></span><span class="content"><span class="ec-lmr-10">White-box, grey-box and black-box models. Fuzzy models occupy
+the middle of the scale: their rules can be written or checked by an expert and
+constrained with physical knowledge, while their parameters are estimated from
+data.</span>
+</span></figcaption><!-- tex4ht:label?: x5-24001r7  -->
+</figure>
+<h4 class="likesubsectionHead"><a id="x5-25000"></a>What information is available</h4>
+<!-- l. 255 --><p class="noindent">A model for control is rarely built from one source alone. Three kinds of
+information are typically at hand, and the art of modeling is to combine them.
+</p>
+<ul class="itemize1">
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Measured data</span>: the recorded inputs, outputs and disturbances, from
+     normal operation or from dedicated experiments. Data from normal
+     operation are plentiful but poor in information, because the controller
+     keeps the process near a few set points; dedicated experiments with
+     well-designed input signals are more informative but cost production
+     time.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Physical                        knowledge</span>:                        balance
+     equations, the steady-state characteristic measured or computed for a
+     range of inputs, the sign of a gain, a known dead time, the fact that
+     the process is stable. Such knowledge is often partial: the structure is
+     known but not all parameters, or the steady state is known but not
+     the dynamics.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Expert and qualitative knowledge</span>: what operators and engineers
+     know  without  equations.  “The  temperature  rises  with  the  heating
+     power”, “the response is slower at low flow”, “above 80 % valve opening
+     nothing changes any more”. Such statements are imprecise but reliable,
+     and they constrain a model exactly where data are missing.</li></ul>
+<!-- l. 261 --><p class="noindent">Fuzzy models are well suited to combining these sources, because each source has a
+natural place in them: qualitative knowledge in the rules, physical knowledge in
+the structure and as constraints on the parameters, data in the estimation of the
+parameters. Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a> shows how.
+</p><!-- l. 263 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.6   </span> <a id="x5-260001.6"></a>Fuzzy logic in a nutshell</h3>
+<!-- l. 264 --><p class="noindent"><span class="paragraphHead"><a id="x5-27000"></a><span class="ec-lmbx-10x-x-109">Why fuzzy sets were invented.</span></span>
+   Human knowledge is expressed in words whose meaning has no sharp
+boundary. “The water is hot”, “the flow is low”, “the level rises fast”:
+nobody can say at which temperature water starts to be hot, yet
+everybody uses the word correctly and acts on it. Classical set theory
+cannot represent such concepts: an element either belongs to a set or
+it does not, so “hot” would have to start at a sharp threshold, and
+49.9 <!-- l. 264 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">∘</mo></mrow></msup></math>C would be “not
+hot” while 50.0 <!-- l. 264 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">∘</mo></mrow></msup></math>C
+is “hot”. In 1965 Lotfi Zadeh proposed <span class="ec-lmri-10x-x-109">fuzzy sets </span>[<a id="x5-27001"></a><a href="bibliography.html#cite.0@zadeh:1965">5</a>]: sets to which an
+element can belong to a degree between zero and one. The temperature
+45 <!-- l. 264 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">∘</mo></mrow></msup></math>C may belong to
+“hot” to degree 0.5, 55 <!-- l. 264 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">∘</mo></mrow></msup></math>C
+to degree 1, 30 <!-- l. 264 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">∘</mo></mrow></msup></math>C
+to degree 0. A fuzzy set thus describes the meaning of a word: it is a <span class="ec-lmri-10x-x-109">linguistic</span>
+concept made precise enough to compute with, without pretending to a sharpness
+it does not have (fig. <a href="#x5-27002r8">1.8</a>).
+</p>
+<figure class="figure">
+<!-- l. 268 --><p class="noindent"><img alt="Figure 1.8" src="main_web7x.svg"/>
+<a id="x5-27002r8"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.8. </span></span><span class="content"><span class="ec-lmr-10">The concept “hot water” as a classical set (a) and as a fuzzy set (b).
+The fuzzy set expresses that the word has a gradual boundary; its membership
+function gives the degree to which each temperature is hot.</span>
+</span></figcaption><!-- tex4ht:label?: x5-27002r8  -->
+</figure>
+<!-- l. 296 --><p class="noindent"><span class="paragraphHead"><a id="x5-28000"></a><span class="ec-lmbx-10x-x-109">Rules and fuzzy logic.</span></span>
+   Knowledge about how to act is expressed in if–then rules whose conditions
+and conclusions are such words: “<span class="ec-lmri-10x-x-109">if </span>the water is cold <span class="ec-lmri-10x-x-109">then </span>open the hot tap
+much”. <span class="ec-lmri-10x-x-109">Fuzzy logic </span>gives these rules a computational meaning. A measured value
+satisfies the condition of each rule to some degree, several rules fire at the
+same time with different strengths, and their conclusions are combined in
+proportion to these strengths. The output therefore changes smoothly with
+the input, instead of jumping when one rule takes over from another.
+Fuzzy logic is not a vague logic: it is a precise calculus for imprecise
+concepts.
+</p>
+<!-- l. 298 --><p class="noindent"><span class="paragraphHead"><a id="x5-29000"></a><span class="ec-lmbx-10x-x-109">From expert controllers to fuzzy models.</span></span>
+   The first applications of fuzzy logic were controllers. In 1975 Mamdani and
+Assilian controlled a laboratory steam engine with a set of linguistic rules
+obtained from an operator [<a id="x5-29001"></a><a href="bibliography.html#cite.0@mamdani:1975">6</a>]; in the 1980s fuzzy controllers ran cement kilns,
+trains and consumer products. These controllers encode <span class="ec-lmri-10x-x-109">what an operator does</span>. In
+1985 Takagi and Sugeno proposed a different kind of rule whose conclusion
+is not a word but a formula, a local model [<a id="x5-29002"></a><a href="bibliography.html#cite.0@takagi:1985">7</a>]: “<span class="ec-lmri-10x-x-109">if </span>the flow is low <span class="ec-lmri-10x-x-109">then</span>
+<!-- l. 298 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.95</mn><mspace class="thinspace" width="0.17em"></mspace><mi>T</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.8</mn><mspace class="thinspace" width="0.17em"></mspace><mi>Q</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>”. A
+set of such rules describes <span class="ec-lmri-10x-x-109">how the process behaves</span>: it is a model. The conditions
+say where each local model is valid, the conclusions what the process does
+there, and fuzzy logic blends the local models into one smooth nonlinear
+model (fig. <a href="#x5-29003r9">1.9</a>). This is the kind of fuzzy model used throughout this
+book.
+</p>
+<figure class="figure">
+<!-- l. 302 --><p class="noindent"><img alt="Figure 1.9" src="main_web8x.svg"/>
+<a id="x5-29003r9"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.9.  </span></span><span class="content"><span class="ec-lmr-10">The  idea  of  a  Takagi–Sugeno  fuzzy  model.  Three  rules  “if</span>
+<!-- l. 324 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>
+<span class="ec-lmr-10">is low/medium/high then use local model 1/2/3” cover the input range; where
+the fuzzy sets overlap, the local models are blended, and the result is one smooth
+nonlinear model.</span>
+</span></figcaption><!-- tex4ht:label?: x5-29003r9  -->
+</figure>
+<p><a id="x5-29004r2"></a>
+</p><!-- l. 328 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 1.2: A fuzzy model of the heated tank in words</span>
+</p><!-- l. 329 --><p class="indent">   An engineer who knows the heated tank of example <a href="#x5-15001r1">1.1</a> can describe its
+steady state with three rules on the flow rate: </p>
+<ul class="itemize1">
+<li class="itemize">if the flow is <span class="ec-lmri-10x-x-109">low</span>, then the temperature rise is large: about 2.4 <!-- l. 331 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">∘</mo></mrow></msup></math>C
+     per 100 W of heating;
+     </li>
+<li class="itemize">if the flow is <span class="ec-lmri-10x-x-109">medium</span>, then the temperature rise is about 1.2 <!-- l. 332 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">∘</mo></mrow></msup></math>C
+     per 100 W;
+     </li>
+<li class="itemize">if the flow is <span class="ec-lmri-10x-x-109">high</span>, then the temperature rise is small: about 0.8 <!-- l. 333 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">∘</mo></mrow></msup></math>C
+     per 100 W.</li></ul>
+<!-- l. 335 --><p class="noindent">The words low, medium and high are fuzzy sets on the flow axis, like those
+of fig. <a href="#x5-29003r9">1.9</a>. At a flow that is “between low and medium” both of the
+first two rules apply, and the model blends their gains, for example to
+1.8 <!-- l. 335 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">∘</mo></mrow></msup></math>C
+per 100 W. Three readable statements thus define a nonlinear model of the gain
+over the whole flow range. Chapter <a href="02-fuzzy-systems-and-their-python.html#x6-420002">2<!-- tex4ht:ref: ch:fuzzy  --></a> turns such statements into formulas
+and into Python code, and Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a> shows how the numbers in the
+rules can be estimated from measured data while the rules keep their
+meaning.
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.7   </span> <a id="x5-300001.7"></a>Two roles of a fuzzy system in a control loop</h3>
+<!-- l. 339 --><p class="noindent">A fuzzy system is a map from some inputs to an output defined by if–then rules.
+It can enter a control loop in two very different roles (fig. <a href="#x5-30001r10">1.10</a>).
+</p>
+<figure class="figure">
+<!-- l. 343 --><p class="noindent"><img alt="Figure 1.10" src="main_web9x.svg"/>
+<a id="x5-30001r10"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.10.  </span></span><span class="content"><span class="ec-lmr-10">The  two  roles  of  a  fuzzy  system  in  control.  (a)  A  fuzzy
+controller:  the  inputs  of  the  rule  base  are  the  control  error  and  its  change,
+the  output  is  the  change  of  the  manipulated  input,  which  is  summed  up
+(</span><!-- l. 379 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-10">)
+into   the   input;   the   rules   encode   the   operator’s   strategy.   (b)   A   fuzzy
+model:   the   inputs   are   past   values   of   the   process   input   and   output
+(</span><!-- l. 379 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>
+<span class="ec-lmr-10">is a delay of one sample), the output is the prediction of the current output; the
+rules encode how the process behaves. The model is then used to design or to
+compute the controller.</span>
+</span></figcaption><!-- tex4ht:label?: x5-30001r10  -->
+</figure>
+<!-- l. 383 --><p class="noindent"><span class="paragraphHead"><a id="x5-31000"></a><span class="ec-lmbx-10x-x-109">The fuzzy system as the controller.</span></span>
+   In the first applications of fuzzy logic the rule base was the controller. Its inputs are the control
+error <!-- l. 383 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and its change
+<!-- l. 383 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, its output the change
+of the input <!-- l. 383 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, which
+is accumulated into <!-- l. 383 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+(fig. <a href="#x5-30001r10">1.10</a>a). These are exactly the signals of the velocity form of the PI controller
+(<a href="#x5-18003r2">1.2<!-- tex4ht:ref: eq:pid-velocity  --></a>), and a fuzzy controller of this kind is indeed a nonlinear PI controller
+whose “gains” change with the size of the error. The rules translate the
+strategy of a skilled operator: “if the error is large and positive and it does
+not decrease, increase the input strongly”. Such a controller needs no
+model, but it cannot be designed systematically either: its rules and
+membership functions are tuned on the plant, and nothing guarantees how
+it will behave at operating points or under disturbances that were not
+tried.
+</p>
+<!-- l. 385 --><p class="noindent"><span class="paragraphHead"><a id="x5-32000"></a><span class="ec-lmbx-10x-x-109">The fuzzy system as a model.</span></span>
+   In this book the fuzzy system mostly plays the second role (fig. <a href="#x5-30001r10">1.10</a>b): it
+describes the process. Its inputs are past values of the process input and output,
+and its output is the prediction of the current output. Its rules state how the
+process behaves in different regions of its operating range. Such a model can be
+identified from measured data, checked against what is known about the
+process, and validated before the loop is closed; a controller is then <span class="ec-lmri-10x-x-109">derived</span>
+from it with the methods of control theory. Table <a href="#x5-32001r1">1.1</a> contrasts the two
+roles.
+</p>
+<div class="table">
+<!-- l. 387 --><p class="indent"> </p><figure class="float">
+<a id="x5-32001r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 1.1. </span></span><span class="content"><span class="ec-lmr-10">Inputs and outputs of a fuzzy system in its two roles.</span> </span></figcaption><!-- tex4ht:label?: x5-32001r1  -->
+<table class="tabular" id="TBL-8"><colgroup id="TBL-8-1g"><col id="TBL-8-1"/><col id="TBL-8-2"/><col id="TBL-8-3"/></colgroup><tr id="TBL-8-1-"><td class="td01" id="TBL-8-1-1" style="text-align:left;"><!-- l. 399 --><p class="noindent"> </p></td><td class="td11" id="TBL-8-1-2" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">fuzzy
+  controller</span> </p></td><td class="td10" id="TBL-8-1-3" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">fuzzy
+  model</span> </p></td>
+</tr><tr id="TBL-8-2-"><td class="td01" id="TBL-8-2-1" style="text-align:left;"><!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">inputs</span> </p></td><td class="td11" id="TBL-8-2-2" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">control
+  error</span>
+<!-- l. 399 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-10">,
+  its
+  change</span>
+<!-- l. 399 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-10">,
+  sometimes
+  the
+  reference</span> </p></td><td class="td10" id="TBL-8-2-3" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">past
+  outputs</span>
+<!-- l. 399 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-10">and
+  inputs</span>
+<!-- l. 399 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mspace class="thinspace" width="0.17em"></mspace></mrow></math><span class="ec-lmr-10">,
+  measured
+  disturbances</span> </p></td>
+</tr><tr id="TBL-8-3-"><td class="td01" id="TBL-8-3-1" style="text-align:left;"><!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">output</span> </p></td><td class="td11" id="TBL-8-3-2" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">change
+  of
+  the
+  manipulated
+  input</span>
+<!-- l. 399 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-10">(or</span>
+<!-- l. 399 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-10">)</span> </p></td><td class="td10" id="TBL-8-3-3" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">prediction
+  of
+  the
+  process
+  output</span>
+<!-- l. 399 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math></p></td>
+</tr><tr id="TBL-8-4-"><td class="td01" id="TBL-8-4-1" style="text-align:left;"><!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">rules
+describe</span> </p></td><td class="td11" id="TBL-8-4-2" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">what
+  the
+  operator
+  does</span> </p></td><td class="td10" id="TBL-8-4-3" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">how
+  the
+  process
+  behaves</span> </p></td>
+</tr><tr id="TBL-8-5-"><td class="td01" id="TBL-8-5-1" style="text-align:left;"><!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">built
+from</span> </p></td><td class="td11" id="TBL-8-5-2" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">operator
+  experience,
+  tuning
+  on
+  the
+  plant</span> </p></td><td class="td10" id="TBL-8-5-3" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">data,
+  first
+  principles,
+  process
+  knowledge</span> </p></td>
+</tr><tr id="TBL-8-6-"><td class="td01" id="TBL-8-6-1" style="text-align:left;"><!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">validated
+by</span> </p></td><td class="td11" id="TBL-8-6-2" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">closed-loop
+  trials</span> </p></td><td class="td10" id="TBL-8-6-3" style="text-align:left;"> <!-- l. 399 --><p class="noindent"><span class="ec-lmr-10">comparison
+  with
+  process
+  data,
+  physical
+  consistency</span> </p></td>
+</tr><tr id="TBL-8-7-"><td class="td01" id="TBL-8-7-1" style="text-align:left;"><!-- l. 399 --><p class="noindent"> </p></td></tr></table>
+</figure>
+</div>
+<h3 class="sectionHead"><span class="titlemark">1.8   </span> <a id="x5-330001.8"></a>From a model to a controller</h3>
+<!-- l. 403 --><p class="noindent">Once a model of the process is available, there are several ways to turn it into a
+controller. Figure <a href="#x5-33001r11">1.11</a> shows the four structures that Part III develops for fuzzy
+models.
+</p>
+<figure class="figure">
+<!-- l. 407 --><p class="noindent"><img alt="Figure 1.11" src="main_web10x.svg"/>
+<a id="x5-33001r11"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.11. </span></span><span class="content"><span class="ec-lmr-10">Four ways from a model to a controller. (a) The inverse of the model
+computes the input that is expected to produce the reference. (b) Internal model
+control adds a parallel model: the difference between process and model output
+corrects the reference, so model errors and disturbances do not cause steady-state
+offset. (c) Model predictive control predicts the output over a horizon and optimizes
+the future moves at every sample. (d) Parallel distributed compensation designs a
+local state-feedback gain for every rule of the model and blends them like the model
+blends its local models.</span>
+</span></figcaption><!-- tex4ht:label?: x5-33001r11  -->
+</figure>
+<ul class="itemize1">
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Inverse-model control </span>(fig. <a href="#x5-33001r11">1.11</a>a) uses the inverse of the model as
+     the controller: the input is chosen so that the model output equals the
+     reference. It is the most direct use of a model and works when the
+     model is invertible and the process is stable (Chapter <a href="10-inverse-model-and-internal-model.html#x16-20000010">10<!-- tex4ht:ref: ch:inverse  --></a>).
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Internal model control </span>(IMC, fig. <a href="#x5-33001r11">1.11</a>b) runs the model in parallel
+     with the process. The model error, the difference between the measured
+     and the predicted output, collects every disturbance and every model
+     error;  subtracting  it  from  the  reference  makes  the  loop  offset-free
+     (Chapter <a href="10-inverse-model-and-internal-model.html#x16-20000010">10<!-- tex4ht:ref: ch:inverse  --></a>).
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Model  predictive  control </span>(MPC,  fig. <a href="#x5-33001r11">1.11</a>c)  uses  the  model  to
+     predict the output over a future horizon and computes the sequence
+     of moves that minimizes a cost, the deviation from the reference plus
+     a penalty on large moves, subject to the limits of the actuators and
+     the process. Only the first move is applied and the computation is
+     repeated at the next sample. MPC handles constraints, delays and
+     multivariable interactions in one framework and is the main subject of
+     Part III.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Parallel distributed compensation </span>(PDC, fig. <a href="#x5-33001r11">1.11</a>d) exploits the
+     structure of the fuzzy model itself: every rule is a local linear model,
+     a state-feedback gain is designed for every rule, and the controller
+     blends the gains with the same weights with which the model blends
+     its rules. The stability of the closed loop can be proven with linear
+     matrix inequalities (Chapter <a href="15-stability-analysis-and-parallel-distributed.html#x21-26000015">15<!-- tex4ht:ref: ch:pdc  --></a>).</li></ul>
+<!-- l. 470 --><p class="noindent">All four structures rely on the model in a specific way: the controller uses the
+model’s <span class="ec-lmri-10x-x-109">gains</span>, its <span class="ec-lmri-10x-x-109">dynamics </span>and, for the inverse, its <span class="ec-lmri-10x-x-109">monotonicity</span>. A
+model that fits the data well can still have the wrong sign of a gain in
+a corner of the operating range, or an unstable local model where the
+process is stable; such a model gives a poor or dangerous controller. This is
+why the identification part of the book puts so much weight on prior
+knowledge.
+                                                                     
+
+                                                                     
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.9   </span> <a id="x5-340001.9"></a>The modeling workflow</h3>
+<!-- l. 473 --><p class="noindent">Building a model for control is an iterative process (fig. <a href="#x5-34001r12">1.12</a>). It starts with the
+purpose of the model, because a model for predictive control needs good
+multi-step predictions and correct gains, while a model for fault detection needs
+to recognize abnormal behavior.
+</p>
+<figure class="figure">
+<!-- l. 477 --><p class="noindent"><img alt="Figure 1.12" src="main_web11x.svg"/>
+<a id="x5-34001r12"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.12. </span></span><span class="content"><span class="ec-lmr-10">The modeling workflow. Prior knowledge shapes the experiment, the
+structure and, as constraints, the parameter estimation. Validation looks beyond
+the fit to the data: a model for control must also have the right gains, steady states
+and stability.</span>
+</span></figcaption><!-- tex4ht:label?: x5-34001r12  -->
+</figure>
+<dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem"><span class="ec-lmbx-10x-x-109">Purpose and prior knowledge. </span>What will the model be used for,
+     which signals are available, what is known about the process?
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem"><span class="ec-lmbx-10x-x-109">Experiment design. </span>The input signal must excite the process over
+     the whole operating range and at the relevant frequencies: steps of
+     various amplitudes, held long enough to see the dynamics (Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>).
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem"><span class="ec-lmbx-10x-x-109">Structure. </span>Which inputs and how many past values enter the model,
+     which variables describe the nonlinearity, how many rules and where
+     (Chapters <a href="03-dynamic-models-from-linear-to.html#x7-650003">3<!-- tex4ht:ref: ch:dynamic  --></a> and <a href="05-antecedents-partitions-clusters-and-model.html#x10-1260005">5<!-- tex4ht:ref: ch:antecedents  --></a>).
+     </dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem"><span class="ec-lmbx-10x-x-109">Parameters. </span>The  consequents  of  the  rules  are  estimated  by  least
+     squares,  with  prior  knowledge  as  constraints  (Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>);  the
+     antecedents by clustering or grid partitioning (Chapter <a href="05-antecedents-partitions-clusters-and-model.html#x10-1260005">5<!-- tex4ht:ref: ch:antecedents  --></a>).
+     </dd><dt class="enumerate-enumitem">
+   5. </dt><dd class="enumerate-enumitem"><span class="ec-lmbx-10x-x-109">Validation. </span>The model is tested on data not used for identification,
+     preferably in free-run simulation, and checked for physical consistency:
+     steady-state curve, gains, stability of the local models.</dd></dl>
+<h3 class="sectionHead"><span class="titlemark">1.10   </span> <a id="x5-350001.10"></a>Why fuzzy models</h3>
+<!-- l. 507 --><p class="noindent">Fuzzy models are not the only nonlinear models used for control; neural
+networks, polynomial models, Gaussian processes and first-principles models
+compete with them. Their advantages for the tasks of this book are the following.
+</p>
+<ul class="itemize1">
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Transparency. </span>A Takagi–Sugeno model is a set of local linear models
+     with explicit regions of validity. An engineer can read it, compare a
+     local model with what is known about the process in that region, and
+     correct it.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Knowledge  integration.  </span>Qualitative  statements  can  be  written
+     as  rules;  quantitative  knowledge  (gains,  stability,  steady  states)
+     becomes constraints that are linear in the consequent parameters, so
+                                                                     
+
+                                                                     
+     identification remains a quadratic program.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Control-relevant structure. </span>The local linear models connect fuzzy
+     models to linear control theory: a model can be linearized at any point
+     with one line of algebra, and gain scheduling, predictive control with
+     local linearization and PDC follow naturally.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Approximation   power.   </span>With   enough   rules,   fuzzy   models
+     approximate any continuous function on a bounded domain to any
+     accuracy [<a id="x5-35001"></a><a href="bibliography.html#cite.0@wang:1992">8</a>].</li></ul>
+<!-- l. 514 --><p class="noindent">Their weaknesses must be known too. The number of rules of a grid partition grows
+exponentially with the number of variables in the conditions (the curse of
+dimensionality), which is why clustering methods and a careful choice of these
+variables matter (Chapter <a href="05-antecedents-partitions-clusters-and-model.html#x10-1260005">5<!-- tex4ht:ref: ch:antecedents  --></a>). And transparency is not automatic: a
+model identified only for accuracy can have rules that mean nothing
+(Section <a href="02-fuzzy-systems-and-their-python.html#x6-570002.9">2.9<!-- tex4ht:ref: sec:local-global  --></a>).
+</p><!-- l. 516 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.11   </span> <a id="x5-360001.11"></a>Aims and structure of the book</h3>
+<!-- l. 517 --><p class="noindent">The book shows how to build fuzzy models that are good enough to be
+used inside a controller, and how to use them there. Its theme, already
+that of the first edition [<a id="x5-36001"></a><a href="bibliography.html#cite.0@abonyi:2003">1</a>], is that <span class="ec-lmri-10x-x-109">data alone rarely give such models</span>:
+prior knowledge must enter the identification, and the model structure
+must be chosen so that it can. This second edition is written around
+the open-source Python package <span class="ec-lmtt-10x-x-109">fuzzymbc</span>; every method of the text is
+implemented in it, every example shows the code that computes it, and every
+computed figure is produced by an example script that runs in a browser
+(Appendix <a href="c-the-example-gallery.html#x24-278000C">A.5<!-- tex4ht:ref: ch:examples  --></a>).
+</p>
+<figure class="figure">
+<!-- l. 521 --><p class="noindent"><img alt="Figure 1.13" src="main_web12x.svg"/>
+<a id="x5-36002r13"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.13. </span></span><span class="content"><span class="ec-lmr-10">The structure of the book. Part I builds the vocabulary: control
+loops, models, fuzzy systems, dynamic models. Part II identifies fuzzy models from
+data and prior knowledge. Part III designs controllers from them.</span>
+</span></figcaption><!-- tex4ht:label?: x5-36002r13  -->
+</figure>
+<!-- l. 546 --><p class="noindent"><span class="paragraphHead"><a id="x5-37000"></a><span class="ec-lmbx-10x-x-109">Part I, Foundations.</span></span>
+   Chapter <a href="02-fuzzy-systems-and-their-python.html#x6-420002">2<!-- tex4ht:ref: ch:fuzzy  --></a> introduces fuzzy sets, rules and the two inference schemes
+(Mamdani and Takagi–Sugeno), the interpolation of local models, linearization
+and inversion, each with a worked example and the <span class="ec-lmtt-10x-x-109">fuzzymbc </span>code that
+computes it. Chapter <a href="03-dynamic-models-from-linear-to.html#x7-650003">3<!-- tex4ht:ref: ch:dynamic  --></a> leads from linear discrete-time models through
+operating points and local linear models to nonlinear and dynamic fuzzy
+models.
+</p>
+<!-- l. 548 --><p class="noindent"><span class="paragraphHead"><a id="x5-38000"></a><span class="ec-lmbx-10x-x-109">Part II, Identification.</span></span>
+   Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a> poses the identification problem, derives least squares, compares
+global and local estimation of fuzzy models, makes the estimation recursive and
+builds prior knowledge into it; Chapter <a href="05-antecedents-partitions-clusters-and-model.html#x10-1260005">5<!-- tex4ht:ref: ch:antecedents  --></a> identifies the fuzzy sets and the
+structure, by grid partitioning and by fuzzy clustering; Chapters <a href="06-fuzzy-models-with-multivariate-membership.html#x11-1500006">6<!-- tex4ht:ref: ch:mmf  --></a>–<a href="09-evolving-and-gradient-trained-takagi.html#x14-1860009">9<!-- tex4ht:ref: ch:online  --></a> treat
+Delaunay-based models, block-oriented and multivariable models, and online
+learning.
+</p>
+<!-- l. 550 --><p class="noindent"><span class="paragraphHead"><a id="x5-39000"></a><span class="ec-lmbx-10x-x-109">Part III, Control.</span></span>
+   Chapter <a href="10-inverse-model-and-internal-model.html#x16-20000010">10<!-- tex4ht:ref: ch:inverse  --></a> contrasts the rule-based fuzzy PI controller with model-based
+control and derives inverse-model and internal model control; Chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11<!-- tex4ht:ref: ch:mpc  --></a>
+develops model predictive control in detail, separating the framework from the
+DMC and GPC algorithms and leading from the prediction equations to
+nonlinear MPC; the remaining chapters extend it to multivariable and
+block-oriented models, to adaptive control with prior knowledge, and to stability
+analysis and parallel distributed compensation.
+</p>
+<!-- l. 552 --><p class="noindent"><span class="paragraphHead"><a id="x5-40000"></a><span class="ec-lmbx-10x-x-109">Data and examples.</span></span>
+   Two data sets of the book are measurements of real processes: the
+Box–Jenkins gas furnace [<a id="x5-40001"></a><a href="bibliography.html#cite.0@box:1970">3</a>] and the liquid-level laboratory rig of the
+first edition. All other examples use simulators of first-principles models
+                                                                     
+
+                                                                     
+(Appendix <a href="a-process-models-of-the-case.html#x22-271000A">15.3.0.0.0<!-- tex4ht:ref: ch:processes  --></a>), and every figure made from simulated data is labeled
+“simulated data”. The notation is collected on page <a href="notation.html#x3-8000doc">13<!-- tex4ht:ref: ch:notation  --></a>; it is the same in every
+chapter and in the code.
+</p>
+<div class="box summarybox">
+<!-- l. 554 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Chapter </span><a href="#x5-140001"><span class="ec-lmbx-10x-x-109">1</span><!-- tex4ht:ref: ch:introduction  --></a>
+</p>
+<ul class="itemize1">
+<li class="itemize">A  controller  regulates,  tracks  references,  respects  constraints  and
+     copes with interactions; feedback corrects errors after they appear,
+     feedforward anticipates measured disturbances.
+     </li>
+<li class="itemize">A PID controller is tuned for one operating point; nonlinear processes
+     change their gain and speed with the operating point, and a controller
+     needs to know how.
+     </li>
+<li class="itemize">First-principles, data-driven and fuzzy models differ in where their
+     structure  and  parameters  come  from;  fuzzy  models  are  grey-box
+     models that combine knowledge and data.
+     </li>
+<li class="itemize">Fuzzy sets give words a gradual meaning; Takagi–Sugeno rules blend
+     local models into one smooth nonlinear model.
+     </li>
+<li class="itemize">A fuzzy system can be the controller or a model of the process; this
+     book  mostly  derives  controllers  from  fuzzy  models:  inverse  model,
+     IMC, MPC and PDC.</li></ul>
+</div>
+<!-- l. 564 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x5-41000"></a>Questions</h3>
+<!-- l. 566 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Classify the tasks of the heated tank of example <a href="#x5-15001r1">1.1</a> into regulation,
+     servo control and constrained operation. Which disturbance could be
+     compensated by feedforward?
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">Why does a P controller leave a steady-state error, and why does a PI
+     controller not?
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">Why does a PID controller tuned at pH 7 behave badly at pH 4 in
+     a neutralization process? Sketch the steady-state characteristic and
+     mark the gains.
+     </dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem">Name one piece of physical knowledge and one piece of qualitative
+     knowledge about a process you know, and say how each could constrain
+     a model.
+     </dd><dt class="enumerate-enumitem">
+   5. </dt><dd class="enumerate-enumitem">List the inputs of a fuzzy controller and of a fuzzy model of the same
+     process. Which of the two can be validated without closing the loop?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch1.html"></a> </p>
+<nav class='pager'><a class='prev' href='part-i-fuzzy-models.html'><small>Previous</small>Fuzzy models</a><a class='next' href='02-fuzzy-systems-and-their-python.html'><small>Next</small>Fuzzy systems and their Python representation</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x5-150001.1'>1.1 The control task</a></li><li><a href='#x5-160001.2'>1.2 Signals and control loops</a></li><li><a href='#x5-180001.3'>1.3 The PID controller</a></li><li><a href='#x5-200001.4'>1.4 Why control needs models</a></li><li><a href='#x5-210001.5'>1.5 Three kinds of process models</a></li><li><a href='#x5-260001.6'>1.6 Fuzzy logic in a nutshell</a></li><li><a href='#x5-300001.7'>1.7 Two roles of a fuzzy system in a control loop</a></li><li><a href='#x5-330001.8'>1.8 From a model to a controller</a></li><li><a href='#x5-340001.9'>1.9 The modeling workflow</a></li><li><a href='#x5-350001.10'>1.10 Why fuzzy models</a></li><li><a href='#x5-360001.11'>1.11 Aims and structure of the book</a></li><li><a href='#x5-41000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>

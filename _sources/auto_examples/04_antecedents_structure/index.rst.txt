@@ -1,0 +1,138 @@
+
+
+.. _sphx_glr_auto_examples_04_antecedents_structure:
+
+Antecedents and model structure
+-------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Grid partitions grow exponentially with the number of scheduling variables. Clustering in the product space of regressors and output places the rules where the data are and gives every rule a local linear model at once (Babuška 1998; Abonyi, Babuška &amp; Szeifert 2002). fuzzymbc delegates the clustering to the companion package fuzzyclust: Gustafson–Kessel (``&quot;gk&quot;``), Gath–Geva (``&quot;gg&quot;``) and the modified Gath–Geva algorithm (``&quot;mgg&quot;``), whose axis-parallel Gaussian clusters are the antecedent sets themselves (no projection error). A NARX model of the pH process (n_a=n_b=1) is identified with each and compared with the 4 × 6 grid of Example 3.1 by free-run simulation on validation data.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_antecedents_structure/images/thumb/sphx_glr_plot_01_clustering_antecedents_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_antecedents_structure/plot_01_clustering_antecedents`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Antecedents from product-space fuzzy clustering (book Section 4.4)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Before rules are designed, the regressors must be chosen. The false nearest neighbor (FNN) test checks whether points that are close in the regressor space stay close in the output; the clustering-based threshold of Feil et al. (J. Process Control 14 (2004) 593–602) estimates the local gain of the unknown function from a Gath–Geva clustering, so the test needs no tuning. The percentage of false neighbors is tabulated for n_a,n_b\le3 for the two-tank process (true structure: second order, n_a=2,\ n_b=1, sampling time 10 s). The test needs a rich excitation: with an input that is held for many samples, input lags become nearly collinear and short FIR structures pass the test as well.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_antecedents_structure/images/thumb/sphx_glr_plot_02_model_order_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_antecedents_structure/plot_02_model_order`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Model order selection by false nearest neighbors (Feil, Abonyi & Szeifert 2004)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Orthogonal least squares (OLS) ranks candidate regressors by their error reduction ratio (ERR), the fraction of the output variance that each newly orthogonalized regressor explains (Chen, Billings &amp; Luo 1989). Two uses are shown on the Box–Jenkins furnace data (measured):">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_antecedents_structure/images/thumb/sphx_glr_plot_03_ols_structure_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_antecedents_structure/plot_03_ols_structure`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Regressor and rule selection by orthogonal least squares (book Section 4.3)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="When the cores of the fuzzy sets are tuned by nonlinear optimization, the sets may swap order, merge or leave the domain, and the labels low &lt; medium &lt; high lose their meaning. Ordering with a minimal distinguishability distance, c_{j+1}-c_j\ge\delta, and the domain bounds are linear constraints on the cores, so they can be kept by constrained optimization (book Section 4.4). A Ruspini partition with five sets is tuned to model a saturating characteristic: the unconstrained optimum makes two sets practically identical and moves the last core out of the data range, the constrained optimum keeps five distinguishable, meaningful sets at nearly the same error.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_antecedents_structure/images/thumb/sphx_glr_plot_04_linguistic_interpretability_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_antecedents_structure/plot_04_linguistic_interpretability`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Keeping the linguistic meaning of tuned membership functions (book Example 4.7)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The data of y=2\tanh x+0.3x are clustered in the product space [x,\ y]. Fuzzy c-means, written out in a few lines, finds round clusters: their centers lie on the curve, but the clusters say nothing about its local slope. The Gustafson–Kessel algorithm adapts a norm-inducing matrix to every cluster and finds flat, elongated clusters; the eigenvector of the smallest eigenvalue of a cluster&#x27;s covariance is the normal of a local line, so every cluster is a local linear model. Projecting the memberships onto x gives the antecedent sets, and the clusters become rules of a Takagi–Sugeno model, which is compared with the model that TSModel identifies with antecedent=&quot;gk&quot;.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_antecedents_structure/images/thumb/sphx_glr_plot_05_clusters_to_rules_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_antecedents_structure/plot_05_clusters_to_rules`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">From fuzzy clusters to fuzzy rules</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The number of clusters is the number of rules. Two kinds of evidence are compared for the data of y=2\tanh x+0.3x: cluster validity indices, which judge the partition itself (the partition coefficient PC grows when the clusters are well separated, the Xie–Beni index XB falls when they are compact and far apart), and the error of the resulting Takagi–Sugeno model on validation data. Validity indices measure how well the data are grouped, the model error how well the rules explain the output; they need not agree.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_antecedents_structure/images/thumb/sphx_glr_plot_06_number_of_rules_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_antecedents_structure/plot_06_number_of_rules`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How many rules? Cluster validity and model error</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/04_antecedents_structure/plot_01_clustering_antecedents
+   /auto_examples/04_antecedents_structure/plot_02_model_order
+   /auto_examples/04_antecedents_structure/plot_03_ols_structure
+   /auto_examples/04_antecedents_structure/plot_04_linguistic_interpretability
+   /auto_examples/04_antecedents_structure/plot_05_clusters_to_rules
+   /auto_examples/04_antecedents_structure/plot_06_number_of_rules
+

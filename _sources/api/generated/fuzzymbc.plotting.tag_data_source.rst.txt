@@ -1,0 +1,12 @@
+﻿fuzzymbc.plotting.tag\_data\_source
+===================================
+
+.. currentmodule:: fuzzymbc.plotting
+
+.. autofunction:: tag_data_source
+
+.. include:: fuzzymbc.plotting.tag_data_source.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>10 Inverse-model and internal model control · Fuzzy Model Identification for Control</title>
+<meta name="description" content="Part III designs controllers. Fuzzy logic enters control in two ways, and this chapter starts by contrasting them. A rule-based fuzzy controller writes the operator’s strategy directly as rules, without a model of the process;" />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/10-inverse-model-and-internal-model.html" />
+<meta property="og:title" content="10 Inverse-model and internal model control · Fuzzy Model Identification for Control" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/10-inverse-model-and-internal-model.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
+<meta property="og:description" content="Part III designs controllers. Fuzzy logic enters control in two ways, and this chapter starts by contrasting them. A rule-based fuzzy controller writes the operator’s strategy directly as rules, without a model of the process;" />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/10-inverse-model-and-internal-model.html#chapter","name":"10 Inverse-model and internal model control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/10-inverse-model-and-internal-model.html","description":"Part III designs controllers. Fuzzy logic enters control in two ways, and this chapter starts by contrasting them. A rule-based fuzzy controller writes the operator’s strategy directly as rules, without a model of the process;","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/10-inverse-model-and-internal-model.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li class='current'><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 10</span><br/><a id="x16-20000010"></a>Inverse-model and internal model control</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Part III designs controllers. Fuzzy logic enters control in two ways, and this
+chapter starts by contrasting them. A <span class="ec-lmri-10x-x-109">rule-based </span>fuzzy controller writes the
+operator’s strategy directly as rules, without a model of the process; the fuzzy PI
+controller is the classical example, and it is shown in the loop first. A <span class="ec-lmri-10x-x-109">model-based</span>
+controller uses a fuzzy model of the process, identified as in Part II, to compute
+the input; the rest of the book follows this way. The most direct use of a
+model is to invert it, so that the input is computed which brings the
+predicted output to the desired value. The chapter explains when the inverse
+is a good controller and when it is not (dead time, unstable inverses,
+saturation), how a reference trajectory makes it gentle, and how the internal
+model control (IMC) structure turns it into a robust feedback controller
+without steady-state offset. The examples control a liquid level and the pH
+process. Inverse control is also the starting point of predictive control:
+Chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11<!-- tex4ht:ref: ch:mpc  --></a> replaces the one-step inversion by an optimization over a
+horizon.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">10.1   </span> <a id="x16-20100010.1"></a>Rule-based fuzzy control: the fuzzy PI controller</h3>
+<!-- l. 7 --><p class="noindent"><span class="paragraphHead"><a id="x16-202000"></a><span class="ec-lmbx-10x-x-109">Rules instead of a model.</span></span>
+   The first fuzzy controllers, Mamdani’s steam engine controller of 1974
+and the cement kiln controllers that followed, did not use a model of
+the process at all [<a id="x16-202001"></a><a href="bibliography.html#cite.0@mamdani:1975">6</a>]. They wrote down how an experienced operator
+acts: “if the error is large and positive and it is still growing, open the
+valve a lot”. The most common form uses two inputs, the control error
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>r</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and its
+change <!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+and one output, the change of the manipulated variable
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>. With
+three terms on each input (negative, zero, positive) and five on the output (negative
+                                                                     
+
+                                                                     
+big to positive big), the nine rules of the diagonal rule table (table <a href="#x16-202002r1">10.1</a>) say that
+the input should change in proportion to the sum of the error and its change: “IF
+<!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi></math> is positive
+AND <!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi></mrow></math> is
+zero THEN <!-- l. 7 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow></math>
+is positive small”.
+</p>
+<div class="table">
+<!-- l. 9 --><p class="indent"> </p><figure class="float">
+<a id="x16-202002r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 10.1. </span></span><span class="content"><span class="ec-lmr-10">The diagonal rule table of the fuzzy PI controller: the consequent</span>
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow></math>
+<span class="ec-lmr-10">for each combination of the error and its change.</span> </span></figcaption><!-- tex4ht:label?: x16-202002r1  -->
+<div class="tabular">
+<table class="tabular" id="TBL-45"><colgroup id="TBL-45-1g"><col id="TBL-45-1"/><col id="TBL-45-2"/><col id="TBL-45-3"/><col id="TBL-45-4"/></colgroup><tr id="TBL-45-1-"><td class="td11" id="TBL-45-1-1" style="text-align:left; white-space:nowrap;"> </td><td class="td11" id="TBL-45-1-2" style="text-align:center; white-space:nowrap;"> <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi></mrow></math> <span class="ec-lmr-10">negative  </span></td><td class="td11" id="TBL-45-1-3" style="text-align:center; white-space:nowrap;"> <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi></mrow></math> <span class="ec-lmr-10">zero  </span></td><td class="td11" id="TBL-45-1-4" style="text-align:center; white-space:nowrap;"> <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi></mrow></math> <span class="ec-lmr-10">positive  </span></td>
+</tr><tr id="TBL-45-2-"><td class="td11" id="TBL-45-2-1" style="text-align:left; white-space:nowrap;"> <!-- l. 15 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi></math> <span class="ec-lmr-10">negative  </span></td><td class="td11" id="TBL-45-2-2" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">NB                                                            </span></td><td class="td11" id="TBL-45-2-3" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">NS                                                         </span></td><td class="td11" id="TBL-45-2-4" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">ZE                                                           </span></td>
+</tr><tr id="TBL-45-3-"><td class="td11" id="TBL-45-3-1" style="text-align:left; white-space:nowrap;"> <!-- l. 16 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi></math> <span class="ec-lmr-10">zero       </span></td><td class="td11" id="TBL-45-3-2" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">NS                                                            </span></td><td class="td11" id="TBL-45-3-3" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">ZE                                                         </span></td><td class="td11" id="TBL-45-3-4" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">PS                                                           </span></td>
+</tr><tr id="TBL-45-4-"><td class="td11" id="TBL-45-4-1" style="text-align:left; white-space:nowrap;"> <!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi></math> <span class="ec-lmr-10">positive   </span></td><td class="td11" id="TBL-45-4-2" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">ZE                                                            </span></td><td class="td11" id="TBL-45-4-3" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">PS                                                         </span></td><td class="td11" id="TBL-45-4-4" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">PB                                                           </span></td>
+</tr></table> </div>
+</figure>
+</div>
+<!-- l. 22 --><p class="noindent"><span class="paragraphHead"><a id="x16-203000"></a><span class="ec-lmbx-10x-x-109">The controller in the loop.</span></span>
+   Scaling factors map the physical signals to the universes of the fuzzy sets,
+<!-- l. 22 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> here,
+and the output back to physical units (fig. <a href="#x16-203003r1">10.1</a>): </p><table class="equation"><tr><td>
+<!-- l. 23 --><p class="indent">
+</p><!-- l. 23 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x16-203001r1"></mstyle><!-- endlabel --><mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>K</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><mi>f</mi><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><msub><mrow><mi>K</mi></mrow><mrow><mi>e</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><msub><mrow><mi>K</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><mi mathvariant="normal">Δ</mi><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi mathvariant="normal">Δ</mi><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(10.1)</td></tr></table>
+<!-- l. 26 --><p class="indent">   where <!-- l. 26 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math>
+is the static map of the fuzzy rule base, its control surface. Because the output is
+the <span class="ec-lmri-10x-x-109">change </span>of the input, the controller is in velocity form, like the discrete PI
+controller (<a href="01-control-models-and-fuzzy-systems.html#x5-18003r2">1.2<!-- tex4ht:ref: eq:pid-velocity  --></a>). Along the diagonal of the scaled inputs the diagonal rule table
+with Ruspini sets and centroid defuzzification is approximately linear,
+<!-- l. 26 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≈</mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></math>;
+exactly so at the peaks of the sets, within some 30 % between them, where the
+min–max inference bends the surface (fig. <a href="#x16-203022r3">10.3</a>). With this approximation the
+fuzzy controller behaves like a PI controller with </p><table class="equation"><tr><td>
+<!-- l. 27 --><p class="indent">
+</p><!-- l. 27 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x16-203002r2"></mstyle><!-- endlabel --><msub><mrow><mi>K</mi></mrow><mrow><mi>P</mi> </mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle displaystyle="false"><mfrac><mrow><mn>1</mn>
+</mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><msub><mrow><mi>K</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow></msub><msub><mrow><mi>K</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mfrac><mrow><msub><mrow><mi>K</mi></mrow><mrow><mi>P</mi> </mrow></msub><msub><mrow><mi>T</mi></mrow><mrow><mi>s</mi></mrow></msub></mrow>
+<mrow><msub><mrow><mi>T</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></mfrac> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle displaystyle="false"><mfrac><mrow><mn>1</mn>
+</mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><msub><mrow><mi>K</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow></msub><msub><mrow><mi>K</mi></mrow><mrow><mi>e</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(10.2)</td></tr></table>
+<!-- l. 30 --><p class="indent">   Away from the origin the rule table makes it nonlinear: errors beyond the
+span of the scaled error are all “positive”, so the integral action saturates, and a
+different rule table or non-uniform sets would give a gain that changes with
+the error. The scaling factors are the tuning knobs; the rules shape the
+nonlinearity.
+</p>
+<figure class="figure">
+<!-- l. 34 --><p class="noindent"><img alt="Figure 10.1" src="main_web57x.svg"/>
+<a id="x16-203003r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.1. </span></span><span class="content"><span class="ec-lmr-10">The fuzzy PI controller in the loop. The scaled error and its change
+enter
+the rule base; its output, scaled, is the change of the input, which the summation</span>
+<!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>q</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-10">turns into the input. No model of the process is used.</span>
+</span></figcaption><!-- tex4ht:label?: x16-203003r1  -->
+</figure>
+<p><a id="x16-203004r1"></a>
+</p><!-- l. 62 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 10.1: A fuzzy PI controller for a liquid level</span>
+</p><!-- l. 63 --><p class="indent">   The rules of table <a href="#x16-202002r1">10.1</a> are evaluated with the Mamdani inference of
+Chapter <a href="02-fuzzy-systems-and-their-python.html#x6-420002">2<!-- tex4ht:ref: ch:fuzzy  --></a>: minimum conjunction and implication, maximum aggregation and
+centroid defuzzification. Its control surface (fig. <a href="#x16-203022r3">10.3</a>) follows a plane at the peaks
+of the sets and bends between them; the mean-of-maximum defuzzification turns
+it into a staircase. The controller then controls the level of the tank of
+Appendix <a href="a-process-models-of-the-case.html#x22-275000A.4">A.4<!-- tex4ht:ref: sec:level  --></a> (fig. <a href="#x16-203005r2">10.2</a>):
+</p><!-- l. 64 --><p class="noindent"><img alt="Diagram" src="main_web58x.svg"/>
+<a id="x16-203005r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.2. </span></span><span class="content"><span class="ec-lmr-10">The liquid level tank: the inflow is the input, the level the output.</span>
+</span></figcaption><!-- tex4ht:label?: x16-203005r2  -->
+<!-- l. 66 --><pre class="lstinputlisting" id="listing-47"><span class="label"><a id="x16-203007r37"></a></span><span style="color:#000000"><span class="ec-lmtt-9">labels</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">negative</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">zero</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">positive</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x16-203008r38"></a></span><span style="color:#000000"><span class="ec-lmtt-9">e</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= LinguisticVariable.ruspini(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">e</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[-1, 0, 1], labels=labels)</span> 
+</span><span class="label"><a id="x16-203009r39"></a></span><span style="color:#000000"><span class="ec-lmtt-9">de</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= LinguisticVariable.ruspini(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Δ</mi></math></span><span style="color:#008662"><span class="ec-lmtt-9">e</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[-1, 0, 1], labels=labels)</span> 
+</span><span class="label"><a id="x16-203010r40"></a></span><span style="color:#000000"><span class="ec-lmtt-9">peaks</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">NB</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">-1,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">NS</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">-0.5,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ZE</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">0,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">PS</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">0.5,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">PB</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">1}</span> 
+</span><span class="label"><a id="x16-203011r41"></a></span><span style="color:#000000"><span class="ec-lmtt-9">du</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= LinguisticVariable(</span> 
+</span><span class="label"><a id="x16-203012r42"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Δ</mi></math></span><span style="color:#008662"><span class="ec-lmtt-9">u</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[Triangular(p - 0.5, p, p + 0.5, label=t)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t, p</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">peaks.items()]</span> 
+</span><span class="label"><a id="x16-203013r43"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x16-203014r44"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">diagonal rule table:</span> <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Δ</mi></math><span class="ec-lmtti-10x-x-90">u grows with e +</span> <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Δ</mi></math><span class="ec-lmtti-10x-x-90">e</span> 
+</span><span class="label"><a id="x16-203015r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">out</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {-2:</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">NB</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">-1:</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">NS</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">0:</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ZE</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">1:</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">PS</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2:</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">PB</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x16-203016r46"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lev</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">negative</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">-1,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">zero</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">0,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">positive</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">1}</span> 
+</span><span class="label"><a id="x16-203017r47"></a></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">lambda</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t: Term(out[lev[t[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">e</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">+ lev[t[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Δ</mi></math></span><span style="color:#008662"><span class="ec-lmtt-9">e</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]]])</span></span> 
+<span class="label"><a id="x16-203018r48"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rules</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= RuleBase.grid({</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">e</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">labels,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Δ</mi></math></span><span style="color:#008662"><span class="ec-lmtt-9">e</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">labels}, table)</span> 
+</span><span class="label"><a id="x16-203019r49"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fis</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= FuzzySystem([e, de], rules, output=du, inference=Inference())</span></span>
+</pre>
+<!-- l. 67 --><p class="noindent"><img alt="" class="exfig" src="figures/09_inverse_control/plot_03_fuzzy_pi_surface_2.png"/>
+<a id="x16-203022r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.3.    </span></span><span class="content"><span class="ec-lmr-10">The    control    surface    of    the    fuzzy    PI    controller,</span>
+<!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>e</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi mathvariant="normal">Δ</mi><mi>e</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-10">on the scaled universes, with centroid (a) and mean-of-maximum (b) defuzzification.
+The script </span><span class="ec-lmtt-10">plot_03_fuzzy_pi_surface.py </span><span class="ec-lmr-10">also draws the four inference steps for
+one input.</span>
+</span></figcaption><!-- tex4ht:label?: x16-203022r3  --><p>
+                                                                     
+
+                                                                     
+The scaling factors are chosen by (<a href="#x16-203002r2">10.2<!-- tex4ht:ref: eq:fuzzy-pi-gains  --></a>) so that near the set point the controller
+has the gains of the linear PI controller tuned for the low level region
+(</p><!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.6</mn></mrow></math><p>,
+</p><!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>T</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>60</mn></mrow></math><p> s),
+and both are simulated with the same set-point changes:  </p><!-- l. 69 --><pre class="lstinputlisting" id="listing-48"><span class="label"><a id="x16-203024r53"></a></span><span style="color:#000000"><span class="ec-lmtt-9">tank</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= LiquidLevelTank()</span> 
+</span><span class="label"><a id="x16-203025r54"></a></span><span style="color:#000000"><span class="ec-lmtt-9">K</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">Ti = 0.6, 60.0</span> 
+</span><span class="label"><a id="x16-203026r55"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">near zero f(x1, x2) ~ (x1 + x2) / 2, so match K and K Ts / Ti</span> 
+</span><span class="label"><a id="x16-203027r56"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Ke</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= 0.02</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">errors beyond 50 cm count as ’positive’</span> 
+</span><span class="label"><a id="x16-203028r57"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Kdu</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= 2 * K * tank.dt / Ti / Ke</span> 
+</span><span class="label"><a id="x16-203029r58"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Kde</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= 2 * K / Kdu</span> 
+</span><span class="label"><a id="x16-203030r59"></a></span><span style="color:#000000"><span class="ec-lmtt-9">controllers</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x16-203031r60"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">linear</span></span><span style="color:#008662"> <span class="ec-lmtt-9">PI"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">PIController(K=K, Ti=Ti, dt=tank.dt, u_min=0, u_max=15),</span> 
+</span><span class="label"><a id="x16-203032r61"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fuzzy</span></span><span style="color:#008662"> <span class="ec-lmtt-9">PI"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">FuzzyPIController(fis, Ke, Kde, Kdu, u_min=0, u_max=15),</span> 
+</span><span class="label"><a id="x16-203033r62"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x16-203034r63"></a></span><span style="color:#000000"><span class="ec-lmtt-9">r</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.repeat([10.0, 15.0, 10.0, 60.0, 90.0, 95.0], 60)</span> 
+</span><span class="label"><a id="x16-203035r64"></a></span><span style="color:#000000"><span class="ec-lmtt-9">results</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x16-203036r65"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, ctrl</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">controllers.items():</span> 
+</span><span class="label"><a id="x16-203037r66"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">res = simulate_closed_loop(LiquidLevelTank(), ctrl, r, x0=[10.0])</span> 
+</span><span class="label"><a id="x16-203038r67"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">results[name] = res</span> 
+</span><span class="label"><a id="x16-203039r68"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:10</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">ISE = {res.ise[0]:9.1f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x16-203040r69"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">scaling</span></span><span style="color:#008662"> <span class="ec-lmtt-9">factors: Ke = {Ke}, Kde = {Kde:.3f}, Kdu = {Kdu:.3f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+</pre>
+<!-- l. 70 --><p class="noindent">With <!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>K</mi></mrow><mrow><mi>e</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.02</mn></mrow></math>,
+errors beyond 50 cm saturate the rule base,
+<!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>K</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>e</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.1200</mn></mrow></math> and
+<!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>K</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>10</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>00</mn></mrow></math>. The two controllers
+behave almost alike (ISE <!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>9886</mn></mrow></math>
+for the linear and <!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>10639</mn></mrow></math>
+for the fuzzy PI controller, fig. <a href="#x16-203043r4">10.4</a>): in the large step from 10 to 60 cm both
+drive the inflow to its bound, and in the small steps the fuzzy controller
+works near the center of its surface, where its gains are close to those
+of the PI controller. The rule-based controller encodes a strategy, not
+knowledge about the process: it cannot know that the tank becomes
+slower at high levels. The model-based controllers of the following sections
+can.
+</p><!-- l. 71 --><p class="noindent"><img alt="" class="exfig" src="figures/09_inverse_control/plot_00_fuzzy_pi_control_1.png"/>
+<a id="x16-203043r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.4.  </span></span><span class="content"><span class="ec-lmr-10">A  fuzzy  PI  controller  and  a  linear  PI  controller  with  the  same
+small-signal gains control the level of the tank; both are tuned for the low level
+region.</span>
+</span></figcaption><!-- tex4ht:label?: x16-203043r4  -->
+<h3 class="sectionHead"><span class="titlemark">10.2   </span> <a id="x16-20400010.2"></a>Model-based control</h3>
+<!-- l. 75 --><p class="noindent">A model-based controller replaces the operator’s rules by a model of the process.
+Every model-based controller of this part combines the same ingredients
+(fig. <a href="#x16-204001r5">10.5</a>): a <span class="ec-lmri-10x-x-109">model </span>that predicts the effect of the inputs, a <span class="ec-lmri-10x-x-109">reference trajectory</span>
+that says how fast the output should approach the set point, a <span class="ec-lmri-10x-x-109">feedback</span>
+mechanism that corrects for model errors and disturbances, and a <span class="ec-lmri-10x-x-109">computation</span>
+that determines the input, either by inversion (this chapter) or by optimization
+                                                                     
+
+                                                                     
+(Chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11<!-- tex4ht:ref: ch:mpc  --></a>). The structures of fig. <a href="01-control-models-and-fuzzy-systems.html#x5-33001r11">1.11</a> differ in how these ingredients are
+arranged. The tuning parameters then have a physical meaning, the speed of
+the reference trajectory and the robustness of the feedback, instead of
+scaling factors, and a change of the process is handled by changing the
+model.
+</p>
+<figure class="figure">
+<!-- l. 79 --><p class="noindent"><img alt="Figure 10.5" src="main_web59x.svg"/>
+<a id="x16-204001r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.5.  </span></span><span class="content"><span class="ec-lmr-10">The  ingredients  of  model-based  control.  Inverse-model  control
+computes the input by inverting the model one step ahead; predictive control by
+optimizing over a horizon.</span>
+</span></figcaption><!-- tex4ht:label?: x16-204001r5  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">10.3   </span> <a id="x16-20500010.3"></a>Inverse-model control</h3>
+<!-- l. 93 --><p class="noindent"><span class="paragraphHead"><a id="x16-206000"></a><span class="ec-lmbx-10x-x-109">The one-step inverse.</span></span>
+   Consider a fuzzy NARX model with dead time
+<!-- l. 93 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+written for the next sample: </p><table class="equation"><tr><td>
+<!-- l. 94 --><p class="indent">
+</p><!-- l. 94 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x16-206001r3"></mstyle><!-- endlabel --><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>f</mi><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="thinspace" width="0.17em"></mspace><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mspace class="thinspace" width="0.17em"></mspace></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(10.3)</td></tr></table>
+<!-- l. 97 --><p class="indent">   At time <!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> all
+arguments except <!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+are known. Choosing <!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+so that the predicted output equals a desired value
+<!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+</p><table class="equation"><tr><td>
+<!-- l. 98 --><p class="indent">
+</p><!-- l. 98 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x16-206002r4"></mstyle><!-- endlabel --><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>f</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">;</mo><mspace class="thinspace" width="0.17em"></mspace><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mspace class="thinspace" width="0.17em"></mspace></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(10.4)</td></tr></table>
+<!-- l. 101 --><p class="indent">   is <span class="ec-lmri-10x-x-109">inverse-model control</span>. If the model were exact, the output would be equal
+to <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> at
+the next sample: a one-step <span class="ec-lmri-10x-x-109">deadbeat </span>controller. The inverse is computed as in
+Section <a href="02-fuzzy-systems-and-their-python.html#x6-600002.11">2.11<!-- tex4ht:ref: sec:inversion  --></a>: exactly for Delaunay (MMF) and Ruspini models, which are piecewise
+linear in <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+numerically for others; the solution closest to the current input is chosen when
+several exist, and the input is limited to its range.
+</p>
+<!-- l. 103 --><p class="noindent"><span class="paragraphHead"><a id="x16-207000"></a><span class="ec-lmbx-10x-x-109">The reference trajectory.</span></span>
+   Asking for <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>r</mi></mrow></math>
+after a set-point change demands an arbitrarily large input move. A <span class="ec-lmri-10x-x-109">reference
+trajectory </span>prescribes instead a smooth approach, </p><table class="equation"><tr><td>
+<!-- l. 104 --><p class="indent">
+</p><!-- l. 104 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x16-207001r5"></mstyle><!-- endlabel --><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>α</mi><mspace class="thinspace" width="0.17em"></mspace><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>α</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mi>r</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mn>0</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>α</mi> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(10.5)</td></tr></table>
+<!-- l. 107 --><p class="indent">   so that with an exact model the closed loop behaves like a first-order system with
+the pole <!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi></math>:
+<!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math> is
+deadbeat, <!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi></math>
+close to one is slow and gentle. The filter coefficient is the main tuning knob
+of inverse-model control, a direct specification of the closed-loop speed
+(fig. <a href="#x16-207002r6">10.6</a>).
+                                                                     
+
+                                                                     
+</p>
+<figure class="figure">
+<!-- l. 111 --><p class="noindent"><img alt="Figure 10.6" src="main_web60x.svg"/>
+<a id="x16-207002r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.6.  </span></span><span class="content"><span class="ec-lmr-10">Inverse-model  control.  The  reference  filter  sets  the  desired  next
+output; the inverse model computes the input that the model predicts to reach it
+from the current regressor of measured outputs and past inputs.</span>
+</span></figcaption><!-- tex4ht:label?: x16-207002r6  -->
+</figure>
+<!-- l. 131 --><p class="noindent"><span class="paragraphHead"><a id="x16-208000"></a><span class="ec-lmbx-10x-x-109">Limits of the inverse.</span></span>
+   The inverse is a good controller only if three conditions hold. </p>
+<ul class="itemize1">
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Dead time. </span>With a dead time of <!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub></math>
+     samples the input <!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     first affects <!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+     so the model must be inverted for <!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+     which requires a prediction of the outputs up to <!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>
+     by  the  model.  Long  dead  times  make  the  controller  rely  on  long
+     open-loop predictions.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Stable inverse. </span>The inverse of a linear model has the zeros of the
+     model  as  its  poles;  a  model  with  zeros  outside  the  unit  circle  (a
+     non-minimum-phase model, for example with an inverse response) has
+     an unstable inverse, and the input grows without bound. Fuzzy models
+     of such processes need predictive control, which does not invert the
+     model one step ahead.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Invertibility. </span>The model must be monotone in <!-- l. 135 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     over the operating range, a property prior knowledge should enforce
+     (Chapters <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a> and <a href="06-fuzzy-models-with-multivariate-membership.html#x11-1500006">6<!-- tex4ht:ref: ch:mmf  --></a>). Where the process gain is very small, the inverse
+     demands very large inputs and saturates.</li></ul>
+<!-- l. 138 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">10.4   </span> <a id="x16-20900010.4"></a>Internal model control</h3>
+<!-- l. 139 --><p class="noindent">The inverse of (<a href="#x16-206002r4">10.4<!-- tex4ht:ref: eq:inv-law  --></a>) uses measured outputs in the regressor, so it is already a
+feedback controller, but it does not correct for model errors: if the model gain is
+10% too high, the output stays 10% away from the set point. Internal model
+control [<a id="x16-209001"></a><a href="bibliography.html#cite.0@garcia:1982">46</a>] adds a parallel model and uses the <span class="ec-lmri-10x-x-109">model error </span>as feedback
+(fig. <a href="#x16-209002r7">10.7</a>).
+                                                                     
+
+                                                                     
+</p>
+<figure class="figure">
+<!-- l. 143 --><p class="noindent"><img alt="Figure 10.7" src="main_web61x.svg"/>
+<a id="x16-209002r7"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.7. </span></span><span class="content"><span class="ec-lmr-10">Inverse-model control in the internal model control structure. The
+model runs in parallel with the process; the filtered difference between their outputs
+corrects the target of the inversion.</span>
+</span></figcaption><!-- tex4ht:label?: x16-209002r7  -->
+</figure>
+<!-- l. 169 --><p class="indent">   For a first-order model the IMC law reads
+</p><!-- tex4ht:inline --><!-- l. 174 --><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mtable class="align" columnalign="left" displaystyle="true">
+<mtr><mtd class="align-odd" columnalign="right"><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>α</mi><mspace class="thinspace" width="0.17em"></mspace><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>α</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mi>r</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"><mstyle class="label" id="x16-209003r6"></mstyle><!-- endlabel --><mstyle class="maketag"><mtext>(10.6)</mtext></mstyle><mspace class="nbsp" width="0.33em"></mspace>
+</mtd></mtr><mtr><mtd class="align-odd" columnalign="right"><msub><mrow><mi>e</mi></mrow><mrow><mi>f</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>γ</mi><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>e</mi></mrow><mrow><mi>f</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>γ</mi><mo class="MathClass-close" stretchy="false">)</mo><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"><mstyle class="label" id="x16-209004r7"></mstyle><!-- endlabel --><mstyle class="maketag"><mtext>(10.7)</mtext></mstyle><mspace class="nbsp" width="0.33em"></mspace>
+</mtd></mtr><mtr><mtd class="align-odd" columnalign="right"><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>f</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mi>w</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>e</mi></mrow><mrow>
+<mi>f</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">;</mo><mspace class="nbsp" width="0.33em"></mspace><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mspace class="thinspace" width="0.17em"></mspace></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"><mstyle class="label" id="x16-209005r8"></mstyle><!-- endlabel --><mstyle class="maketag"><mtext>(10.8)</mtext></mstyle><mspace class="nbsp" width="0.33em"></mspace>
+</mtd></mtr></mtable></math>
+<!-- l. 175 --><p class="noindent">where <!-- l. 175 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>ŷ</mi></math>
+is the output of the internal model driven by the same input, and
+<!-- l. 175 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi></math>,
+<!-- l. 175 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>γ</mi></math> are
+the coefficients of the reference and the error filter.
+</p>
+<!-- l. 177 --><p class="noindent"><span class="paragraphHead"><a id="x16-210000"></a><span class="ec-lmbx-10x-x-109">Properties.</span></span>
+   For linear systems, IMC has three properties that explain its success [<a id="x16-210001"></a><a href="bibliography.html#cite.0@garcia:1982">46</a>], and
+they carry over to fuzzy models in the following sense. </p>
+<ul class="itemize1">
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Exact model, no disturbance: </span>the model error is zero, the feedback
+     path is inactive, and the closed loop is the inverse in open loop: the
+     output follows the reference trajectory. Stability then requires a stable
+     process and a stable inverse.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Zero offset: </span>for a constant disturbance or a constant model error, the
+     filtered error <!-- l. 180 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>e</mi></mrow><mrow><mi>f</mi></mrow></msub></math>
+     converges to the steady-state error, and the target is shifted until the
+                                                                     
+
+                                                                     
+     output equals the set point. The controller has integral action without
+     an integrator.
+     </li>
+<li class="itemize"><span class="ec-lmbx-10x-x-109">Robustness: </span>the error filter limits how fast model errors are fed back;
+     a slower filter makes the loop more robust against model errors, at the
+     price of slower disturbance rejection.</li></ul>
+<!-- l. 183 --><p class="noindent">With a linear first-order model the IMC law is a PI controller; with a nonlinear
+model it is a nonlinear controller whose gain follows the process gain. When the
+model error grows large, as at the limits of the identified range, it is the error
+feedback that keeps the loop working, which is why IMC is a natural companion
+of models built with prior knowledge.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web62x.svg"/><a id="x16-210002r1"></a><a id="x16-210003r7"></a><a id="x16-210004r1"></a><a id="x16-210005r2"></a><a id="x16-210006r3"></a><a id="x16-210007r4"></a><a id="x16-210008r5"></a>
+</p><div class="box summarybox">
+<!-- l. 195 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Inverse-model and internal model control</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">One-step inversion of the model gives a deadbeat controller; a reference
+     trajectory sets the closed-loop speed.
+     </li>
+<li class="itemize">The inverse must exist and be stable: monotone model, short dead
+     time, minimum-phase behavior.
+                                                                     
+
+                                                                     
+     </li>
+<li class="itemize">IMC  feeds  back  the  filtered  model  error:  no  offset  for  constant
+     disturbances and model errors, robustness set by the error filter.
+     </li>
+<li class="itemize">A rule-based fuzzy PI controller encodes a control strategy; its scaling
+     factors set its gains; it uses no process knowledge.</li></ul>
+</div>
+<!-- l. 204 --><p class="noindent"><span class="paragraphHead"><a id="x16-211000"></a><span class="ec-lmbx-10x-x-109">In </span><span class="ec-lmtk-10x-x-109">fuzzymbc</span><span class="ec-lmbx-10x-x-109">.</span></span>
+<span class="ec-lmtt-10x-x-109">InverseModelController(model, reference_filter, error_filter,
+u_min, u_max) </span>implements algorithm <a href="#x16-210002r1">10.1</a> for every model with an <span class="ec-lmtt-10x-x-109">invert</span>
+method; <span class="ec-lmtt-10x-x-109">FuzzyPIController </span>implements (<a href="#x16-203001r1">10.1<!-- tex4ht:ref: eq:fuzzy-pi  --></a>); <span class="ec-lmtt-10x-x-109">simulate_closed_loop </span>runs
+any controller against a process simulator.
+<a id="x16-211001r2"></a>
+</p><!-- l. 206 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 10.2: Inverse-model control of a liquid level (first edition,
+Example 5.2)</span>
+</p><!-- l. 207 --><p class="indent">   The level of the tank of example <a href="#x16-203004r1">10.1</a> is now controlled by the inverse of a
+<!-- l. 207 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>5</mn></mrow></math> fuzzy
+NARX model in the IMC structure, in two regions where the process gain and
+time constant differ by a factor of three:  </p><!-- l. 208 --><pre class="lstinputlisting" id="listing-49"><span class="label"><a id="x16-211003r38"></a></span><span style="color:#000000"><span class="ec-lmtt-9">names</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">output_names</span></span><span style="color:#000000"><span class="ec-lmtt-9">=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">h</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">input_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">F</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span> 
+<span class="label"><a id="x16-211004r39"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= FuzzyNARX(TSModel(n_sets=[5, 5], order=1), na=1, nb=1, **names)</span> 
+</span><span class="label"><a id="x16-211005r40"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">u_id</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">y_id)</span> 
+</span><span class="label"><a id="x16-211006r41"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">set-point changes in the low and in the high region</span> 
+</span><span class="label"><a id="x16-211007r42"></a></span><span style="color:#000000"><span class="ec-lmtt-9">r</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.repeat([10.0, 15.0, 10.0, 90.0, 95.0, 90.0], 60)</span> 
+</span><span class="label"><a id="x16-211008r43"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ctrl</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= InverseModelController(</span> 
+</span><span class="label"><a id="x16-211009r44"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">model, reference_filter=0.2, error_filter=0.5, u_min=0, u_max=15</span> 
+</span><span class="label"><a id="x16-211010r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x16-211011r46"></a></span><span style="color:#000000"><span class="ec-lmtt-9">res_inv</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= simulate_closed_loop(</span> 
+</span><span class="label"><a id="x16-211012r47"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">LiquidLevelTank(), ctrl, r, x0=[10.0], label=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">inverse</span></span><span style="color:#008662"> <span class="ec-lmtt-9">fuzzy model (IMC)"</span> 
+</span><span class="label"><a id="x16-211013r48"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 209 --><p class="noindent">The integral squared errors are sums of <!-- l. 209 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>e</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+over the samples of each region, the large
+10 cm<!-- l. 209 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-rel" stretchy="false">→</mo></mrow></math>90 cm
+transition excluded (samples 0–179 and 240–359). In the low region the inverse-model
+controller (ISE <!-- l. 209 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>57</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>21</mn></mrow></math>)
+matches the PI controller tuned for that region
+(<!-- l. 209 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>56</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>76</mn></mrow></math>);
+in the high region the PI controller is somewhat slower
+(<!-- l. 209 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>57</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>86</mn></mrow></math>),
+while the inverse model adapts its gain automatically
+                                                                     
+
+                                                                     
+(<!-- l. 209 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>53</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>80</mn></mrow></math>,
+fig. <a href="#x16-211016r8">10.8</a>). The difference is moderate because the large set-point change drives
+the inflow to its bound, where both controllers act alike. First-order consequents
+were used: with the zero-order rules of the first edition the same 25 rules describe
+the square-root nonlinearity much worse.
+</p><!-- l. 210 --><p class="noindent"><img alt="" class="exfig" src="figures/09_inverse_control/plot_02_liquid_level_inverse_1.png"/>
+<a id="x16-211016r8"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.8. </span></span><span class="content"><span class="ec-lmr-10">The inverse-model controller keeps its performance in both operating
+regions; the PI controller tuned in the low region is slightly slower in the high one.</span>
+</span></figcaption><!-- tex4ht:label?: x16-211016r8  -->
+<p><a id="x16-211017r3"></a>
+</p><!-- l. 213 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 10.3: MMF-model based IMC of the pH process (first
+edition, Example 5.1)</span>
+</p><!-- l. 214 --><p class="indent">   The three Delaunay models of example <a href="06-fuzzy-models-with-multivariate-membership.html#x11-159013r3">6.3</a>, refitted with the regressor order
+of the NARX models, and a linear ARX model are inverted in the IMC structure
+to control the pH reactor (fig. <a href="a-process-models-of-the-case.html#x22-272001r1">A.1</a>):  </p><!-- l. 215 --><pre class="lstinputlisting" id="listing-50"><span class="label"><a id="x16-211019r38"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">NARX regressor [pH(k-1), F(k-1)]: y is index 0, u is index 1</span> 
+</span><span class="label"><a id="x16-211020r39"></a></span><span style="color:#000000"><span class="ec-lmtt-9">base</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= FuzzyNARX(MMFModel(n_nodes=25), na=1, nb=1).fit(u, y)</span> 
+</span><span class="label"><a id="x16-211021r40"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Model</span></span><span style="color:#008662"> <span class="ec-lmtt-9">1: data only"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">base}</span> 
+</span><span class="label"><a id="x16-211022r41"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cases</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span> 
+</span><span class="label"><a id="x16-211023r42"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Model</span></span><span style="color:#008662"> <span class="ec-lmtt-9">2: monotone + stable"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x16-211024r43"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Model</span></span><span style="color:#008662"> <span class="ec-lmtt-9">3: + gain constraints"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x16-211025r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x16-211026r45"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, gain</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">cases:</span> 
+</span><span class="label"><a id="x16-211027r46"></a></span> 
+<span class="label"><a id="x16-211028r47"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">def</span></span><span style="color:#000000"> <span class="ec-lmtt-9">cons(mod, g=gain):</span> 
+</span><span class="label"><a id="x16-211029r48"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">return</span></span><span style="color:#000000"> <span class="ec-lmtt-9">stability_gain_constraints(</span> 
+</span><span class="label"><a id="x16-211030r49"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">mod, Fs, pHs, u_index=1, y_index=0, gain_constraints=g</span> 
+</span><span class="label"><a id="x16-211031r50"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x16-211032r51"></a></span> 
+<span class="label"><a id="x16-211033r52"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">mmf = MMFModel(n_nodes=25, nodes=base.model_.nodes_, constraints=cons)</span> 
+</span><span class="label"><a id="x16-211034r53"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">models[name] = FuzzyNARX(mmf, na=1, nb=1).fit(u, y)</span> 
+</span><span class="label"><a id="x16-211035r54"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">a linear model: one rule that is always active</span> 
+</span><span class="label"><a id="x16-211036r55"></a></span><span style="color:#000000"><span class="ec-lmtt-9">always</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= Partition.trapezoids([(-np.inf, -np.inf, np.inf, np.inf)])</span> 
+</span><span class="label"><a id="x16-211037r56"></a></span><span style="color:#000000"><span class="ec-lmtt-9">linear</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= TSModel(antecedent=RuleAntecedent([always]), estimation=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">global</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x16-211038r57"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">linear</span></span><span style="color:#008662"> <span class="ec-lmtt-9">model (IMC = PID)"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= FuzzyNARX(linear, na=1, nb=1).fit(u, y)</span> 
+</span><span class="label"><a id="x16-211039r58"></a></span> 
+<span class="label"><a id="x16-211040r59"></a></span><span style="color:#000000"><span class="ec-lmtt-9">r</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.repeat([7.0, 9.0, 8.0, 10.0, 7.5, 8.5], 210)[:1250]</span> 
+</span><span class="label"><a id="x16-211041r60"></a></span><span style="color:#000000"><span class="ec-lmtt-9">results</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= []</span> 
+</span><span class="label"><a id="x16-211042r61"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, m</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">models.items():</span> 
+</span><span class="label"><a id="x16-211043r62"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">ctrl = InverseModelController(</span> 
+</span><span class="label"><a id="x16-211044r63"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">m, reference_filter=0.6, error_filter=0.6, u_min=512.0, u_max=525.0</span> 
+</span><span class="label"><a id="x16-211045r64"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x16-211046r65"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">plant = PHProcess(u_min=512.0, u_max=525.0)</span> 
+</span><span class="label"><a id="x16-211047r66"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">x0 = plant.steady_state_state([515.0])</span> 
+</span><span class="label"><a id="x16-211048r67"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">res = simulate_closed_loop(plant, ctrl, r, x0=x0, label=name)</span> 
+</span><span class="label"><a id="x16-211049r68"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">results.append(res)</span> 
+</span><span class="label"><a id="x16-211050r69"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:32</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">ISE = {res.ise[0] * plant.dt:7.2f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 216 --><p class="noindent">The integral squared errors over 250 min of set-point changes are
+<!-- l. 216 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.271</mn></mrow></math> for the data-only model,
+<!-- l. 216 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6.256</mn></mrow></math> with monotonicity and
+stability, <!-- l. 216 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6.336</mn></mrow></math> with the additional
+gain constraints, and <!-- l. 216 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>32</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>87</mn></mrow></math>
+for the linear model (fig. <a href="#x16-211053r9">10.9</a>). Both models with prior knowledge control better
+than the data-only model, and every fuzzy model is far better than the linear
+one, whose single gain is wrong almost everywhere on the titration curve. (In the
+first edition the third model was slightly the best; here the second and the third
+are practically equal.) The control performance is the most relevant validation of
+a model built for control.
+</p><!-- l. 217 --><p class="noindent"><img alt="" class="exfig" src="figures/09_inverse_control/plot_01_ph_mmf_imc_1.png"/>
+<a id="x16-211053r9"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.9.  </span></span><span class="content"><span class="ec-lmr-10">IMC with  the  inverse  of  the  MMF model  with  prior  knowledge
+follows the pH set points; the IMC with a linear model (a PID-type controller)
+oscillates where the process gain is high and is slow where it is low.</span>
+</span></figcaption><!-- tex4ht:label?: x16-211053r9  -->
+<!-- l. 220 --><p class="indent">   IMC is reviewed by Garcia and Morari [<a id="x16-211054"></a><a href="bibliography.html#cite.0@garcia:1982">46</a>]. Inverse-model based control with
+Delaunay models is developed in [<a id="x16-211055"></a><a href="bibliography.html#cite.0@abonyi:2001:mmf">40</a>], adaptive versions of inverse fuzzy model
+control in the first edition [<a id="x16-211056"></a><a href="bibliography.html#cite.0@abonyi:2003">1</a>].
+</p><!-- l. 222 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x16-212000"></a>Questions</h3>
+<!-- l. 224 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Derive (<a href="#x16-203002r2">10.2<!-- tex4ht:ref: eq:fuzzy-pi-gains  --></a>) from the linear approximation <!-- l. 224 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≈</mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></math>
+     and the velocity-form PI controller.
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">With an exact model and <!-- l. 225 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.8</mn></mrow></math>,
+     how many samples does the output need to reach 95% of a set-point
+     step?
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">Why does IMC remove the offset caused by a 10% gain error of the
+     model? Follow the signals in fig. <a href="#x16-209002r7">10.7</a> at steady state.
+     </dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem">A  process  has  a  dead  time  of  five  samples.  What  must  the
+     inverse-model controller predict, and what happens to its robustness?
+     </dd><dt class="enumerate-enumitem">
+   5. </dt><dd class="enumerate-enumitem">Why is a non-monotone model a problem for inverse control but not
+     necessarily for predictive control?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch10.html"></a> </p>
+<nav class='pager'><a class='prev' href='part-iii-control.html'><small>Previous</small>Control</a><a class='next' href='11-model-predictive-control-with-fuzzy.html'><small>Next</small>Model predictive control with fuzzy models</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x16-20100010.1'>10.1 Rule-based fuzzy control: the fuzzy PI controller</a></li><li><a href='#x16-20400010.2'>10.2 Model-based control</a></li><li><a href='#x16-20500010.3'>10.3 Inverse-model control</a></li><li><a href='#x16-20900010.4'>10.4 Internal model control</a></li><li><a href='#x16-212000'>Questions</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../fuzzymbc-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">fuzzymbc</a> (MIT) · text and code prepared with AI assistance (Claude, Anthropic) under the author's direction · <code>pip install fuzzymbc</code> · DOI <a href='https://doi.org/10.5281/zenodo.25443438' target="_blank" rel="noopener">10.5281/zenodo.25443438</a></footer>
+</body>
+</html>
