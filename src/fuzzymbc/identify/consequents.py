@@ -204,7 +204,22 @@ def estimate_consequents(B, Xe, Y, estimation: str = "global", local_weight: flo
     return (theta, info) if return_info else theta
 
 
-def recursive_least_squares(Phi, t, forgetting: float = 1.0, theta0=None, P0: float = 1e5):
+def rls_update(theta, P, phi, target, forgetting: float = 1.0, max_trace: float = np.inf):
+    r"""One step of recursive least squares with exponential forgetting; returns ``(theta, P)``.
+
+    Above ``max_trace`` the forgetting is switched off (:math:`\lambda=1`). Without this
+    safeguard :math:`\mathbf{P}` grows exponentially while the regressors carry no new
+    information (steady operation), and the next informative sample spoils the estimate.
+    """
+    lam = 1.0 if np.trace(P) > max_trace else forgetting
+    Pphi = P @ phi
+    den = lam + phi @ Pphi
+    theta = theta + Pphi * (target - phi @ theta) / den
+    P = (P - np.outer(Pphi, Pphi) / den) / lam
+    return theta, 0.5 * (P + P.T)
+
+
+def recursive_least_squares(Phi, t, forgetting: float = 1.0, theta0=None, P0: float = 1e5, max_trace="auto"):
     r"""Recursive least squares with exponential forgetting.
 
     .. math::
@@ -213,6 +228,11 @@ def recursive_least_squares(Phi, t, forgetting: float = 1.0, theta0=None, P0: fl
         \mathbf{P}_{k-1}\boldsymbol\varphi_k},\quad
         \mathbf{P}_k=\frac1\lambda\Big(\mathbf{P}_{k-1}-\frac{\mathbf{P}_{k-1}\boldsymbol\varphi_k
         \boldsymbol\varphi_k^T\mathbf{P}_{k-1}}{\lambda+\boldsymbol\varphi_k^T\mathbf{P}_{k-1}\boldsymbol\varphi_k}\Big)
+
+    ``max_trace`` protects against wind-up (see :func:`rls_update`): ``"auto"`` stops the
+    forgetting above ten times the initial trace of :math:`\mathbf{P}`, a number sets the
+    limit, ``None`` removes it. With a diffuse start (a large ``P0``) the automatic limit is
+    high too; set a number if the regressors may stay constant for long.
 
     Returns
     -------
@@ -226,13 +246,21 @@ def recursive_least_squares(Phi, t, forgetting: float = 1.0, theta0=None, P0: fl
     n = Phi.shape[1]
     theta = np.ones(n) if theta0 is None else np.asarray(theta0, float).copy()
     P = np.eye(n) * P0
-    lam = forgetting
+    limit = rls_trace_limit(max_trace, P)
     for phi, tk in zip(Phi, t):
-        Pphi = P @ phi
-        den = lam + phi @ Pphi
-        theta = theta + Pphi * (tk - phi @ theta) / den
-        P = (P - np.outer(Pphi, Pphi) / den) / lam
+        theta, P = rls_update(theta, P, phi, tk, forgetting, limit)
     return theta, P
+
+
+def rls_trace_limit(max_trace, P0) -> float:
+    """Trace of P above which the forgetting stops: ``"auto"`` is ten times the initial trace."""
+    if max_trace is None:
+        return np.inf
+    if isinstance(max_trace, str):
+        if max_trace != "auto":
+            raise ValueError("max_trace must be a number, 'auto' or None")
+        return 10.0 * float(np.trace(P0))
+    return float(max_trace)
 
 
 def project_onto_constraints(theta, P, constraints: LinearConstraints):

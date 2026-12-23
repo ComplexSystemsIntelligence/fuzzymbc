@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.2 (2026-12-23)
+
+- Recursive least squares no longer winds up. While the regressors stay constant
+  (steady operation), forgetting inflated the covariance matrix exponentially and
+  the estimate drifted far from the true parameters. Above `max_trace` the forgetting
+  is switched off, in `recursive_least_squares`, `AdaptiveFuzzyMPC` and, through the
+  former, in the recursive fit of the Hammerstein model. The default `"auto"` is ten
+  times the initial trace; `None` restores the old behaviour. The covariance matrix is
+  kept symmetric.
+- Results that may change: long periods without excitation with a forgetting factor below
+  one. The examples of the gallery and the book are unchanged.
+
 ## 1.2.1 (2026-12-20)
 
 Corrections after an independent expert review of version 1.2.0.
