@@ -8,8 +8,11 @@ license: MIT
 doi: "10.5281/zenodo.25443438"
 identifiers:
   - type: doi
+    value: "10.5281/zenodo.25567352"
+    description: "Version 1.2.2 (Zenodo)"
+  - type: doi
     value: "10.5281/zenodo.25443438"
-    description: "Concept DOI of all versions (Zenodo)"
+    description: "All versions (Zenodo concept DOI)"
 repository-code: "https://github.com/ComplexSystemsIntelligence/fuzzymbc"
 url: "https://complexsystemsintelligence.github.io/fuzzymbc"
 authors:
