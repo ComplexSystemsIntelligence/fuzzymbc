@@ -16,8 +16,6 @@
 <link rel="stylesheet" href="main_web.css" />
 <link rel="stylesheet" href="web.css" />
 <script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/part-iii-control.html#chapter","name":"III Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/part-iii-control.html","description":"Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
-<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/part-iii-control.md">
 </head>
 <body class="">
 <header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
@@ -25,11 +23,11 @@
 <aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li class='part'><a href='part-i-fuzzy-models.html'>Part I · Fuzzy models</a></li><li><a href='01-control-models-and-fuzzy-systems.html'><span class='num'>1</span>Control, models and fuzzy systems</a></li><li><a href='02-fuzzy-systems-and-their-python.html'><span class='num'>2</span>Fuzzy systems and their Python representation</a></li><li><a href='03-dynamic-models-from-linear-to.html'><span class='num'>3</span>Dynamic models: from linear to fuzzy</a></li><li class='part'><a href='part-ii-identification.html'>Part II · Identification</a></li><li><a href='04-identification-from-least-squares-to.html'><span class='num'>4</span>Identification: from least squares to prior knowledge</a></li><li><a href='05-antecedents-partitions-clusters-and-model.html'><span class='num'>5</span>Antecedents: partitions, clusters and model structure</a></li><li><a href='06-fuzzy-models-with-multivariate-membership.html'><span class='num'>6</span>Fuzzy models with multivariate membership functions</a></li><li><a href='07-identification-of-block-oriented-fuzzy.html'><span class='num'>7</span>Identification of block-oriented fuzzy models</a></li><li><a href='08-identification-of-mimo-fuzzy-models.html'><span class='num'>8</span>Identification of MIMO fuzzy models</a></li><li><a href='09-evolving-and-gradient-trained-takagi.html'><span class='num'>9</span>Evolving and gradient-trained Takagi–Sugeno models</a></li><li class='part'><a href='part-iii-control.html'>Part III · Control</a></li><li><a href='10-inverse-model-and-internal-model.html'><span class='num'>10</span>Inverse-model and internal model control</a></li><li><a href='11-model-predictive-control-with-fuzzy.html'><span class='num'>11</span>Model predictive control with fuzzy models</a></li><li><a href='12-multivariable-fuzzy-predictive-control.html'><span class='num'>12</span>Multivariable fuzzy predictive control</a></li><li><a href='13-control-with-block-oriented-fuzzy.html'><span class='num'>13</span>Control with block-oriented fuzzy models</a></li><li><a href='14-adaptive-grey-box-predictive-control.html'><span class='num'>14</span>Adaptive grey-box predictive control</a></li><li><a href='15-stability-analysis-and-parallel-distributed.html'><span class='num'>15</span>Stability analysis and parallel distributed compensation</a></li><li><a href='a-process-models-of-the-case.html'><span class='num'>A</span>Process models of the case studies</a></li><li><a href='b-from-the-matlab-programs-to.html'><span class='num'>B</span>From the MATLAB programs to fuzzymbc</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
 <main class="content">
 
-<!-- l. 45 -->
-<h1 class="partHead"><span class="titlemark">Part III<br/></span><a id="x15-199000III"></a>Control</h1>
-<!-- l. 45 --><p class="noindent">
-</p><!-- l. 45 --><p class="indent">
-</p><!-- l. 1 --><p class="indent">
+<!--l. 45-->
+<h1 class="partHead"><span class="titlemark">Part III<br/></span> <a id="x15-199000III"></a>Control</h1>
+<!--l. 45--><p class="noindent">
+</p><!--l. 45--><p class="indent">
+</p><!--l. 1--><p class="indent">
 </p>
 <div class="chapterTOCS">
 <span class="chapterToc">10 <a href="10-inverse-model-and-internal-model.html#x16-20000010">Inverse-model and internal model control</a></span>
@@ -94,13 +92,14 @@
 <br/> <span class="likechapterToc"><a href="bibliography.html#x25-294000">Bibliography</a></span>
 <br/> <span class="chapterToc"> <a href="bibliography.html#Q1-25-518">Bibliography</a></span>
 </div>
-<!-- l. 1 --><p class="indent">
+<!--l. 1--><p class="indent">
+<!--l. 1--></p><p class="indent">
 <a id="x15-270004r468"></a>
 </p>
-<p><a id="x15-276002r468"></a>
+<a id="x15-276002r468"></a>
 <a id="x15-277003r468"></a>
-</p><!-- l. 57 -->
-<!-- l. 57 --><p class="indent"> <a id="tailmain_webpa3.html"></a> </p>
+<!--l. 57-->
+<!--l. 57--><p class="indent"> <a id="tailmain_webpa3.html"></a> </p>
 <nav class='pager'><a class='prev' href='09-evolving-and-gradient-trained-takagi.html'><small>Previous</small>Evolving and gradient-trained Takagi–Sugeno models</a><a class='next' href='10-inverse-model-and-internal-model.html'><small>Next</small>Inverse-model and internal model control</a></nav>
 </main>
 <aside class="right"></aside>

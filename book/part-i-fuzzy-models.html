@@ -16,8 +16,6 @@
 <link rel="stylesheet" href="main_web.css" />
 <link rel="stylesheet" href="web.css" />
 <script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/part-i-fuzzy-models.html#chapter","name":"I Fuzzy models","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/part-i-fuzzy-models.html","description":"Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
-<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/part-i-fuzzy-models.md">
 </head>
 <body class="">
 <header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
@@ -26,57 +24,59 @@
 <main class="content">
 
 <!-- l. 34 -->
-<h1 class="partHead"><span class="titlemark">Part I<br/></span><a id="x4-13000I"></a>Fuzzy models</h1>
+<h1 class="partHead" id="fuzzy-models1"><span class="titlemark">Part I<br/></span> <a id="x4-13000I"></a>Fuzzy models</h1>
 <!-- l. 34 --><p class="noindent">
 </p><!-- l. 34 --><p class="indent">
 </p><!-- l. 1 --><p class="indent">
 </p>
 <div class="chapterTOCS">
-<span class="chapterToc">1 <a href="01-control-models-and-fuzzy-systems.html#x5-140001">Control, models and fuzzy systems</a></span>
-<br/> <span class="sectionToc">1.1 <a href="01-control-models-and-fuzzy-systems.html#x5-150001.1">The control task</a></span>
-<br/> <span class="sectionToc">1.2 <a href="01-control-models-and-fuzzy-systems.html#x5-160001.2">Signals and control loops</a></span>
-<br/> <span class="sectionToc">1.3 <a href="01-control-models-and-fuzzy-systems.html#x5-180001.3">The PID controller</a></span>
-<br/> <span class="sectionToc">1.4 <a href="01-control-models-and-fuzzy-systems.html#x5-200001.4">Why control needs models</a></span>
-<br/> <span class="sectionToc">1.5 <a href="01-control-models-and-fuzzy-systems.html#x5-210001.5">Three kinds of process models</a></span>
-<br/> <span class="sectionToc">1.6 <a href="01-control-models-and-fuzzy-systems.html#x5-260001.6">Fuzzy logic in a nutshell</a></span>
-<br/> <span class="sectionToc">1.7 <a href="01-control-models-and-fuzzy-systems.html#x5-300001.7">Two roles of a fuzzy system in a control loop</a></span>
-<br/> <span class="sectionToc">1.8 <a href="01-control-models-and-fuzzy-systems.html#x5-330001.8">From a model to a controller</a></span>
-<br/> <span class="sectionToc">1.9 <a href="01-control-models-and-fuzzy-systems.html#x5-340001.9">The modeling workflow</a></span>
-<br/> <span class="sectionToc">1.10 <a href="01-control-models-and-fuzzy-systems.html#x5-350001.10">Why fuzzy models</a></span>
-<br/> <span class="sectionToc">1.11 <a href="01-control-models-and-fuzzy-systems.html#x5-360001.11">Aims and structure of the book</a></span>
-<br/> <span class="likesectionToc"><a href="01-control-models-and-fuzzy-systems.html#x5-41000">Questions</a></span>
-<br/> <span class="chapterToc">2 <a href="02-fuzzy-systems-and-their-python.html#x6-420002">Fuzzy systems and their Python representation</a></span>
-<br/> <span class="sectionToc">2.1 <a href="02-fuzzy-systems-and-their-python.html#x6-430002.1">Why fuzzy sets?</a></span>
-<br/> <span class="sectionToc">2.2 <a href="02-fuzzy-systems-and-their-python.html#x6-440002.2">Fuzzy sets and membership functions</a></span>
-<br/> <span class="sectionToc">2.3 <a href="02-fuzzy-systems-and-their-python.html#x6-470002.3">Linguistic variables and fuzzy partitions</a></span>
-<br/> <span class="sectionToc">2.4 <a href="02-fuzzy-systems-and-their-python.html#x6-480002.4">Combining fuzzy sets: and, or, not</a></span>
-<br/> <span class="sectionToc">2.5 <a href="02-fuzzy-systems-and-their-python.html#x6-490002.5">Fuzzy rules and rule bases</a></span>
-<br/> <span class="sectionToc">2.6 <a href="02-fuzzy-systems-and-their-python.html#x6-510002.6">Mamdani inference</a></span>
-<br/> <span class="sectionToc">2.7 <a href="02-fuzzy-systems-and-their-python.html#x6-520002.7">Takagi–Sugeno models</a></span>
-<br/> <span class="sectionToc">2.8 <a href="02-fuzzy-systems-and-their-python.html#x6-560002.8">Interpolation of local models</a></span>
-<br/> <span class="sectionToc">2.9 <a href="02-fuzzy-systems-and-their-python.html#x6-570002.9">Local and global interpretation</a></span>
-<br/> <span class="sectionToc">2.10 <a href="02-fuzzy-systems-and-their-python.html#x6-580002.10">Linearization</a></span>
-<br/> <span class="sectionToc">2.11 <a href="02-fuzzy-systems-and-their-python.html#x6-600002.11">Inversion</a></span>
-<br/> <span class="sectionToc">2.12 <a href="02-fuzzy-systems-and-their-python.html#x6-610002.12">Multivariate membership functions</a></span>
-<br/> <span class="sectionToc">2.13 <a href="02-fuzzy-systems-and-their-python.html#x6-620002.13">Accuracy and interpretability</a></span>
-<br/> <span class="sectionToc">2.14 <a href="02-fuzzy-systems-and-their-python.html#x6-630002.14">Identified models in the same representation</a></span>
-<br/> <span class="likesectionToc"><a href="02-fuzzy-systems-and-their-python.html#x6-64000">Questions</a></span>
-<br/> <span class="chapterToc">3 <a href="03-dynamic-models-from-linear-to.html#x7-650003">Dynamic models: from linear to fuzzy</a></span>
-<br/> <span class="sectionToc">3.1 <a href="03-dynamic-models-from-linear-to.html#x7-660003.1">Sampled signals, delays and the regressor</a></span>
-<br/> <span class="sectionToc">3.2 <a href="03-dynamic-models-from-linear-to.html#x7-690003.2">Linear models: impulse response, gain and time constant</a></span>
-<br/> <span class="sectionToc">3.3 <a href="03-dynamic-models-from-linear-to.html#x7-730003.3">Prediction one step ahead, many steps ahead, and simulation</a></span>
-<br/> <span class="sectionToc">3.4 <a href="03-dynamic-models-from-linear-to.html#x7-750003.4">Nonlinear models and operating points</a></span>
-<br/> <span class="sectionToc">3.5 <a href="03-dynamic-models-from-linear-to.html#x7-800003.5">State-space form</a></span>
-<br/> <span class="sectionToc">3.6 <a href="03-dynamic-models-from-linear-to.html#x7-840003.6">Multivariable linear models</a></span>
-<br/> <span class="sectionToc">3.7 <a href="03-dynamic-models-from-linear-to.html#x7-850003.7">From local linear models to fuzzy models</a></span>
-<br/> <span class="sectionToc">3.8 <a href="03-dynamic-models-from-linear-to.html#x7-860003.8">Fuzzy NARX models</a></span>
-<br/> <span class="sectionToc">3.9 <a href="03-dynamic-models-from-linear-to.html#x7-870003.9">Scheduling variables</a></span>
-<br/> <span class="sectionToc">3.10 <a href="03-dynamic-models-from-linear-to.html#x7-890003.10">Rules as local ARX models</a></span>
-<br/> <span class="sectionToc">3.11 <a href="03-dynamic-models-from-linear-to.html#x7-920003.11">Block-oriented models</a></span>
-<br/> <span class="sectionToc">3.12 <a href="03-dynamic-models-from-linear-to.html#x7-1000003.12">Multivariable fuzzy models</a></span>
-<br/> <span class="sectionToc">3.13 <a href="03-dynamic-models-from-linear-to.html#x7-1010003.13">Dynamic models in <span class="ec-lmtt-10x-x-109">fuzzymbc</span></a></span>
-<br/> <span class="likesectionToc"><a href="03-dynamic-models-from-linear-to.html#x7-102000">Questions</a></span>
+<span class="chapterToc">1 <a href="01-control-models-and-fuzzy-systems.html#control-models-and-fuzzy-systems">Control, models and fuzzy systems</a></span>
+<br/> <span class="sectionToc">1.1 <a href="01-control-models-and-fuzzy-systems.html#the-control-task">The control task</a></span>
+<br/> <span class="sectionToc">1.2 <a href="01-control-models-and-fuzzy-systems.html#signals-and-control-loops">Signals and control loops</a></span>
+<br/> <span class="sectionToc">1.3 <a href="01-control-models-and-fuzzy-systems.html#the-pid-controller">The PID controller</a></span>
+<br/> <span class="sectionToc">1.4 <a href="01-control-models-and-fuzzy-systems.html#why-control-needs-models">Why control needs models</a></span>
+<br/> <span class="sectionToc">1.5 <a href="01-control-models-and-fuzzy-systems.html#three-kinds-of-process-models">Three kinds of process models</a></span>
+<br/> <span class="sectionToc">1.6 <a href="01-control-models-and-fuzzy-systems.html#fuzzy-logic-in-a-nutshell">Fuzzy logic in a nutshell</a></span>
+<br/> <span class="sectionToc">1.7 <a href="01-control-models-and-fuzzy-systems.html#two-roles-of-a-fuzzy-system-in-a-control-loop">Two roles of a fuzzy system in a control loop</a></span>
+<br/> <span class="sectionToc">1.8 <a href="01-control-models-and-fuzzy-systems.html#from-a-model-to-a-controller">From a model to a controller</a></span>
+<br/> <span class="sectionToc">1.9 <a href="01-control-models-and-fuzzy-systems.html#the-modeling-workflow">The modeling workflow</a></span>
+<br/> <span class="sectionToc">1.10 <a href="01-control-models-and-fuzzy-systems.html#why-fuzzy-models">Why fuzzy models</a></span>
+<br/> <span class="sectionToc">1.11 <a href="01-control-models-and-fuzzy-systems.html#aims-and-structure-of-the-book">Aims and structure of the book</a></span>
+<br/> <span class="likesectionToc"><a href="01-control-models-and-fuzzy-systems.html#questions">Questions</a></span>
+<br/> <span class="chapterToc">2 <a href="02-fuzzy-systems-and-their-python.html#fuzzy-systems-and-their-python-representation">Fuzzy systems and their Python representation</a></span>
+<br/> <span class="sectionToc">2.1 <a href="02-fuzzy-systems-and-their-python.html#why-fuzzy-sets">Why fuzzy sets?</a></span>
+<br/> <span class="sectionToc">2.2 <a href="02-fuzzy-systems-and-their-python.html#fuzzy-sets-and-membership-functions">Fuzzy sets and membership functions</a></span>
+<br/> <span class="sectionToc">2.3 <a href="02-fuzzy-systems-and-their-python.html#linguistic-variables-and-fuzzy-partitions">Linguistic variables and fuzzy partitions</a></span>
+<br/> <span class="sectionToc">2.4 <a href="02-fuzzy-systems-and-their-python.html#combining-fuzzy-sets-and-or-not">Combining fuzzy sets: and, or, not</a></span>
+<br/> <span class="sectionToc">2.5 <a href="02-fuzzy-systems-and-their-python.html#fuzzy-rules-and-rule-bases">Fuzzy rules and rule bases</a></span>
+<br/> <span class="sectionToc">2.6 <a href="02-fuzzy-systems-and-their-python.html#mamdani-inference">Mamdani inference</a></span>
+<br/> <span class="sectionToc">2.7 <a href="02-fuzzy-systems-and-their-python.html#takagisugeno-models">Takagi–Sugeno models</a></span>
+<br/> <span class="sectionToc">2.8 <a href="02-fuzzy-systems-and-their-python.html#interpolation-of-local-models">Interpolation of local models</a></span>
+<br/> <span class="sectionToc">2.9 <a href="02-fuzzy-systems-and-their-python.html#local-and-global-interpretation">Local and global interpretation</a></span>
+<br/> <span class="sectionToc">2.10 <a href="02-fuzzy-systems-and-their-python.html#linearization">Linearization</a></span>
+<br/> <span class="sectionToc">2.11 <a href="02-fuzzy-systems-and-their-python.html#inversion">Inversion</a></span>
+<br/> <span class="sectionToc">2.12 <a href="02-fuzzy-systems-and-their-python.html#multivariate-membership-functions">Multivariate membership functions</a></span>
+<br/> <span class="sectionToc">2.13 <a href="02-fuzzy-systems-and-their-python.html#accuracy-and-interpretability">Accuracy and interpretability</a></span>
+<br/> <span class="sectionToc">2.14 <a href="02-fuzzy-systems-and-their-python.html#identified-models-in-the-same-representation">Identified models in the same representation</a></span>
+<br/> <span class="likesectionToc"><a href="02-fuzzy-systems-and-their-python.html#questions1">Questions</a></span>
+<br/> <span class="chapterToc">3 <a href="03-dynamic-models-from-linear-to.html#dynamic-models-from-linear-to-fuzzy">Dynamic models: from linear to fuzzy</a></span>
+<br/> <span class="sectionToc">3.1 <a href="03-dynamic-models-from-linear-to.html#sampled-signals-delays-and-the-regressor">Sampled signals, delays and the regressor</a></span>
+<br/> <span class="sectionToc">3.2 <a href="03-dynamic-models-from-linear-to.html#linear-models-impulse-response-gain-and-time-constant">Linear models: impulse response, gain and time constant</a></span>
+<br/> <span class="sectionToc">3.3 <a href="03-dynamic-models-from-linear-to.html#prediction-one-step-ahead-many-steps-ahead-and-simulation">Prediction one step ahead, many steps ahead, and simulation</a></span>
+<br/> <span class="sectionToc">3.4 <a href="03-dynamic-models-from-linear-to.html#nonlinear-models-and-operating-points">Nonlinear models and operating points</a></span>
+<br/> <span class="sectionToc">3.5 <a href="03-dynamic-models-from-linear-to.html#statespace-form">State-space form</a></span>
+<br/> <span class="sectionToc">3.6 <a href="03-dynamic-models-from-linear-to.html#multivariable-linear-models">Multivariable linear models</a></span>
+<br/> <span class="sectionToc">3.7 <a href="03-dynamic-models-from-linear-to.html#from-local-linear-models-to-fuzzy-models">From local linear models to fuzzy models</a></span>
+<br/> <span class="sectionToc">3.8 <a href="03-dynamic-models-from-linear-to.html#fuzzy-narx-models">Fuzzy NARX models</a></span>
+<br/> <span class="sectionToc">3.9 <a href="03-dynamic-models-from-linear-to.html#scheduling-variables">Scheduling variables</a></span>
+<br/> <span class="sectionToc">3.10 <a href="03-dynamic-models-from-linear-to.html#rules-as-local-arx-models">Rules as local ARX models</a></span>
+<br/> <span class="sectionToc">3.11 <a href="03-dynamic-models-from-linear-to.html#blockoriented-models">Block-oriented models</a></span>
+<br/> <span class="sectionToc">3.12 <a href="03-dynamic-models-from-linear-to.html#multivariable-fuzzy-models">Multivariable fuzzy models</a></span>
+<br/> <span class="sectionToc">3.13 <a href="03-dynamic-models-from-linear-to.html#dynamic-models-in-fuzzymbc">Dynamic models in <span class="ec-lmtt-10x-x-109">fuzzymbc</span></a></span>
+<br/> <span class="likesectionToc"><a href="03-dynamic-models-from-linear-to.html#questions2">Questions</a></span>
 </div>
+<!-- l. 1 --><p class="indent">
+</p>
 <!-- l. 38 -->
 <!-- l. 38 --><p class="indent"> <a id="tailmain_webpa1.html"></a> </p>
 <nav class='pager'><a class='prev' href='notation.html'><small>Previous</small>Notation</a><a class='next' href='01-control-models-and-fuzzy-systems.html'><small>Next</small>Control, models and fuzzy systems</a></nav>

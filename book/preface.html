@@ -4,20 +4,18 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Preface · Fuzzy Model Identification for Control</title>
-<meta name="description" content="From data and process knowledge to model-based control. Most processes that engineers have to control are nonlinear: the gain of a neutralization reactor changes by orders of magnitude along its titration curve, the dynamics of a…" />
+<meta name="description" content="Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples." />
 <meta name="author" content="János Abonyi" />
 <link rel="canonical" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/preface.html" />
 <meta property="og:title" content="Preface · Fuzzy Model Identification for Control" />
 <meta property="og:type" content="book" />
 <meta property="og:url" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/preface.html" />
 <meta property="og:image" content="https://complexsystemsintelligence.github.io/fuzzymbc/book/cover.png" />
-<meta property="og:description" content="From data and process knowledge to model-based control. Most processes that engineers have to control are nonlinear: the gain of a neutralization reactor changes by orders of magnitude along its titration curve, the dynamics of a…" />
+<meta property="og:description" content="Open-access second edition of Fuzzy Model Identification for Control with the fuzzymbc Python package: Takagi-Sugeno and MMF fuzzy models, identification with prior knowledge, block-oriented and MIMO models, inverse-model control, fuzzy and nonlinear MPC, multivariable MPC, adaptive control and PDC, with runnable Colab examples." />
 <link rel="icon" href="../_static/favicon.png" />
 <link rel="stylesheet" href="main_web.css" />
 <link rel="stylesheet" href="web.css" />
 <script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/preface.html#chapter","name":"Preface","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/preface.html","description":"From data and process knowledge to model-based control. Most processes that engineers have to control are nonlinear: the gain of a neutralization reactor changes by orders of magnitude along its titration curve, the dynamics of a…","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/fuzzymbc/book/#book","name":"Fuzzy Model Identification for Control","url":"https://complexsystemsintelligence.github.io/fuzzymbc/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/fuzzymbc/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493","affiliation":{"@type":"Organization","name":"University of Pannonia, Veszprém, Hungary"}}}</script>
-<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/fuzzymbc/book/preface.md">
 </head>
 <body class="">
 <header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Fuzzy Model Identification for Control</b><small>Second edition, with the fuzzymbc Python package</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../fuzzymbc-book.pdf'>PDF</a><a href='../fuzzymbc-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/fuzzymbc' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
@@ -26,10 +24,10 @@
 <main class="content">
 
 <!-- l. 1 -->
-<h2 class="likechapterHead"><a id="x2-1000"></a>Preface</h2>
-<p><a id="x2-1000doc"></a>
+<h2 class="likechapterHead" id="preface"> <a id="x2-1000"></a>Preface</h2>
+<p id="preface1"><a id="x2-1000doc"></a>
 <a id="Q1-2-2"></a>
-</p><!-- l. 3 --><p class="noindent"><span class="paragraphHead"><a id="x2-2000"></a><span class="ec-lmbx-10x-x-109">From data and process knowledge to model-based control.</span></span>
+<!-- l. 3 --></p><p class="noindent"><span class="paragraphHead" id="from-data-and-process-knowledge-to-modelbased-control"> <a id="x2-2000"></a><span class="ec-lmbx-10x-x-109">From data and process knowledge to model-based control.</span></span>
    Most processes that engineers have to control are nonlinear: the gain of a
 neutralization reactor changes by orders of magnitude along its titration
 curve, the dynamics of a tank depend on its level, the heating power of an
@@ -56,14 +54,15 @@ stability-guaranteed parallel distributed compensation. Every method is
 implemented in the open-source Python package <span class="ec-lmtt-10x-x-109">fuzzymbc </span>(<span class="ec-lmri-10x-x-109">fuzzy model-based
 control</span>), and every example can be run, changed and extended by the
 reader.
+   
 </p>
-<!-- l. 7 --><p class="noindent"><span class="paragraphHead"><a id="x2-3000"></a><span class="ec-lmbx-10x-x-109">The first edition and this one.</span></span>
-   The first edition, published by Birkhäuser in 2003 [<a id="x2-3001"></a><a href="bibliography.html#cite.0@abonyi:2003">1</a>], collected a line of
+<!-- l. 7 --><p class="noindent"><span class="paragraphHead" id="the-first-edition-and-this-one"> <a id="x2-3000"></a><span class="ec-lmbx-10x-x-109">The first edition and this one.</span></span>
+   The first edition, published by Birkhäuser in 2003 [<a id="x2-3001"></a><a id="page.8"></a><a href="#X0-abonyi_2003">1</a>], collected a line of
 research of the Process Engineering Department of the University of Veszprém
-and of the Control Engineering Laboratory of the Delft University of Technology:
                                                                      
 
                                                                      
+and of the Control Engineering Laboratory of the Delft University of Technology:
 how to build fuzzy models of nonlinear processes that are good enough
 to be used inside a controller, and how to use them there. Its message
 was that data alone rarely give such models. The information content
@@ -84,8 +83,9 @@ reproduced with it, many are generalized, and new chapters cover the results tha
 matured since 2003. The book was written to be learned from rather than
 consulted, and it is published under an open licence, as a PDF, an e-book and a
 web edition.
+   
 </p>
-<!-- l. 11 --><p class="noindent"><span class="paragraphHead"><a id="x2-4000"></a><span class="ec-lmbx-10x-x-109">What is new.</span></span>
+<!-- l. 11 --><p class="noindent"><span class="paragraphHead" id="what-is-new"> <a id="x2-4000"></a><span class="ec-lmbx-10x-x-109">What is new.</span></span>
    The package gives all model structures of the first edition — Takagi–Sugeno
 models with grid or clustering antecedents, models with multivariate membership
 functions, hybrid fuzzy convolution models and fuzzy Hammerstein models
@@ -97,20 +97,21 @@ control with instantaneous linearization, nonlinear and multivariable predictive
 control, fuzzy Hammerstein predictive control, adaptive grey-box control and
 parallel distributed compensation — works with every model that offers these
 operations. New chapters treat antecedent identification by fuzzy clustering (with
-the companion package <span class="ec-lmtt-10x-x-109">fuzzyclust </span>[<a id="x2-4001"></a><a href="bibliography.html#cite.0@fuzzyclust">2</a>]), model order selection, evolving and
+the companion package <span class="ec-lmtt-10x-x-109">fuzzyclust </span>[<a id="x2-4001"></a><a id="page.9"></a><a href="#X0-fuzzyclust">2</a>]), model order selection, evolving and
 gradient-trained models, nonlinear model predictive control by sequential
 quadratic programming, and Lyapunov-based stability analysis and controller
-design.
                                                                      
 
                                                                      
+design.
+   
 </p>
-<!-- l. 13 --><p class="noindent"><span class="paragraphHead"><a id="x2-5000"></a><span class="ec-lmbx-10x-x-109">How the examples were made.</span></span>
+<!-- l. 13 --><p class="noindent"><span class="paragraphHead" id="how-the-examples-were-made"> <a id="x2-5000"></a><span class="ec-lmbx-10x-x-109">How the examples were made.</span></span>
    Each figure and each number in the book is produced by an example script of
-the package (Appendix <a href="c-the-example-gallery.html#x24-278000C">A.5<!-- tex4ht:ref: ch:examples  --></a>); the scripts run as notebooks as well. Two data sets
-are measurements of real processes: the Box–Jenkins gas furnace [<a id="x2-5001"></a><a href="bibliography.html#cite.0@box:1970">3</a>] and
+the package (Appendix <a href="c-the-example-gallery.html#the-example-gallery">A.5<!-- tex4ht:ref: ch:examples  --></a>); the scripts run as notebooks as well. Two data sets
+are measurements of real processes: the Box–Jenkins gas furnace [<a id="x2-5001"></a><a id="page.10"></a><a href="#X0-box_1970">3</a>] and
 the liquid level laboratory rig of the first edition. All other results come
-from simulations of first-principles models (Appendix <a href="a-process-models-of-the-case.html#x22-271000A">15.3.0.0.0<!-- tex4ht:ref: ch:processes  --></a>): the pH
+from simulations of first-principles models (Appendix <a href="a-process-models-of-the-case.html#process-models-of-the-case-studies">15.3.0.0.0<!-- tex4ht:ref: ch:processes  --></a>): the pH
 neutralization reactor, the electrical water heater, Skogestad’s distillation column
 and the tank processes. The laboratory set-ups of the first edition are no longer
 available, so the real-time experiments of the water heater and of the liquid level
@@ -120,36 +121,38 @@ the water-heater model reproduces the steady states of the original Simulink
 model to machine precision, the pH model the titration curve, and the
 identification of the distillation column the coefficients of the original MATLAB
 model.
+   
 </p>
-<!-- l. 15 --><p class="noindent"><span class="paragraphHead"><a id="x2-6000"></a><span class="ec-lmbx-10x-x-109">How to read the book.</span></span>
+<!-- l. 15 --><p class="noindent"><span class="paragraphHead" id="how-to-read-the-book"> <a id="x2-6000"></a><span class="ec-lmbx-10x-x-109">How to read the book.</span></span>
    The book is written to be learned from. Part I is a self-contained
 introduction: control tasks, control loops and the kinds of models a controller can
-use, and why fuzzy models are among them (Chapter <a href="01-control-models-and-fuzzy-systems.html#x5-140001">1<!-- tex4ht:ref: ch:introduction  --></a>); how fuzzy systems
+use, and why fuzzy models are among them (Chapter <a href="01-control-models-and-fuzzy-systems.html#control-models-and-fuzzy-systems">1<!-- tex4ht:ref: ch:introduction  --></a>); how fuzzy systems
 represent knowledge, compute, interpolate, are linearized and inverted, and
-how they are written in Python (Chapter <a href="02-fuzzy-systems-and-their-python.html#x6-420002">2<!-- tex4ht:ref: ch:fuzzy  --></a>); and how discrete-time
+how they are written in Python (Chapter <a href="02-fuzzy-systems-and-their-python.html#fuzzy-systems-and-their-python-representation">2<!-- tex4ht:ref: ch:fuzzy  --></a>); and how discrete-time
 dynamic models are built, from impulse responses and ARX models to fuzzy
-NARX and block-oriented models (Chapter <a href="03-dynamic-models-from-linear-to.html#x7-650003">3<!-- tex4ht:ref: ch:dynamic  --></a>). Part II identifies the
+NARX and block-oriented models (Chapter <a href="03-dynamic-models-from-linear-to.html#dynamic-models-from-linear-to-fuzzy">3<!-- tex4ht:ref: ch:dynamic  --></a>). Part II identifies the
 models: the identification problem and least squares, global and local,
-recursive and constrained by prior knowledge (Chapter <a href="04-identification-from-least-squares-to.html#x9-1040004">4<!-- tex4ht:ref: ch:prior  --></a>); antecedents by
-fuzzy clustering and structure selection (Chapter <a href="05-antecedents-partitions-clusters-and-model.html#x10-1260005">5<!-- tex4ht:ref: ch:antecedents  --></a>); and the special
+recursive and constrained by prior knowledge (Chapter <a href="04-identification-from-least-squares-to.html#identification-from-least-squares-to-prior-knowledge">4<!-- tex4ht:ref: ch:prior  --></a>); antecedents by
+fuzzy clustering and structure selection (Chapter <a href="05-antecedents-partitions-clusters-and-model.html#antecedents-partitions-clusters-and-model-structure">5<!-- tex4ht:ref: ch:antecedents  --></a>); and the special
 model classes, multivariate membership functions, block-oriented, MIMO,
-evolving and gradient-trained models (Chapters <a href="06-fuzzy-models-with-multivariate-membership.html#x11-1500006">6<!-- tex4ht:ref: ch:mmf  --></a>–<a href="09-evolving-and-gradient-trained-takagi.html#x14-1860009">9<!-- tex4ht:ref: ch:online  --></a>). Part III designs
+evolving and gradient-trained models (Chapters <a href="06-fuzzy-models-with-multivariate-membership.html#fuzzy-models-with-multivariate-membership-functions">6<!-- tex4ht:ref: ch:mmf  --></a>–<a href="09-evolving-and-gradient-trained-takagi.html#evolving-and-gradienttrained-takagisugeno-models">9<!-- tex4ht:ref: ch:online  --></a>). Part III designs
 controllers: from the rule-based fuzzy PI controller and inverse-model control
-(Chapter <a href="10-inverse-model-and-internal-model.html#x16-20000010">10<!-- tex4ht:ref: ch:inverse  --></a>) to predictive control, with the framework separated from the
-DMC and GPC algorithms (Chapter <a href="11-model-predictive-control-with-fuzzy.html#x17-21300011">11<!-- tex4ht:ref: ch:mpc  --></a>), its multivariable, block-oriented
-and adaptive forms (Chapters <a href="12-multivariable-fuzzy-predictive-control.html#x18-23300012">12<!-- tex4ht:ref: ch:mimompc  --></a>–<a href="14-adaptive-grey-box-predictive-control.html#x20-25200014">14<!-- tex4ht:ref: ch:adaptive  --></a>), and stability-guaranteed state
+(Chapter <a href="10-inverse-model-and-internal-model.html#inversemodel-and-internal-model-control">10<!-- tex4ht:ref: ch:inverse  --></a>) to predictive control, with the framework separated from the
+DMC and GPC algorithms (Chapter <a href="11-model-predictive-control-with-fuzzy.html#model-predictive-control-with-fuzzy-models">11<!-- tex4ht:ref: ch:mpc  --></a>), its multivariable, block-oriented
                                                                      
 
                                                                      
-feedback (Chapter <a href="15-stability-analysis-and-parallel-distributed.html#x21-26000015">15<!-- tex4ht:ref: ch:pdc  --></a>). Every chapter opens with a roadmap, explains its
+and adaptive forms (Chapters <a href="12-multivariable-fuzzy-predictive-control.html#multivariable-fuzzy-predictive-control">12<!-- tex4ht:ref: ch:mimompc  --></a>–<a href="14-adaptive-grey-box-predictive-control.html#adaptive-greybox-predictive-control">14<!-- tex4ht:ref: ch:adaptive  --></a>), and stability-guaranteed state
+feedback (Chapter <a href="15-stability-analysis-and-parallel-distributed.html#stability-analysis-and-parallel-distributed-compensation">15<!-- tex4ht:ref: ch:pdc  --></a>). Every chapter opens with a roadmap, explains its
 concepts with figures before formulas, works numbered examples with
 their Python code and process drawings, summarizes each algorithm in a
 box, and ends with questions. One notation is used throughout; it is
 listed after the table of contents. The text assumes undergraduate control
 theory and linear algebra; no previous knowledge of fuzzy systems is
 needed.
+   
 </p>
-<!-- l. 17 --><p class="noindent"><span class="paragraphHead"><a id="x2-7000"></a><span class="ec-lmbx-10x-x-109">Acknowledgements.</span></span>
+<!-- l. 17 --><p class="noindent"><span class="paragraphHead" id="acknowledgements"> <a id="x2-7000"></a><span class="ec-lmbx-10x-x-109">Acknowledgements.</span></span>
    The first edition grew out of joint work with Robert Babuška, Ferenc
 Szeifert, Lajos Nagy, Hans Roubos, Miguel Ayala Botto, Árpád Bódizs, Tibor
 Chován, Peter Baranyi and Stanimir Mollov; their contributions run
